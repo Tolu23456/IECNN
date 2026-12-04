@@ -152,7 +152,12 @@ def generate_bytes(model, prompt: torch.Tensor, n: int, mode: str = "sample",
     index = None
     if gc is not None:
         memory = kw.pop("copy_index_memory", None)
-        index = OnlineCopyIndex(gc[0], gc[1], memory=memory)
+        # The training table's extension is capped by ARM_GCOPY_CAP, while the
+        # gate clamps at suffix_copy_extra_cap. If the two differ, computing
+        # the online extension to the gate's cap would feed the gate values the
+        # arm never trained on; the caller passes the table's cap explicitly.
+        cap = int(kw.pop("copy_index_cap", gc[1]))
+        index = OnlineCopyIndex(gc[0], cap, memory=memory)
         index.feed(prompt)
         if "copy" in kw:
             raise ValueError("pass copy_index_memory, not copy: the online "

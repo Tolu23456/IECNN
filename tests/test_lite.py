@@ -2371,3 +2371,34 @@ def test_generate_global_arm_supplies_the_online_table():
     cb, ce = seen[-1]
     assert cb.dtype == torch.uint8 and ce.dtype == torch.uint8
     assert cb.shape == (1, 8) and ce.shape == (1, 8)
+
+
+def test_global_flag_without_a_copy_length_fails_at_build():
+    """A global flag with suffix_copy=0 used to coerce itself off silently.
+
+    The arm then trained and evaluated as the baseline while carrying the
+    global arm's name -- the same silent-wrong-number class as the missing
+    table. Construction must reject it.
+    """
+    try:
+        build_iecnn(_cfg(suffix_copy=0, suffix_copy_global=True), 64)
+    except ValueError as e:
+        assert "suffix_copy_global=True needs suffix_copy > 0" in str(e), e
+    else:
+        raise AssertionError("global flag with suffix_copy=0 built the baseline")
+
+
+def test_build_copy_index_rejects_the_no_match_sentinel_cap():
+    """255 is the invalid sentinel; a cap at/above it loses valid positions."""
+    import numpy as np
+
+    from scripts.build_copy_index import build
+
+    raw = np.zeros(32, dtype=np.uint8).tobytes()
+    for cap in (0, 255, 300):
+        try:
+            build(raw, 3, cap)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError(f"cap={cap} was accepted")

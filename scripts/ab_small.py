@@ -1989,7 +1989,7 @@ def _gcopy_for(cfg):
         vb, ve = build(blob, k, GCOPY_CAP)
         np.save(need[2], vb)
         np.save(need[3], ve)
-    bundle = {"k": k, "hist": hist,
+    bundle = {"k": k, "hist": hist, "cap": GCOPY_CAP,
               "tr_byte": torch.from_numpy(np.load(need[0])),
               "tr_ext": torch.from_numpy(np.load(need[1])),
               "va_byte": torch.from_numpy(np.load(need[2])),
@@ -2010,16 +2010,20 @@ def _ensure_gc(model):
     and evaluated a global arm with the channel silently OFF and labelled the
     number as the copy arm (A5 audit, 2026-12-04). Eval is still allowed to
     run without an index -- probes rely on that -- but training is not.
+
+    Always resolve the bundle from the model's own cfg: a direct caller that
+    runs a global arm and then a transformer in one process must not inherit
+    the stale bundle, or `batches()` keeps yielding 3-tuples and `_fwd` passes
+    `copy` to the transformer (the original TypeError). `_gcopy_for` caches by
+    k, so re-resolving a global arm is a dict hit.
     """
     global GC
-    if GC is not None:
-        return GC
     cfg = getattr(model, "cfg", None)
-    if not cfg:
-        return None
-    m = cfg.get("model", {})
+    m = (cfg or {}).get("model", {})
     if m.get("suffix_copy_global") and int(m.get("suffix_copy", 0)) > 0:
         GC = _gcopy_for(cfg)
+    else:
+        GC = None
     return GC
 
 
@@ -2128,9 +2132,14 @@ def gen_samples(model) -> dict:
     if _m.get("suffix_copy_global") and int(_m.get("suffix_copy", 0)) > 0:
         import numpy as np
         hist = GC["hist"] if GC is not None else min(GCOPY_HIST, N_TRAIN)
-        tr = np.fromfile(TRAIN_PATH, dtype=np.uint8, count=N_TRAIN)
-        kw["copy_index_memory"] = bytes(tr[N_TRAIN - hist:N_TRAIN])
-        out["copy_index"] = {"kind": "online", "memory_bytes": hist}
+        # read only the history, not the whole split: np.fromfile on a 1.8 GB
+        # TinyStories train would copy 1.8 GB to take the last 4 MB
+        tr = np.fromfile(TRAIN_PATH, dtype=np.uint8, count=hist,
+                         offset=N_TRAIN - hist)
+        kw["copy_index_memory"] = bytes(tr)
+        kw["copy_index_cap"] = GC["cap"] if GC is not None else GCOPY_CAP
+        out["copy_index"] = {"kind": "online", "memory_bytes": hist,
+                             "cap": kw["copy_index_cap"]}
     for mode in ("greedy", "sample"):
         b = generate_bytes(model, prompt, GEN_N, mode=mode, temp=GEN_TEMP,
                            topk=GEN_TOPK, ctx=T, seed=GEN_SEED,
@@ -2344,6 +2353,12 @@ def run(name: str, kind: str, model, lr: float = None,
         if MARK_S > 0.0 and el >= next_mark:
             marks.append([int(step * nb * T), round(val_bpc(em), 4), step])
             next_mark += MARK_S
+    # One final raw marker at the true total: a token-budgeted run breaks at
+    # the top of the loop, so the last 30 s marker can sit below the total and
+    # bpc_at() would clamp to it (A5 Round 5). The wall-clock 900/30 rows
+    # already align at the total, but this makes the invariant unconditional.
+    if MARK_S > 0.0 and (not marks or marks[-1][0] != step * nb * T):
+        marks.append([int(step * nb * T), round(val_bpc(em), 4), step])
     el = time.time() - t0
     if ema is not None:
         with torch.no_grad():

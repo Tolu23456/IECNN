@@ -45,6 +45,12 @@ def _hashes(b: np.ndarray, k: int) -> np.ndarray:
 
 
 def build(raw, k: int, cap: int = CAP):
+    if not 1 <= int(k) <= 8:
+        raise SystemExit(f"k must be in 1..8 for an exact hash, got {k}")
+    if not 0 < int(cap) < 255:
+        # 255 is the no-match sentinel in the uint8 extension table; a cap at
+        # or above it makes a valid extension read as "no match".
+        raise SystemExit(f"cap must be in 1..254, got {cap}")
     b = (raw if isinstance(raw, np.ndarray)
          else np.frombuffer(raw, dtype=np.uint8))
     n = b.size

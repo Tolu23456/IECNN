@@ -236,6 +236,12 @@ class Region(nn.Module):
         # present, so the timed path cannot silently train the baseline.
         self.suffix_copy_global = (bool(m.get("suffix_copy_global", False))
                                    and self.suffix_copy > 0)
+        if m.get("suffix_copy_global") and self.suffix_copy <= 0:
+            # The flag is coerced off when suffix_copy is 0, so the arm would
+            # silently be the baseline: _ensure_gc would not build a table and
+            # the training guard would not fire. Fail at construction instead.
+            raise ValueError("suffix_copy_global=True needs suffix_copy > 0; "
+                             "otherwise the arm is silently the baseline")
         # suffix_copy_vote = M: instead of copying from the single most recent
         # occurrence of the k-gram, take up to M earlier occurrences and put
         # the copy mass on those whose match extends furthest back (ties share
