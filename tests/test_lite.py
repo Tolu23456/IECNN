@@ -2304,3 +2304,70 @@ def test_global_copy_is_skipped_without_an_index():
         a = g(x)["final_log_probs"]
         b = win(x)["final_log_probs"]
     assert torch.allclose(a, b, atol=1e-6), (a - b).abs().max()
+
+
+def test_online_copy_index_is_exactly_build_copy_index():
+    """The streaming index used by generation must reproduce the offline table
+    that training reads, including the extension walk and the memory prefix.
+
+    A drift here would make a decoded sample a different system from the arm
+    whose bpc was reported -- the failure mode would be invisible, because both
+    would produce text.
+    """
+    import numpy as np
+
+    from models.generate import OnlineCopyIndex
+    from scripts.build_copy_index import build
+
+    rng = np.random.default_rng(0)
+    # a small alphabet forces repeated k-grams, so coverage and extensions are
+    # exercised instead of every context being unique
+    raw = rng.integers(0, 6, size=400, dtype=np.uint8).tobytes()
+    for k in (1, 3, 4):
+        cb, ex = build(raw, k, 8)
+        idx = OnlineCopyIndex(k, 8)
+        idx.feed(raw)
+        got_cb, got_ex = idx.tables(0, len(raw))
+        assert torch.equal(got_cb[0], torch.from_numpy(cb)), f"copy k={k}"
+        assert torch.equal(got_ex[0], torch.from_numpy(ex)), f"ext k={k}"
+
+    mem, seq = raw[:150], raw[150:]
+    cb, ex = build(mem + seq, 4, 8)
+    idx = OnlineCopyIndex(4, 8, memory=mem)
+    idx.feed(seq)
+    got_cb, got_ex = idx.tables(0, len(seq))
+    assert torch.equal(got_cb[0], torch.from_numpy(cb[150:]))
+    assert torch.equal(got_ex[0], torch.from_numpy(ex[150:]))
+
+
+def test_generate_global_arm_supplies_the_online_table():
+    """generate_bytes must hand a global arm the per-step (byte, ext) pair.
+
+    Before the online index it refused; the risk of "fixing" that naively is
+    decoding the channel-shut baseline while labelling it as the copy arm.
+    The spy makes the table's presence and dtype observable.
+    """
+    from models.generate import generate_bytes
+
+    cfg = _cfg(suffix_copy=3, suffix_copy_slope=True, suffix_copy_global=True,
+               per_dot_logits=False)
+    inner = build_iecnn(cfg, 64).eval()
+    seen = []
+
+    class Spy(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.cfg = cfg
+            self.inner = inner
+
+        def forward(self, x, copy=None, **kw):
+            seen.append(copy)
+            return self.inner(x, copy=copy, **kw)
+
+    prompt = torch.randint(0, 64, (1, 12))
+    out = generate_bytes(Spy(), prompt, 4, mode="greedy", ctx=8)
+    assert len(out) == 4
+    assert len(seen) == 4 and all(c is not None for c in seen)
+    cb, ce = seen[-1]
+    assert cb.dtype == torch.uint8 and ce.dtype == torch.uint8
+    assert cb.shape == (1, 8) and ce.shape == (1, 8)

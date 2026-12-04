@@ -17,6 +17,94 @@ import torch
 import torch.nn.functional as F
 
 
+class OnlineCopyIndex:
+    """Streaming equivalent of `scripts/build_copy_index.py::build`.
+
+    The global channel's table is causal by definition: entry t is the most
+    recent s < t whose k-byte context ending at t equals the context ending
+    at s, the byte at s+1, and how many bytes before the context also agree.
+    Because nothing at or after t is read, the table can be produced one byte
+    at a time while decoding, with a dict from k-gram hash to the last end
+    position. `tables()` then hands back exactly the (copy_byte, ext) uint8
+    pair the training harness slices out of its precomputed arrays.
+
+    `memory` seeds the index with bytes the sequence did not generate (the
+    analogue of the 4 MB train prefix the val table is built over). It is
+    opt-in: with no memory this is the honest streaming condition, where the
+    only history is the prompt and what the model has said.
+    """
+
+    def __init__(self, k: int, cap: int = 8, memory: bytes | None = None):
+        if not 1 <= int(k) <= 8:
+            raise ValueError(f"k must be in 1..8 for an exact hash, got {k}")
+        if not 0 < int(cap) < 255:
+            raise ValueError(f"cap must be in 1..254, got {cap}")
+        self.k = int(k)
+        self.cap = int(cap)
+        self.last: dict[int, int] = {}
+        self.byte: list[int] = []
+        self.copy: list[int] = []
+        self.ext: list[int] = []
+        self.offset = 0
+        if memory:
+            self.feed(memory)
+            self.offset = len(self.byte)
+
+    def feed(self, ids) -> None:
+        """Append bytes (a bytes object, list, or 1-D tensor) to the index."""
+        if hasattr(ids, "tolist"):
+            ids = ids.reshape(-1).tolist()
+        for v in ids:
+            self._push(int(v))
+
+    def _push(self, v: int) -> None:
+        self.byte.append(v & 0xFF)
+        t = len(self.byte) - 1
+        k = self.k
+        if t + 1 < k:
+            # no full context yet; build() leaves these invalid too
+            self.copy.append(0)
+            self.ext.append(255)
+            return
+        h = 0
+        for j in range(k):                      # build._hashes, same order
+            h |= self.byte[t - k + 1 + j] << (8 * j)
+        s = self.last.get(h, -1)
+        self.last[h] = t                        # look up before inserting
+        if s < 0:
+            self.copy.append(0)
+            self.ext.append(255)
+            return
+        self.copy.append(self.byte[s + 1])
+        e = 0
+        while e < self.cap:                     # walk back over the context
+            ti, si = t - k - e, s - k - e
+            if ti < 0 or si < 0 or self.byte[ti] != self.byte[si]:
+                break
+            e += 1
+        self.ext.append(e)
+
+    def tables(self, start: int, length: int):
+        """(copy_byte, ext) as [1, length] uint8 tensors for sequence positions
+        `start .. start+length-1`; `start` is relative to the generated part."""
+        lo = self.offset + int(start)
+        hi = lo + int(length)
+        if lo < 0 or hi > len(self.ext):
+            raise IndexError(f"index has {len(self.ext) - self.offset} "
+                             f"generated positions, asked {start}:{hi}")
+        cb = torch.tensor(self.copy[lo:hi], dtype=torch.uint8)
+        ce = torch.tensor(self.ext[lo:hi], dtype=torch.uint8)
+        return cb.unsqueeze(0), ce.unsqueeze(0)
+
+
+def _global_copy_cfg(model) -> tuple[int, int] | None:
+    """(k, cap) when `model` is a global-index arm, else None."""
+    m = (getattr(model, "cfg", {}) or {}).get("model", {})
+    if not (m.get("suffix_copy_global") and int(m.get("suffix_copy", 0)) > 0):
+        return None
+    return int(m["suffix_copy"]), int(m.get("suffix_copy_extra_cap", 8))
+
+
 @torch.no_grad()
 def generate_bytes(model, prompt: torch.Tensor, n: int, mode: str = "sample",
                    temp: float = 0.7, topk: int = 40, ctx: int = 256,
@@ -37,6 +125,14 @@ def generate_bytes(model, prompt: torch.Tensor, n: int, mode: str = "sample",
     inference-time ablation (`ablate_dot=k`, `pool_only_dot=k`) can decode with
     ONE parameter changed on otherwise identical weights. Empty/None is the
     trained path exactly.
+
+    A global-index arm (`suffix_copy_global`) needs the per-position
+    (byte, ext) table that training reads from disk. `OnlineCopyIndex` builds
+    the same table incrementally from the prompt and the bytes this call has
+    already emitted, so a global arm now decodes instead of refusing.
+    `model_kwargs["copy_index_memory"]` optionally seeds the index with bytes
+    the model did not produce (retrieval-augmented decode); it is removed
+    before the forward pass.
     """
     if prompt.dim() != 2 or prompt.shape[0] != 1:
         raise ValueError(f"prompt must be [1, p], got {tuple(prompt.shape)}")
@@ -52,8 +148,22 @@ def generate_bytes(model, prompt: torch.Tensor, n: int, mode: str = "sample",
     seq = prompt.clone()
     out = bytearray()
     kw = dict(model_kwargs or {})
+    gc = _global_copy_cfg(model)
+    index = None
+    if gc is not None:
+        memory = kw.pop("copy_index_memory", None)
+        index = OnlineCopyIndex(gc[0], gc[1], memory=memory)
+        index.feed(prompt)
+        if "copy" in kw:
+            raise ValueError("pass copy_index_memory, not copy: the online "
+                             "index owns the per-step table")
     for _ in range(int(n)):
-        lp = model(seq[:, -int(ctx):], **kw)["final_log_probs"][:, -1]   # [1, V]
+        start = max(0, seq.shape[1] - int(ctx))
+        win = seq[:, start:]
+        kw_step = kw
+        if index is not None:
+            kw_step = dict(kw, copy=index.tables(start, win.shape[1]))
+        lp = model(win, **kw_step)["final_log_probs"][:, -1]             # [1, V]
         if mode == "greedy":
             nxt = lp.argmax(-1)
         else:
@@ -63,6 +173,9 @@ def generate_bytes(model, prompt: torch.Tensor, n: int, mode: str = "sample",
                 logits = logits.masked_fill(logits < th, float("-inf"))
             prob = F.softmax(logits, dim=-1)
             nxt = torch.multinomial(prob.cpu(), 1, generator=g).to(dev)
-        out.append(int(nxt.reshape(-1)[0].item()))
+        b = int(nxt.reshape(-1)[0].item())
+        out.append(b)
+        if index is not None:
+            index.feed([b])
         seq = torch.cat([seq, nxt.reshape(1, 1)], dim=1)
     return bytes(out)

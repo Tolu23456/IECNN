@@ -2115,23 +2115,26 @@ def gen_samples(model) -> dict:
     second), so the caller wraps this in try/except.
     """
     from models.generate import generate_bytes
-    _m = (getattr(model, "cfg", {}) or {}).get("model", {})
-    if _m.get("suffix_copy_global") and int(_m.get("suffix_copy", 0)) > 0:
-        # generate_bytes re-runs the model on the last ctx bytes and has no
-        # way to hand it the per-step (byte, ext) tables, so a decode would be
-        # the channel-shut baseline. Refuse loudly; the caller records
-        # gen.error and the arm still finishes.
-        raise RuntimeError(
-            "generation for a global-copy arm needs per-step (byte, ext) "
-            "tables, which generate_bytes cannot supply; refusing to emit a "
-            "channel-shut sample labelled as this arm")
     prompt = val[:GEN_PROMPT].unsqueeze(0).to(DEV)
     truth = bytes(val[GEN_PROMPT:GEN_PROMPT + GEN_N].tolist())
     out = {"prompt": bytes(val[:GEN_PROMPT].tolist()).decode("utf-8", "replace"),
            "truth": truth.decode("utf-8", "replace")}
+    # A global-index arm decodes with an ONLINE table (models.generate). Seed
+    # it with the same train history the eval table was built over, so the
+    # prompt positions see the table they were trained on; after that the
+    # index grows from the model's own bytes, which is the streaming case.
+    kw = {}
+    _m = (getattr(model, "cfg", {}) or {}).get("model", {})
+    if _m.get("suffix_copy_global") and int(_m.get("suffix_copy", 0)) > 0:
+        import numpy as np
+        hist = GC["hist"] if GC is not None else min(GCOPY_HIST, N_TRAIN)
+        tr = np.fromfile(TRAIN_PATH, dtype=np.uint8, count=N_TRAIN)
+        kw["copy_index_memory"] = bytes(tr[N_TRAIN - hist:N_TRAIN])
+        out["copy_index"] = {"kind": "online", "memory_bytes": hist}
     for mode in ("greedy", "sample"):
         b = generate_bytes(model, prompt, GEN_N, mode=mode, temp=GEN_TEMP,
-                           topk=GEN_TOPK, ctx=T, seed=GEN_SEED)
+                           topk=GEN_TOPK, ctx=T, seed=GEN_SEED,
+                           model_kwargs=kw or None)
         out[mode] = b.decode("utf-8", "replace")
         print(f"=== GEN {mode} ({GEN_N} bytes, prompt {GEN_PROMPT} of VAL)\n"
               f"{out[mode]}", flush=True)
