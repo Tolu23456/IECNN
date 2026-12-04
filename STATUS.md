@@ -29,6 +29,20 @@ is *unbounded causal retrieval from the eval prefix* — legitimate for a
 compressor with memory, not a leak (strictly `s < t`; copy accuracy 50.7%, not
 ~100%). The arm also fits train harder (gap +0.0156/+0.0170 vs ±0.002).
 
+**The dots are not spare, so the planned diversity penalty is cancelled**
+(`iecnn-dots-audit`, CPU, the four saved 900 s checkpoints, channel shut). Every
+dot is load-bearing: drop-one costs **+0.22…+4.67 bpc**, effective N is
+**2.94–2.97 of 3**, and the committee is **0.80–0.95 bpc better than the
+per-position best single dot**. The distance-0 dot is the input residual and the
+most load-bearing (+3.8…+4.7); the two memory readers sit at different horizons
+and their labels swap by seed, and one is worth ~0.22 while the other is worth
+~1.3. So "all dots learn and none is spare" is measured, not assumed. The one
+weakness is co-adaptation, not a dead unit: a single dot through the trained
+pool→head stack decodes at 5.9–6.8 bpc and the per-dot logits are untrained
+(`per_dot_logits=False`), so the negative oracle headroom is a statement about
+the joint head, not about per-dot quality. A diversity term would push apart a
+committee that is already using all three; it is pruned before being built.
+
 **Windowed baseline, still the right arm if the index is disallowed.** At 900 s,
 common 274.28M tokens: `tf-swa-c` 1.7917, `x5-sc3ev` **1.7630 / 1.7700**,
 `x5-sc3e` 1.7725 / 1.7736 — ahead of the transformer at equal wall clock by
