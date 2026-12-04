@@ -2015,6 +2015,19 @@ def batches(seed: int = 0, n: int = None):
 
 
 
+def _fwd(model, x, cp=None):
+    """Forward, handing `copy` only to a model that has that input.
+
+    The global copy index is a per-position table the DOT model reads; the
+    transformer has no such argument, so passing `copy=None` to it is still a
+    TypeError (`unexpected keyword argument 'copy'`), which is exactly how the
+    first g4b900 pre-flight died after the anchor was added to a session that
+    had only ever run iecnn arms. `cp is None` already means "channel off", so
+    the None path is the plain call for every kind of model.
+    """
+    return model(x, copy=cp) if cp is not None else model(x)
+
+
 @torch.no_grad()
 def val_bpc(model, windows: int = None) -> float:
     windows = VALW if windows is None else windows
@@ -2031,7 +2044,7 @@ def val_bpc(model, windows: int = None) -> float:
             o = GC["hist"] + i
             cp = (GC["va_byte"][o:o + T].unsqueeze(0).to(DEV),
                   GC["va_ext"][o:o + T].unsqueeze(0).to(DEV))
-        lp = model(x, copy=cp)["final_log_probs"]
+        lp = _fwd(model, x, cp)["final_log_probs"]
         tot += F.nll_loss(lp.reshape(-1, V), y.reshape(-1),
                           reduction="sum").item()
         n += y.numel()
@@ -2056,7 +2069,7 @@ def train_bpc(model, n_batches: int = 48) -> float:
     for _ in range(n_batches):
         b = next(gen)
         x, y = b[0], b[1]
-        lp = model(x, copy=(b[2] if len(b) > 2 else None))["final_log_probs"]
+        lp = _fwd(model, x, b[2] if len(b) > 2 else None)["final_log_probs"]
         tot += F.nll_loss(lp.reshape(-1, V), y.reshape(-1),
                           reduction="sum").item()
         n += y.numel()
@@ -2199,7 +2212,7 @@ def run(name: str, kind: str, model, lr: float = None,
     for _ in range(warm_steps):
         b = next(gen)
         x, y = b[0], b[1]
-        out = model(x, copy=(b[2] if len(b) > 2 else None))
+        out = _fwd(model, x, b[2] if len(b) > 2 else None)
         loss = F.cross_entropy(out["final_log_probs"].reshape(-1, V),
                                y.reshape(-1))
         opt.zero_grad(set_to_none=True)
@@ -2238,7 +2251,7 @@ def run(name: str, kind: str, model, lr: float = None,
         cur_lr = lr0 * warm
         for grp in opt.param_groups:
             grp["lr"] = cur_lr
-        out = model(x, copy=(b[2] if len(b) > 2 else None))
+        out = _fwd(model, x, b[2] if len(b) > 2 else None)
         loss = F.cross_entropy(out["final_log_probs"].reshape(-1, V),
                                y.reshape(-1))
         opt.zero_grad(set_to_none=True)
@@ -2352,7 +2365,7 @@ def main():
                          else build_iecnn(cfg, V)).to(DEV)
                 b = next(batches(0))
                 x, y = b[0], b[1]
-                out = model(x, copy=(b[2] if len(b) > 2 else None))
+                out = _fwd(model, x, b[2] if len(b) > 2 else None)
                 loss = F.cross_entropy(out["final_log_probs"].reshape(-1, V),
                                        y.reshape(-1))
                 loss.backward()
