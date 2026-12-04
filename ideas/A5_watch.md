@@ -349,12 +349,13 @@ Stopped after Round 4. No code changes, no git, no GPU.
 
 ## Round 5 — guards, TinyStories ranking, scale hazards
 
-`4a4520c` added +28–39 lines to `ab_small.py`, and `cd84da3` +3 more; current
-anchors: `_gcopy_for` 1952, `_ensure_gc` 2005, `batches` 2026, `_fwd` 2046,
+`4a4520c` added +28–39 lines to `ab_small.py`, and `cd84da3` +3 more; these
+are pre-`7b04b71` anchors (see the post-round status at the end): `_gcopy_for`
+1952, `_ensure_gc` 2005, `batches` 2026, `_fwd` 2046,
 `val_bpc` 2060, `gen_samples` 2108, `run` 2220, `marks` 2345, `bpc_at` 2374,
-`main` 2388. `models/region.py` did not change, but the Rounds 1-4 refs are ~6
-lines low; current: `_suffix_copy` 1127, `_suffix_vote` 1181,
-`_most_recent_extended` 1242, `forward` 1264, raise 1291.
+`main` 2388. `models/region.py` gained 6 lines in `7b04b71`; the Rounds 1-4
+refs (1121 etc.) are pre-fix, current: `_suffix_copy` 1127, `_suffix_vote`
+1181, `_most_recent_extended` 1242, `forward` 1264, raise 1291.
 
 ### 5a — the guards
 
@@ -416,9 +417,9 @@ The clamp survives only for `ARM_TOKENS` (break at the top on `tok >= TOKENS`)
 and budgets not a multiple of `MARK_S`. Fix: append a final raw marker before
 the EMA copy (`:2350`), or return `None` above the last mark.
 
-**Verdict:** `_ensure_gc` and the Region raise work for the two scripts; the
-gen guard was superseded; the cap guard covers two of four entry points; the
-mark-alignment correction is right.
+**Verdict (pre-`7b04b71`):** `_ensure_gc` and the Region raise work for the two
+scripts; the gen guard was superseded; the cap guard covers two of four entry
+points; the mark-alignment correction is right.
 
 ### 5b — ranking the still-open findings
 
@@ -480,4 +481,20 @@ raises n-gram coverage and match length; ext may saturate at 8. Measure the ext
 histogram on a TinyStories sample, set `GCOPY_CAP`/`suffix_copy_extra_cap` to
 its 90th percentile (≤254), and re-fit the gate before quoting a gain.
 
-Read-only through Round 5. No code, git, or GPU changes.
+**Post-round status (`7b04b71`, `8ce0d9d`).** The residuals in 5a were fixed:
+`_ensure_gc` now always resolves from the model's cfg and sets `GC = None` for
+a non-global arm; `Region.__init__` raises for `suffix_copy_global=True,
+suffix_copy=0`; `gen_samples` reads only `hist` bytes
+(`np.fromfile(..., count=hist, offset=N_TRAIN-hist)`); the online cap comes
+from the bundle's new `"cap"` key; `build_copy_index.build` rejects `k` outside
+1..8 and `cap` outside 1..254; and `run` appends a final raw marker at the true
+token total, so the `bpc_at` clamp is fixed for token-budgeted runs too. Post-fix
+anchors: `_ensure_gc` 2005, `batches` 2030, `_fwd` 2050, `val_bpc` 2064,
+`gen_samples` 2112, `run` 2229, `marks` 2354/2361, `bpc_at` 2389, `main` 2403;
+`build` 47; `region.py` 1127/1181/1242/1264/1291. Still open: the gcopy cache
+key, the 90/5 split and memory (5c), the k=8 int64 hash (the `build` guard now
+rejects k>8, but k=8 still overflows int64 in the model), `_most_recent_extended`,
+toy defaults, `ARM_SLOW_GATE`, `data_fp`, val geometry, and the SWA-vs-raw
+protocol mix. `8ce0d9d` committed the A1-A5 docs and probes.
+
+Read-only through Round 5. No code, git, or GPU changes by the auditor.
