@@ -17,14 +17,25 @@ rewards following the prompt without collapsing to a shared attractor.
 ## Corpus and split
 
 - Corpus: `roneneldan/TinyStories`, byte-level, `V = 256`.
-- Train: a **fixed 100 MB prefix** of `TinyStories-train.txt` (comparable to the
-  90 MB enwik8 split the campaign already calibrated against). Record
-  `data_fp` on the bytes actually read, as the harness does.
-- Eval and prompts: `TinyStories-valid.txt` (19 MB), disjoint from the train
-  file. No overlap is possible because they are separate official splits.
-- Why 100 MB: the global index is ~10 bytes per corpus byte (~1 GB of tables),
-  which fits a 14 GiB T4; 100 MB gives ~2.7 epochs at 900 s, the same regime as
-  the enwik8 900 s runs.
+- Source of record: the **parquet rows** (one story per row), not the 1.9 GB
+  flat text file. The HF dataset-server confirms 21,990 valid stories, so the
+  prompt set is drawn from rows, not from separator parsing.
+- Train: a **fixed, seeded 100 MB story-level sample** of the train shards,
+  written to `tiny_train.txt` with `<|endoftext|>` between stories and a
+  recorded sha256. A story-level sample, not the file prefix: the shards may
+  be ordered, and a prefix would silently be one slice of the generator's
+  prompt distribution.
+- Eval and prompts: the official validation shard (19 MB, 21,990 stories),
+  disjoint from train. No overlap is possible because they are separate
+  official splits.
+- Why 100 MB: the global index is ~2 bytes/position of output tables plus a
+  ~25–50 bytes/position build peak, so 100 MB is ~200 MB of tables and ~3–5 GB
+  peak (fits a 14 GiB T4); 1.9 GB would be ~3.8 GB of tables and a 50–90 GB
+  build peak, which does not fit. 100 MB also gives ~2.7 epochs at 900 s, the
+  same regime as the enwik8 900 s runs.
+- `data_fp` must hash the exact train bytes and the prompt file, and the row
+  must carry `B/T/VALW/VALSTRIDE/GCOPY_HIST/GCOPY_CAP/k` (A5 Round 5: the
+  current `data_fp` omits the protocol).
 
 ## The thousand eyes
 
