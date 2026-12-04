@@ -2264,6 +2264,30 @@ def test_global_copy_reaches_the_loss_and_earns_gradient():
         assert g.abs().sum() > 0, f"{name} got no gradient"
 
 
+def test_global_copy_training_requires_an_index():
+    """Training a global arm without the table must fail loudly.
+
+    acc_report.py and dot_report.py call run() directly and never set GC, so
+    before 2026-12-04 they trained this arm with the channel off and reported
+    the baseline as the copy arm. Eval may still skip the table (probes rely on
+    it); training may not.
+    """
+    cfg = _cfg(suffix_copy=3, suffix_copy_slope=True, suffix_copy_global=True,
+               per_dot_logits=False)
+    m = build_iecnn(cfg, 64)                      # train mode by default
+    x = torch.randint(0, 32, (2, 12))
+    try:
+        m(x)
+    except RuntimeError as e:
+        assert "copy=None during training" in str(e), e
+    else:
+        raise AssertionError("global arm trained with copy=None and did not "
+                             "raise -- it would silently train the baseline")
+    m.eval()                                      # eval must still be allowed
+    with torch.no_grad():
+        m(x)
+
+
 def test_global_copy_is_skipped_without_an_index():
     """Generation and model-free probes call the model without an index. For a
     global arm that must be exactly the channel-off model -- not a silent

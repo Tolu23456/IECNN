@@ -13,7 +13,9 @@ the dot model with unbounded causal exact-match retrieval is **0.1173 ahead of
 the transformer** (mean of two seeds, both negative) at equal wall clock, and
 **0.0861 ahead of the windowed dot arm** (paired −0.0848 / −0.0873) while
 running **2.1–2.5% faster per step** on **2.0–2.2% more tokens**. At matched
-tokens the gap is −0.0867 / −0.0947. It reaches **2.00 bpc in 14.0/14.3T MACs
+tokens the gap is −0.0867 / −0.0947 on the raw live-marker curve (a like-for-
+like raw delta, ~0.04 above the SWA level; not the same protocol as the paired
+number). It reaches **2.00 bpc in 14.0/14.3T MACs
 vs the transformer's 47.4T (3.3x less compute)** and **1.90 bpc in 21.9/22.2T
 vs 89.9T (4.1x)**. The gap is largest early (18M tokens: 1.972 vs 2.103) and
 decays to 0.085 at the endpoint — the same shape as every lever here.

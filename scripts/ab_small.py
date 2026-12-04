@@ -1956,6 +1956,13 @@ def _gcopy_for(cfg):
         return None
     if GCOPY_HIST <= 0:
         raise RuntimeError("suffix_copy_global needs ARM_GCOPY_HIST > 0")
+    if GCOPY_CAP >= 255:
+        # 255 is the no-match sentinel in the uint8 extension table. A cap at
+        # or above it would make a valid extension read as "no match" (or wrap
+        # on store), so the channel would silently lose exactly the positions
+        # it exists to copy. build() is unvalidated; guard at the one entry.
+        raise RuntimeError(f"ARM_GCOPY_CAP must be < 255 (got {GCOPY_CAP}); "
+                           "255 is the no-match sentinel")
     k = int(m.get("suffix_copy", 4))
     if k in _gcopy_cache:
         return _gcopy_cache[k]
@@ -1993,6 +2000,27 @@ def _gcopy_for(cfg):
 
 def _copy_batch(arr: torch.Tensor, idx: torch.Tensor):
     return torch.stack([arr[j:j + T] for j in idx]).to(DEV, non_blocking=True)
+
+
+def _ensure_gc(model):
+    """Build the global copy bundle for a direct caller of `run`.
+
+    `main()` sets `GC` before the timed run, but `scripts/acc_report.py` and
+    `scripts/dot_report.py` call `run()` themselves. Without this they trained
+    and evaluated a global arm with the channel silently OFF and labelled the
+    number as the copy arm (A5 audit, 2026-12-04). Eval is still allowed to
+    run without an index -- probes rely on that -- but training is not.
+    """
+    global GC
+    if GC is not None:
+        return GC
+    cfg = getattr(model, "cfg", None)
+    if not cfg:
+        return None
+    m = cfg.get("model", {})
+    if m.get("suffix_copy_global") and int(m.get("suffix_copy", 0)) > 0:
+        GC = _gcopy_for(cfg)
+    return GC
 
 
 def batches(seed: int = 0, n: int = None):
@@ -2087,6 +2115,16 @@ def gen_samples(model) -> dict:
     second), so the caller wraps this in try/except.
     """
     from models.generate import generate_bytes
+    _m = (getattr(model, "cfg", {}) or {}).get("model", {})
+    if _m.get("suffix_copy_global") and int(_m.get("suffix_copy", 0)) > 0:
+        # generate_bytes re-runs the model on the last ctx bytes and has no
+        # way to hand it the per-step (byte, ext) tables, so a decode would be
+        # the channel-shut baseline. Refuse loudly; the caller records
+        # gen.error and the arm still finishes.
+        raise RuntimeError(
+            "generation for a global-copy arm needs per-step (byte, ext) "
+            "tables, which generate_bytes cannot supply; refusing to emit a "
+            "channel-shut sample labelled as this arm")
     prompt = val[:GEN_PROMPT].unsqueeze(0).to(DEV)
     truth = bytes(val[GEN_PROMPT:GEN_PROMPT + GEN_N].tolist())
     out = {"prompt": bytes(val[:GEN_PROMPT].tolist()).decode("utf-8", "replace"),
@@ -2190,6 +2228,7 @@ def run(name: str, kind: str, model, lr: float = None,
     # except how many rows a step carries (op-shape experiment; the harness
     # default is still one batch for the whole machine).
     nb = B if batch is None else int(batch)
+    _ensure_gc(model)
     gen = batches(sd, nb)
     sched = sched or ""
     # Tail weight averaging (SWA/EMA). With a constant lr the last steps

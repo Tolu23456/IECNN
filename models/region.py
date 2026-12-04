@@ -1282,6 +1282,15 @@ class Region(nn.Module):
             # exact order-1 prior on the head logits; a lookup + one GEMM.
             prior = self.ng_e1[ids].matmul(self.ng_e2.t())      # [B,T,V]
             out["log_b"] = F.log_softmax(out["log_b"] + prior, dim=-1)
+        if self.suffix_copy_global and copy is None and training:
+            # The global channel is a table lookup: without the table the arm
+            # is not the arm, it is the channel-off baseline. Eval is allowed
+            # to skip it (probes and generation rely on that), but training
+            # must fail loudly -- acc_report/dot_report used to train this arm
+            # with GC unset and report the baseline under the copy arm's name.
+            raise RuntimeError(
+                "suffix_copy_global is on but copy=None during training: the "
+                "index bundle was not built. Call _gcopy_for / set GC.")
         if self.sc_gate is not None and ids is not None:
             # discrete induction: a probability MIXTURE, not a logit bias,
             # because the copy is itself a distribution. The gate starts ~3e-4
