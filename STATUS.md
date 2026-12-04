@@ -1,4 +1,4 @@
-# IECNN status — 2026-11-22
+# IECNN status — 2026-12-04
 
 One-page state of the campaign. The evidence ledger is `DECISIONS.md` (every row
 is a measured batch with its in-session transformer anchor); this is the map, not
@@ -6,34 +6,53 @@ the evidence.
 
 ## The position in one paragraph
 
-**The objective is met in the regime it was set for.** At 900 s on the canonical
-90/5 split, one session, common 274.28M tokens: `tf-swa-c` **1.7917**,
-`x5-sc3ev` **1.7630 / 1.7700** (seeds 0/1), `x5-sc3e` **1.7725 / 1.7736**. So the
-dot model is **ahead of the transformer at equal wall clock by 0.0252** (mean of
-two seeds, both negative) on **32% fewer tokens**, ahead at equal tokens by
-~0.06, and ahead at **matched total MACs at every measured budget**
-(25T −0.100, 50T −0.064, 75T −0.038, 100T −0.024, 125T −0.017, 150T −0.013;
-seed means). To reach **2.00 bpc** `sc3ev` needs **25.2/26.5T MACs against the
-transformer's 46.7T** — 1.85x less compute — and **1.90 bpc in 57.4/63.3T vs
-91.5T**. The earlier canonical session (7 arms, 255.55M tokens) gave `tf-swa-c`
-1.7960, `x5-sc3e` 1.7740/1.7728, `x5-sc3` 1.7825/1.7883, `x4-sc3e`
-1.7904/1.7894; `sc3e` reproduced here to within 0.0006, so the arm is session-
-stable while the *anchor* moved 1.7960 → 1.7917 (which is why every claim is
-in-session). `x4-sc3e` remains the compute-capped arm below ~100T (24.7/26.3T to
-2.00 bpc) but is +0.016 behind at the endpoint.
+**The global suffix index is the headline, confirmed at 900 s on two seeds.**
+One session, canonical 90/5 split, common 262.05M tokens: `tf-swa-c` **1.7958**,
+`x5-sc3g4` **1.6786 / 1.6781** (seeds 0/1), `x5-sc3ev` **1.7634 / 1.7654**. So
+the dot model with unbounded causal exact-match retrieval is **0.1173 ahead of
+the transformer** (mean of two seeds, both negative) at equal wall clock, and
+**0.0861 ahead of the windowed dot arm** (paired −0.0848 / −0.0873) while
+running **2.1–2.5% faster per step** on **2.0–2.2% more tokens**. At matched
+tokens the gap is −0.0867 / −0.0947. It reaches **2.00 bpc in 14.0/14.3T MACs
+vs the transformer's 47.4T (3.3x less compute)** and **1.90 bpc in 21.9/22.2T
+vs 89.9T (4.1x)**. The gap is largest early (18M tokens: 1.972 vs 2.103) and
+decays to 0.085 at the endpoint — the same shape as every lever here.
+
+**This is a capability change, not a same-input efficiency win, and the claim
+must say so.** The dot model reads a precomputed suffix index (build ~1–2 min,
+2.5–3 GB peak, ~450 MB of per-position tables, outside the timed budget); the
+transformer reads 256 bytes. At eval **98% of the pointers land inside val
+itself** and only 0.8% in the prepended 4 MB of train, so the measured quantity
+is *unbounded causal retrieval from the eval prefix* — legitimate for a
+compressor with memory, not a leak (strictly `s < t`; copy accuracy 50.7%, not
+~100%). The arm also fits train harder (gap +0.0156/+0.0170 vs ±0.002).
+
+**Windowed baseline, still the right arm if the index is disallowed.** At 900 s,
+common 274.28M tokens: `tf-swa-c` 1.7917, `x5-sc3ev` **1.7630 / 1.7700**,
+`x5-sc3e` 1.7725 / 1.7736 — ahead of the transformer at equal wall clock by
+**0.0252** (both seeds negative) on 32% fewer tokens, and ahead at matched MACs
+at every budget (25T −0.100, 50T −0.064, 75T −0.038, 100T −0.024, 125T −0.017,
+150T −0.013). To 2.00 bpc `sc3ev` needs **25.2/26.5T vs 46.7T** (1.85x) and to
+1.90 **57.4/63.3T vs 91.5T**. `x4-sc3e` remains the compute-capped arm below
+~100T (24.7/26.3T to 2.00 bpc) but is +0.016 behind at the endpoint.
 
 **What paid for its own compute**, each confirmed on two seeds in-session:
 `reread` (−0.033), head capacity `x5` (−0.046), the exact-match copy channel
-`suffix_copy` (−0.0506), its match-extension slope `sc3e` (−0.0120), and
+`suffix_copy` (−0.0506), its match-extension slope `sc3e` (−0.0120),
 **extension-based SELECTION `sc3ev` (−0.0095/−0.0036, mean −0.0066 at 900 s;
-−0.010 at matched 50–75T)** — the first mechanism in this list that converts a
-post-hoc price (−0.0062…−0.0076) into a trained win instead of shrinking. The
-copy channel is a **real induction mechanism**, not a mixture trick: replacing
-its pointer with a random earlier position costs −0.1448 and is worse than
-shutting the gate. **Plain voting over duplicate matches is closed** (they are
-the same coincidence, not independent evidence); extension-based *selection* is
-the successor and **now confirmed trained, not just priced** — zero parameters,
-coverage unchanged, **−0.0066 equal wall clock / −0.010 at matched MACs**.
+−0.010 at matched 50–75T)**, and **the GLOBAL suffix index `sc3g4`
+(−0.0848/−0.0873, mean −0.0861 at 900 s; −0.0867/−0.0947 at matched tokens,
+with a 2.1–2.5% *cheaper* step)** — the largest mechanism since the copy
+channel itself. `sc3ev` was the first mechanism here that converted a post-hoc
+price (−0.0062…−0.0076) into a trained win instead of shrinking; `sc3g4`
+reproduced its 360 s screen (−0.0845) to 0.002, so the frozen-base probe is
+calibrated for this family. The copy channel is a **real induction mechanism**,
+not a mixture trick: replacing its pointer with a random earlier position costs
+−0.1448 and is worse than shutting the gate. **Plain voting over duplicate
+matches is closed** (they are the same coincidence, not independent evidence);
+extension-based *selection* is the successor and **now confirmed trained, not
+just priced** — zero parameters, coverage unchanged, **−0.0066 equal wall clock
+/ −0.010 at matched MACs**.
 
 **Depth-down is closed at the endpoint**: `x3-sc3e` trains the most tokens of
 any 360 s arm (140.9M) and still lands 1.8506, +0.028 behind `x5-sc3e` and
