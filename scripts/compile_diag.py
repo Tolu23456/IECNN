@@ -68,8 +68,8 @@ def main():
     print(f"=== DIAG {ARM} ({kind}) device {A.DEV}", flush=True)
     g = torch.Generator().manual_seed(11)
     i = int(torch.rand(1, generator=g).item() * (A.train.numel() - A.T - 1))
-    x = A.train[i:i + A.T].to(A.DEV)
-    y = A.train[i + 1:i + 1 + A.T].to(A.DEV)
+    x = A.train[i:i + A.T].to(A.DEV).long()
+    y = A.train[i + 1:i + 1 + A.T].to(A.DEV).long()
 
     # ---- 1. explain: how many graphs, and why the breaks ------------------
     try:

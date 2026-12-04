@@ -1885,8 +1885,12 @@ ARMS = {
 # data
 # --------------------------------------------------------------------------
 def load(path: str, n: int) -> torch.Tensor:
+    # uint8, not int64: the corpus is bytes, and a 1.9 GB TinyStories split is
+    # 15.2 GB as int64 but 1.9 GB as uint8. The embedding is the only consumer
+    # that needs int64, so batches cast their 32x256 rows at the model boundary
+    # (A5 Round 5). This is what makes the full-corpus 7 h run fit in RAM.
     raw = open(path, "rb").read(n)
-    return torch.frombuffer(raw, dtype=torch.uint8).long()
+    return torch.frombuffer(raw, dtype=torch.uint8)
 
 
 def _fingerprint(path: str, n: int) -> str:
@@ -1898,9 +1902,21 @@ def _fingerprint(path: str, n: int) -> str:
     bpc at once, which looked like a mechanism win until the corpus was
     hashed. Absolute bpc is only comparable between runs with the SAME
     fingerprint; the in-session control arm still governs every claim.
+
+    Streamed in 1 MB chunks: reading a 1.9 GB split into a bytes object just
+    to hash its first n bytes is a second full-corpus allocation.
     """
     import hashlib
-    return hashlib.md5(open(path, "rb").read(n)).hexdigest()[:10]
+    h = hashlib.md5()
+    left = int(n)
+    with open(path, "rb") as f:
+        while left > 0:
+            b = f.read(min(left, 1 << 20))
+            if not b:
+                break
+            h.update(b)
+            left -= len(b)
+    return h.hexdigest()[:10]
 
 
 train = load(TRAIN_PATH, N_TRAIN)
@@ -2037,8 +2053,8 @@ def batches(seed: int = 0, n: int = None):
         # whole 150 s toy step, paid identically by both arms and buying
         # nothing. torch.rand + scale is the same uniform draw, ~50x cheaper.
         i = (torch.rand(n, generator=g) * span).long()
-        x = torch.stack([train[j:j + T] for j in i]).to(DEV, non_blocking=True)
-        y = torch.stack([train[j + 1:j + 1 + T] for j in i]).to(DEV, non_blocking=True)
+        x = torch.stack([train[j:j + T] for j in i]).to(DEV, non_blocking=True).long()
+        y = torch.stack([train[j + 1:j + 1 + T] for j in i]).to(DEV, non_blocking=True).long()
         if gc is None:
             yield x, y
         else:
@@ -2067,8 +2083,8 @@ def val_bpc(model, windows: int = None) -> float:
     tot, n = 0.0, 0
     for w in range(windows):
         i = w * T * VALSTRIDE
-        x = val[i:i + T].unsqueeze(0).to(DEV)
-        y = val[i + 1:i + 1 + T].unsqueeze(0).to(DEV)
+        x = val[i:i + T].unsqueeze(0).to(DEV).long()
+        y = val[i + 1:i + 1 + T].unsqueeze(0).to(DEV).long()
         if x.shape[1] < T:
             break
         cp = None
@@ -2119,7 +2135,7 @@ def gen_samples(model) -> dict:
     second), so the caller wraps this in try/except.
     """
     from models.generate import generate_bytes
-    prompt = val[:GEN_PROMPT].unsqueeze(0).to(DEV)
+    prompt = val[:GEN_PROMPT].unsqueeze(0).to(DEV).long()
     truth = bytes(val[GEN_PROMPT:GEN_PROMPT + GEN_N].tolist())
     out = {"prompt": bytes(val[:GEN_PROMPT].tolist()).decode("utf-8", "replace"),
            "truth": truth.decode("utf-8", "replace")}
@@ -2156,7 +2172,7 @@ def pointer_audit(model) -> dict:
     r = model.regions[0]
     g = torch.Generator().manual_seed(7)
     i = torch.randint(0, train.numel() - T - 1, (8,), generator=g)
-    x = torch.stack([train[j:j + T] for j in i]).to(DEV)
+    x = torch.stack([train[j:j + T] for j in i]).to(DEV).long()
     rows = region1_rows(model.embed(x))
     wind_k, _wv, valid = r._window_memory(rows, x.device)
     q = r.dots._sel(0, r.dots.q)

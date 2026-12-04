@@ -49,8 +49,8 @@ def main():
     wins = []
     for w in range(N_WINDOWS):
         i = w * T * A.VALSTRIDE
-        x = A.val[i:i + T].unsqueeze(0).to(DEV)
-        y = A.val[i + 1:i + 1 + T].unsqueeze(0).to(DEV)
+        x = A.val[i:i + T].unsqueeze(0).to(DEV).long()
+        y = A.val[i + 1:i + 1 + T].unsqueeze(0).to(DEV).long()
         if x.shape[1] < T:
             break
         wins.append((x, y))
