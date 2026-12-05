@@ -2294,6 +2294,12 @@ def run(name: str, kind: str, model, lr: float = None,
     # the end. This prints the live rate so a bad machine is caught in a
     # minute instead of fifteen. Diagnostic only: no effect on training.
     next_hb = 30.0
+    # Periodic checkpoint: a 7 h arm must not be lost to a host eviction or a
+    # kernel timeout at hour 6.5. Off unless ARM_SAVE and ARM_SAVE_EVERY are
+    # set; writes the same file the end-of-arm save overwrites.
+    save_dir = os.environ.get("ARM_SAVE")
+    save_every = float(os.environ.get("ARM_SAVE_EVERY", "0") or 0.0)
+    next_save = save_every
     tok = 0
     while True:
         el = time.time() - t0
@@ -2369,6 +2375,20 @@ def run(name: str, kind: str, model, lr: float = None,
         if MARK_S > 0.0 and el >= next_mark:
             marks.append([int(step * nb * T), round(val_bpc(em), 4), step])
             next_mark += MARK_S
+        if save_dir and save_every > 0.0 and el >= next_save:
+            try:
+                sp = os.path.join(save_dir, name.replace("/", "_") + ".pt")
+                tmp = sp + ".tmp"
+                torch.save({"cfg": getattr(em, "cfg", {}), "kind": kind,
+                            "row": {"arm": name, "steps": step,
+                                    "tokens": step * nb * T,
+                                    "s_per_step": round(el / max(step, 1), 4)},
+                            "state_dict": em.state_dict()}, tmp)
+                os.replace(tmp, sp)
+                print(f"CKPT {sp} step {step} {tok/1e6:.1f}M tok", flush=True)
+            except Exception as e:  # noqa: BLE001 - never kill the run
+                print(f"CKPT FAIL {type(e).__name__}: {e}", flush=True)
+            next_save += save_every
     # One final raw marker at the true total: a token-budgeted run breaks at
     # the top of the loop, so the last 30 s marker can sit below the total and
     # bpc_at() would clamp to it (A5 Round 5). The wall-clock 900/30 rows
