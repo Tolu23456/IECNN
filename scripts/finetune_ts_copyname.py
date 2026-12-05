@@ -118,16 +118,22 @@ def build_corpus_novel(out_path: str, n_stories: int, replay_bytes: int,
                     f.write(b)
                     left -= len(b)
     return {"bytes": os.path.getsize(out_path), "names": len(used),
-            "drills": drills}
+            "drills": drills, "used": used}
 
 
-def heldout_sets(seed: int = 9001) -> dict:
-    """Fixed, disjoint novel names in the exact probe formats."""
+def heldout_sets(seed: int = 9001, exclude: set | None = None) -> dict:
+    """Fixed novel names in the exact probe formats.
+
+    `exclude` is the set of names in the training corpus. Two independent RNG
+    streams can still collide by chance (the name space is finite), and one
+    collision would let the model recall instead of copy, so they are removed
+    rather than assumed absent.
+    """
     rng = random.Random(seed)
     names, seen = [], set(RESERVED)
     while len(names) < 24:
         n = make_name(rng)
-        if n not in seen:
+        if n not in seen and (exclude is None or n not in exclude):
             seen.add(n)
             names.append(n)
     a, b, c, d, e, f, g, h = names[:8]
@@ -257,7 +263,7 @@ def main() -> int:
     info = build_corpus_novel(data_path, n_stories,
                               (0 if args.smoke else args.replay_mb << 20),
                               args.train, drill=args.drill)
-    print("corpus", info, flush=True)
+    print("corpus", {k: v for k, v in info.items() if k != "used"}, flush=True)
     raw = open(data_path, "rb").read()
     train = torch.frombuffer(raw, dtype=torch.uint8)
     print("sample:", raw[:400].decode("utf-8", "replace").replace("\n", " "),
@@ -265,9 +271,13 @@ def main() -> int:
     val_raw = open(args.val, "rb").read()
     val = torch.frombuffer(val_raw, dtype=torch.uint8)
 
-    sets = heldout_sets()
+    sets = heldout_sets(exclude=info["used"])
     sets.update(SETS_H)
     print("heldout", {k: len(v) for k, v in sets.items()}, flush=True)
+    print("heldout names", json.dumps(
+        sorted({e for v in sets.values() for p in v
+                for e in ([H_REPEAT[p]] if p in H_REPEAT else entities(p))})),
+        flush=True)
     base_sets = score_sets(model, sets, dev)
     base_nat = natural_retention(model, val_raw, dev)
     base_bpc = val_bpc(model, val, dev)
@@ -364,7 +374,8 @@ def main() -> int:
     with open(os.path.join(args.out, "summary.json"), "w") as f:
         json.dump({"best_B": best, "base": history[0],
                    "history": history, "samples": samples,
-                   "corpus": info}, f, indent=1)
+                   "corpus": {k: v for k, v in info.items()
+                              if k != "used"}}, f, indent=1)
     return 0
 
 
