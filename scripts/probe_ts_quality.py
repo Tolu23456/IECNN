@@ -86,18 +86,16 @@ def stories(raw: bytes) -> list[str]:
     return out
 
 
-def prompt_of(story: str) -> str:
-    """First two sentences, capped at PROMPT_BYTES, ending at punctuation."""
+def prompt_of(story: str, cap: int) -> str:
+    """Whole sentences up to `cap` bytes, ending at punctuation."""
     sents = re.split(r"(?<=[.!?])\s+", story)
     p = ""
-    for s in sents[:3]:
+    for s in sents[:4]:
         cand = (p + " " + s).strip()
-        if len(cand.encode()) > PROMPT_BYTES:
+        if len(cand.encode()) > cap:
             break
         p = cand
-        if len(p.encode()) >= 120:
-            break
-    return p[:PROMPT_BYTES]
+    return p[:cap]
 
 
 def entities(prompt: str) -> list[str]:
@@ -148,22 +146,30 @@ def distinct(samples: list[bytes], n: int) -> float:
     return round(len(grams) / max(total, 1), 4)
 
 
-def run_mode(model, prompts: list[bytes], mode: str) -> dict:
-    outs, retained, total_ent, rows = [], 0, 0, []
+def _has_word(y: bytes, e: str) -> bool:
+    return re.search(rb"(?<![A-Za-z])" + re.escape(e.encode())
+                     + rb"(?![A-Za-z])", y) is not None
+
+
+def run_mode(model, prompts: list[bytes], mode: str, gen_bytes: int) -> dict:
+    outs, retained, lenient, total_ent, rows = [], 0, 0, 0, []
     for i, p in enumerate(prompts):
         x = torch.tensor(list(p), dtype=torch.long, device="cuda").unsqueeze(0)
-        y = generate_bytes(model, x, NGEN, mode=mode, temp=TEMP, topk=TOPK,
+        y = generate_bytes(model, x, gen_bytes, mode=mode, temp=TEMP, topk=TOPK,
                            ctx=CTX, seed=1234 + i)
         outs.append(y)
         ents = entities(p.decode("utf-8", "replace"))
-        hit = [e for e in ents if e.encode() in y]
+        hit = [e for e in ents if _has_word(y, e)]
+        loose = [e for e in ents if e.encode() in y]
         retained += len(hit)
+        lenient += len(loose)
         total_ent += len(ents)
         rows.append({"i": i, "prompt": p.decode("utf-8", "replace"),
                      "out": y.decode("utf-8", "replace"),
-                     "entities": ents, "retained": hit})
+                     "entities": ents, "retained": hit, "lenient": loose})
     return {"retention": round(retained / max(total_ent, 1), 4),
-            "retained": retained, "entities": total_ent,
+            "retained": retained, "lenient": round(lenient / max(total_ent, 1), 4),
+            "entities": total_ent,
             "eot_rate": round(sum(b"<|endoftext|>" in o for o in outs)
                               / max(len(outs), 1), 4),
             **diversity(outs),
@@ -177,6 +183,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", default="")
     ap.add_argument("--val", default="")
+    ap.add_argument("--settings", default=os.environ.get(
+        "TSQ_SETTINGS", "in-context:96:128,long:200:192"))
     args = ap.parse_args()
 
     if not torch.cuda.is_available():
@@ -206,30 +214,39 @@ def main() -> int:
     # evenly spaced, deterministic, and never the first story used in training
     idx = [int(round(i * (len(ss) - 1) / max(NPROMPT - 1, 1)))
            for i in range(NPROMPT)]
-    prompts = []
-    for i in idx:
-        p = prompt_of(ss[i]).encode("utf-8")[:CTX]
-        if len(p) >= 40 and entities(p.decode("utf-8", "replace")):
-            prompts.append(p)
-    print("scored prompts", len(prompts), flush=True)
-
-    out = {"ckpt": ck_path, "n_prompts": len(prompts),
-           "prompt_bytes": PROMPT_BYTES, "gen_bytes": NGEN,
-           "greedy": run_mode(model, prompts, "greedy"),
-           "sample": run_mode(model, prompts, "sample")}
+    out = {"ckpt": ck_path, "n_prompts": len(prompts := []), "settings": {}}
+    for spec in args.settings.split(","):
+        name, pbytes, gbytes = spec.split(":")
+        pbytes, gbytes = int(pbytes), int(gbytes)
+        prompts = []
+        for i in idx:
+            p = prompt_of(ss[i], pbytes).encode("utf-8")[:CTX]
+            if len(p) >= 40 and entities(p.decode("utf-8", "replace")):
+                prompts.append(p)
+        print(f"setting {name} prompt<={pbytes} gen={gbytes} "
+              f"scored {len(prompts)}", flush=True)
+        out["n_prompts"] = max(out["n_prompts"], len(prompts))
+        out["settings"][name] = {
+            "prompt_bytes": pbytes, "gen_bytes": gbytes,
+            "n": len(prompts),
+            "greedy": run_mode(model, prompts, "greedy", gbytes),
+            "sample": run_mode(model, prompts, "sample", gbytes),
+        }
     print("TSQ " + json.dumps(out), flush=True)
     with open("/kaggle/working/ts_probe.json", "w") as f:
         json.dump(out, f, indent=1)
-    for mode in ("greedy", "sample"):
-        r = out[mode]
-        print(f"\n=== {mode} retention {r['retention']} "
-              f"({r['retained']}/{r['entities']}) diversity {r['diversity']} "
-              f"collapse {r['collapse_rate']} eot {r['eot_rate']}", flush=True)
-        for row in r["rows"]:
-            print(f"--- p{row['i']} ents={row['entities']} "
-                  f"kept={row['retained']}", flush=True)
-            print("PROMPT", row["prompt"].replace("\n", " ")[:220], flush=True)
-            print("OUT   ", row["out"].replace("\n", " ")[:260], flush=True)
+    for name, setting in out["settings"].items():
+        for mode in ("greedy", "sample"):
+            r = setting[mode]
+            print(f"\n=== {name}/{mode} retention {r['retention']} "
+                  f"({r['retained']}/{r['entities']}) lenient {r['lenient']} "
+                  f"diversity {r['diversity']} collapse {r['collapse_rate']} "
+                  f"eot {r['eot_rate']}", flush=True)
+            for row in r["rows"]:
+                print(f"--- {name}/p{row['i']} ents={row['entities']} "
+                      f"kept={row['retained']}", flush=True)
+                print("PROMPT", row["prompt"].replace("\n", " ")[:220], flush=True)
+                print("OUT   ", row["out"].replace("\n", " ")[:260], flush=True)
     return 0
 
 
