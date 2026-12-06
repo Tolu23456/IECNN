@@ -18,15 +18,20 @@ Base for every number here: the 7 h `sc3ev` checkpoint (835,378 params, 3 dots,
   0.18 while the direct "say it again" probe H rises 0.36 -> 0.77. Novel-frame
   prompts C stay **0.00** in all 30 evals (the model emits `<|endoftext|>` and
   restarts). Pre-registered verdict: **PARTIAL**.
-* **Open, cheap: is C=0 a data-coverage artifact or a capability gap?** The
-  novel-opening arm (36 name-initial story starts, built but never given a GPU
-  slot) tests the first; two CPU probes now separate "cannot start a copy" from
-  "cannot bind": priming the name with 1-2 bytes, and a teacher-forced
-  same-name-vs-different-name test at a later mention.
-* **Next lever if those land as expected:** the entity->copy cue, i.e. an
-  instruction-formatted objective where the name is given *outside* the text to
-  continue. That is the QA/chat dataset, not another data-only name run and not
-  more dots.
+* **The failure is exactly a two-byte initiation gap, not a copy failure.**
+  Free-running recall of a name that is in the prompt and asked for directly:
+  **0/20 unprimed, 3/20 with 1 byte, 17/20 with 2 bytes, 0/20 swap** (a name not
+  in context, so chance is 0). `suffix_copy` matches a 3-byte suffix, so it
+  needs `k-1 = 2` bytes before it can lock on. Teacher-forced: **0.01-0.02 bits**
+  for the first byte when the earlier occurrence is adjacent, **~7 bits** across
+  a 45-byte gap, where the name beats an anagram of itself by only **1.8-2.1
+  bits**; lowercasing collapses that to 0, so the trace keys on capitalisation.
+* **C=0 therefore has two causes**: the `<|endoftext|>` restart (the novel-
+  opening arm can test this) and the missing first byte (it cannot fix it).
+* **Next lever:** a supervised pointer loss on the existing `suffix_copy` gate
+  at name-start positions (labels are free: every name repeats 3-6x), which
+  supplies the cue without reopening `dynamic_query`. Primary metric = the
+  recall probe, not val bpc. QA/chat comes after, and needs the same cue.
 
 Full write-up: `reports/copy_name_2026-12-06.md`. The sections below are the
 enwik8 campaign and are unchanged.
