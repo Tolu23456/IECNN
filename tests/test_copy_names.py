@@ -74,3 +74,38 @@ def test_diverse_corpus_adds_name_initial_openings(tmp_path) -> None:
     # every opening paragraph starts with one of the story's own names
     starts = [s.strip().split(" ")[0] for s in raw.split("<|endoftext|>")]
     assert sum(s and s[0].isupper() for s in starts) >= 30
+
+
+def test_anagram_control_preserves_every_byte_but_order() -> None:
+    """The order control must change order and nothing else.
+
+    If the anagram lost a letter or changed the capitalisation shape, the
+    same-vs-anagram comparison would measure byte frequency or case instead of
+    sequence memory.
+    """
+    from collections import Counter
+
+    from scripts.probe_copy_teacher import anagram
+
+    for name in ("Zephyr", "Quucknou", "Xiomara", "Thaddeus", "Ngozi"):
+        a = anagram(name)
+        assert len(a) == len(name)
+        assert Counter(a.lower()) == Counter(name.lower())
+        assert a[0] != name[0]
+        assert a[0].isupper() and a[1:].islower()
+
+
+def test_recall_prompt_asks_after_introducing_the_name() -> None:
+    """The recall probe is only valid if the question comes AFTER the name."""
+    from scripts.probe_copy_prime import build_rows, prompt_for
+
+    rows = build_rows(6, seed=5)
+    names = {r["name"] for r in rows}
+    assert len(names) == 6
+    for r in rows:
+        same = prompt_for(r, r["name"])
+        assert same.count(r["name"]) == 2          # intro + second clause
+        assert same.endswith('"My name is')
+        other = prompt_for(r, r["other"])
+        assert r["name"] not in other
+        assert r["other"] in other
