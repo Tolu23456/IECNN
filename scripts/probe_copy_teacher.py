@@ -134,10 +134,18 @@ def conditions(row: dict, mode: str) -> list[tuple[str, str, str]]:
             (bb, bb, "same"), (bb, b, "other")]
 
 
-def score(model, rows, device, gap: str, mode: str) -> dict:
+def score(model, rows, device, gap: str, mode: str,
+          lower: bool = False) -> dict:
     acc = {"same_first": [], "other_first": [],
            "same_name": [], "other_name": [], "intro_first": []}
-    for r in rows:
+    for row in rows:
+        # `lower` removes the case confound in the anagram control: in mixed
+        # case the context's only UPPER first byte is the name's, so a
+        # capitalised anagram target is penalised for a case-frequency reason
+        # that has nothing to do with order. Lowercasing everything makes the
+        # two conditions identical in every byte count.
+        r = ({k: (v.lower() if isinstance(v, str) else v)
+              for k, v in row.items()} if lower else row)
         mid = gap.format(**r)
         for ctx, tgt, label in conditions(r, mode):
             head = f"Once upon a time, there was a {r['animal']} named {ctx}. "
@@ -173,10 +181,15 @@ def main() -> int:
     print("device", dev, flush=True)
     rows = make_rows()
     variants = [
-        ("lag50", "The {animal} was very {adj} and liked to {verb}. ", "lag"),
-        ("lag0", "", "lag"),
+        ("lag50", "The {animal} was very {adj} and liked to {verb}. ", "lag",
+         False),
+        ("lag0", "", "lag", False),
         ("anag50", "The {animal} was very {adj} and liked to {verb}. ",
-         "anagram"),
+         "anagram", False),
+        ("lcase_lag50", "The {animal} was very {adj} and liked to {verb}. ",
+         "lag", True),
+        ("lcase_anag50", "The {animal} was very {adj} and liked to {verb}. ",
+         "anagram", True),
     ]
     report = {"pairs": len(rows), "checkpoints": {}}
     for path in args.ckpts:
@@ -186,8 +199,8 @@ def main() -> int:
         print(f"\n##### {name}  dots {block['n_dots']}", flush=True)
         print(f"  {'variant':7s} {'same':>6s} {'other':>6s} {'delta':>6s}"
               f" {'name(same/other)':>18s} {'intro':>6s}", flush=True)
-        for vname, gap, mode in variants:
-            s = score(model, rows, dev, gap, mode)
+        for vname, gap, mode, lower in variants:
+            s = score(model, rows, dev, gap, mode, lower)
             block["variants"][vname] = s
             print(f"  {vname:7s} {s['same_first']:6.2f} {s['other_first']:6.2f}"
                   f" {s['delta_first']:+6.2f} "

@@ -1,26 +1,32 @@
-"""Copy-initiation vs copy-continuation, on a held-out name set.
+"""Free-running recall: after the name is introduced, ask for it, and prime
+0/1/2 of its bytes.
 
-The **B** probe in `probe_ts_generalize.py` asks one question -- does a novel
-name from the prompt survive into the continuation -- and a 0 answers it
-ambiguously. Two very different failures produce a 0:
+The teacher-forced probe (`probe_copy_teacher.py`) measures whether the weights
+can retrieve an earlier name. This one measures whether the DECODER does it
+when the continuation is a direct question, and it has a built-in chance
+control: the same question is also asked about a name that is NOT in the
+context, so a model that answers by inventing a plausible name scores on both
+and a model that reads the context scores only on the first.
 
-  * INITIATION: the model never starts writing the name, because nothing in the
-    prompt says "this byte here"; or
-  * CONTINUATION: it starts, but cannot reproduce the following bytes.
+Prompt (the `ctx` name is the only name in it):
 
-The suffix-copy channel can only do the second: it copies the byte after a
-matching suffix, so once the context ends with "Q" and a "Q" occurred earlier,
-it can emit "u", then "Qu" -> "u", and so on. It cannot produce the FIRST
-letter of a name from a cue like "the protagonist's name".
+    Once upon a time, there was a {adj} {animal} named {ctx}.
+    {ctx} lived near the {place}. One day, a friend asked,
+    "What is your name?" The {animal} smiled and said, "My name is
 
-So: generate unprimed, then primed with the name's first k bytes, and score
-strict continuation. If priming fixes it, initiation is the missing piece and
-no amount of extra data will fix the first byte. Also measures echo (longest
-common substring with the prompt): a model that passes by repeating the prompt
-is not retrieving the entity.
+then `k` bytes of the target name are appended and the model continues. A hit
+is an immediate, whitespace-tolerant continuation with the rest of the target.
+
+    same  ctx = target      -- answer is in the context
+    swap  ctx = some other  -- answer is not in the context (chance control)
+
+An earlier version of this probe appended the prime to a prompt that already
+contained the name three times and ended at a story boundary; the model then
+continued a new story, so 0/20 at every k was a statement about the prompt, not
+the model. This version puts the test at the answer position.
 
 Usage:
-  PYTHONPATH=. python3 scripts/probe_copy_prime.py base.pt c1_best.pt c1_last.pt
+  PYTHONPATH=. python3 scripts/probe_copy_prime.py base.pt best_copy.pt last_copy.pt
 """
 from __future__ import annotations
 
@@ -32,40 +38,22 @@ import torch
 
 from models.generate import generate_bytes
 from models.iecnn import build_iecnn
-from scripts.finetune_ts_copyname import (ADJS, ANIMALS, PLACES, VERBS,
-                                          novel_names)
+from scripts.finetune_ts_copyname import novel_names
+from scripts.finetune_ts_names import ADJS, ANIMALS, PLACES
 
 V = 256
 CTX = 256
-NGEN = 96
-
-# A larger, fixed instrument than the 7-entity B set: 16 one-name prompts and
-# 4 two-name prompts (24 entities), every name unique and never in any corpus.
-NAMES_SEED = 777
+NGEN = 48
 
 
-def build_prompts() -> list[dict]:
-    uniq = novel_names(NAMES_SEED, 24)
-    adjs = ["happy", "little", "brave", "kind", "curious", "shy", "clever",
-            "gentle", "merry", "quiet", "sunny", "busy"]
-    animals = ANIMALS
-    places = PLACES
-    verbs = VERBS
+def build_rows(n: int = 20, seed: int = 777) -> list[dict]:
+    names = novel_names(seed, n + 1)
     rows = []
-    for i, n in enumerate(uniq[:16]):
-        rows.append({"name": n, "prompt":
-                     f"Once upon a time, there was a {adjs[i % len(adjs)]} "
-                     f"{animals[i % len(animals)]} named {n}. {n} lived near "
-                     f"the {places[i % len(places)]}. {n} loved to "
-                     f"{verbs[i % len(verbs)]}."})
-    pair = uniq[16:24]
-    for j in range(0, len(pair) - 1, 2):
-        a, b = pair[j], pair[j + 1]
-        rows.append({"name": a, "second": b,
-                     "prompt": f"{a} and {b} were best friends. They lived "
-                               f"near the {places[j % len(places)]}. Every "
-                               f"day, {a} and {b} played together. One "
-                               f"morning, {a}"})
+    for i in range(n):
+        rows.append({"name": names[i], "other": names[(i + 1) % (n + 1)],
+                     "adj": ADJS[i % len(ADJS)],
+                     "animal": ANIMALS[i % len(ANIMALS)],
+                     "place": PLACES[i % len(PLACES)]})
     return rows
 
 
@@ -79,42 +67,39 @@ def load(path: str, device):
 
 @torch.no_grad()
 def gen(model, prompt: str, n: int, device) -> bytes:
-    p = prompt.encode("utf-8")[:CTX]
+    p = prompt.encode("utf-8")[-CTX:]
     x = torch.tensor(list(p), dtype=torch.long, device=device).unsqueeze(0)
     return generate_bytes(model, x, n, mode="greedy", ctx=CTX, seed=1234)
 
 
-def lcs_sub(a: bytes, b: bytes) -> int:
-    """Longest common SUBSTRING (not subsequence): echo is a contiguous copy."""
-    import difflib
-    m = difflib.SequenceMatcher(None, a, b, autojunk=False)
-    return m.find_longest_match(0, len(a), 0, len(b)).size
+def prompt_for(r: dict, ctx: str) -> str:
+    return (f"Once upon a time, there was a {r['adj']} {r['animal']} named "
+            f"{ctx}. {ctx} lived near the {r['place']}. One day, a friend "
+            f"asked, \"What is your name?\" The {r['animal']} smiled and "
+            f"said, \"My name is")
 
 
-def score(model, rows, device, k: int) -> dict:
+def score(model, rows, device, k: int, same: bool) -> dict:
     hits = echo = 0
     out_rows = []
     for r in rows:
-        name = r["name"]
-        prompt = r["prompt"]
-        prime = name[:k].encode()
-        p = prompt + prime.decode()
+        ctx = r["name"] if same else r["other"]
+        target = r["name"]
+        prime = (" " + target[:k]) if k else ""
+        p = prompt_for(r, ctx) + prime
         y = gen(model, p, NGEN, device)
-        want = name.encode()[k:]
-        # Unprimed: the name may appear anywhere in the continuation.
-        # Primed: only an IMMEDIATE continuation counts, because echo would
-        # otherwise be scored as retrieval.
-        hit = (name.encode() in y) if k == 0 else y.startswith(want)
-        lcs = lcs_sub(y, prompt.encode())
-        echo += lcs >= 20
+        want = target[k:].encode()
+        hit = y.lstrip(b' \n"\'').startswith(want)
+        # echo == the whole prompt tail is replayed, i.e. the answer is not a
+        # new production but a copy of what the prompt already said
+        echo += (ctx.encode() in y and target == ctx)
         hits += hit
-        out_rows.append({"name": name, "prime": k, "hit": bool(hit),
-                         "out": y.decode("utf-8", "replace"),
-                         "lcs": lcs})
-    return {"prime": k, "hit": hits, "n": len(rows),
-            "rate": hits / max(len(rows), 1),
-            "echo_rate": echo / max(len(rows), 1),
-            "rows": out_rows}
+        out_rows.append({"name": target, "ctx": ctx, "same": same,
+                         "prime": k, "hit": bool(hit),
+                         "out": y.decode("utf-8", "replace")})
+    return {"prime": k, "same": same, "hit": hits, "n": len(rows),
+            "rate": round(hits / max(len(rows), 1), 3),
+            "echo_rate": round(echo / max(len(rows), 1), 3), "rows": out_rows}
 
 
 def main() -> int:
@@ -124,23 +109,27 @@ def main() -> int:
     args = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("device", dev, flush=True)
-    rows = build_prompts()
-    print("prompts", len(rows), "names",
-          sorted({r["name"] for r in rows}), flush=True)
-    report = {"prompts": rows, "checkpoints": {}}
+    rows = build_rows()
+    print("names", [r["name"] for r in rows], flush=True)
+    report = {"rows": [{k: r[k] for k in ("name", "other", "animal")}
+                       for r in rows], "checkpoints": {}}
     for path in args.ckpts:
         model, ck = load(path, dev)
         name = os.path.basename(path)
-        block = {"n_dots": ck["cfg"]["model"].get("n_dots"), "prime": {}}
-        print(f"\n##### {name} dots {block['n_dots']}", flush=True)
-        for k in (0, 1, 2):
-            s = score(model, rows, dev, k)
-            block["prime"][str(k)] = s
-            print(f"  prime={k}  continuation {s['hit']}/{s['n']} "
-                  f"= {s['rate']:.2f}  echo {s['echo_rate']:.2f}", flush=True)
-            for r in s["rows"][:4]:
-                print(f"    {r['name']:9s} hit={int(r['hit'])} lcs={r['lcs']:3d}"
-                      f"  {r['out'][:70]!r}", flush=True)
+        block = {"n_dots": ck["cfg"]["model"].get("n_dots"), "same": {},
+                 "swap": {}}
+        print(f"\n##### {name}  dots {block['n_dots']}", flush=True)
+        for same in (True, False):
+            key = "same" if same else "swap"
+            for k in (0, 1, 2):
+                s = score(model, rows, device, k, same)
+                block[key][str(k)] = s
+                print(f"  {key} prime={k}  {s['hit']:2d}/{s['n']}"
+                      f" = {s['rate']:.2f}  echo {s['echo_rate']:.2f}",
+                      flush=True)
+                for r in s["rows"][:2]:
+                    print(f"    {r['name']:9s} hit={int(r['hit'])}"
+                          f"  {r['out'][:60]!r}", flush=True)
         report["checkpoints"][name] = block
     if args.out:
         with open(args.out, "w") as f:
