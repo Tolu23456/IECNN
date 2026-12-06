@@ -34,7 +34,6 @@ from models.generate import generate_bytes
 from models.iecnn import build_iecnn
 from scripts.finetune_ts_copyname import (ADJS, ANIMALS, PLACES, VERBS,
                                           novel_names)
-from scripts.probe_ts_quality import lcs_len
 
 V = 256
 CTX = 256
@@ -85,6 +84,13 @@ def gen(model, prompt: str, n: int, device) -> bytes:
     return generate_bytes(model, x, n, mode="greedy", ctx=CTX, seed=1234)
 
 
+def lcs_sub(a: bytes, b: bytes) -> int:
+    """Longest common SUBSTRING (not subsequence): echo is a contiguous copy."""
+    import difflib
+    m = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    return m.find_longest_match(0, len(a), 0, len(b)).size
+
+
 def score(model, rows, device, k: int) -> dict:
     hits = echo = 0
     out_rows = []
@@ -99,7 +105,7 @@ def score(model, rows, device, k: int) -> dict:
         # Primed: only an IMMEDIATE continuation counts, because echo would
         # otherwise be scored as retrieval.
         hit = (name.encode() in y) if k == 0 else y.startswith(want)
-        lcs = lcs_len(y, prompt.encode())
+        lcs = lcs_sub(y, prompt.encode())
         echo += lcs >= 20
         hits += hit
         out_rows.append({"name": name, "prime": k, "hit": bool(hit),
