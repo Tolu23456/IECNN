@@ -1,0 +1,403 @@
+{
+ "text": "ts_valid_sample.txt",
+ "text_chars": 1998807,
+ "vocabularies": [
+  {
+   "vocab": "vocab_v1.json",
+   "vocab_size": 512,
+   "learned_merges": 248,
+   "text_bytes": 2000001,
+   "capitalised_word_starts": 50591,
+   "free": {
+    "guard": false,
+    "chars": 1998807,
+    "tokens": 979655,
+    "chars_per_token": 2.0403,
+    "tokens_per_char": 0.4901,
+    "skipped_merges": 0,
+    "blocked_merge_ids": 0,
+    "merge_depth_hist": {
+     "0": 356123,
+     "1": 366403,
+     "2": 221705,
+     "3": 35424
+    },
+    "base_length_hist": {
+     "1": 356123,
+     "2": 366403,
+     "3": 142792,
+     "4": 92260,
+     "5": 18806,
+     "6": 3271
+    },
+    "name_start_exposure": {
+     "n": 50591,
+     "mean_exposed_bytes": 1.305,
+     "buckets": {
+      "0": 0,
+      "1": 42884,
+      "2": 0,
+      "3+": 7707
+     }
+    }
+   },
+   "guarded": {
+    "guard": true,
+    "chars": 1998807,
+    "tokens": 987362,
+    "chars_per_token": 2.0244,
+    "tokens_per_char": 0.494,
+    "skipped_merges": 13775,
+    "blocked_merge_ids": 3,
+    "merge_depth_hist": {
+     "0": 358173,
+     "1": 379767,
+     "2": 213998,
+     "3": 35424
+    },
+    "base_length_hist": {
+     "1": 358173,
+     "2": 379767,
+     "3": 140742,
+     "4": 86603,
+     "5": 18806,
+     "6": 3271
+    },
+    "name_start_exposure": {
+     "n": 50591,
+     "mean_exposed_bytes": 1.0,
+     "buckets": {
+      "0": 0,
+      "1": 50591,
+      "2": 0,
+      "3+": 0
+     }
+    }
+   },
+   "real_named_entities": {
+    "n": 1221,
+    "free": {
+     "n": 1221,
+     "mean_exposed_bytes": 1.003,
+     "buckets": {
+      "0": 0,
+      "1": 1219,
+      "2": 0,
+      "3+": 2
+     }
+    },
+    "guarded": {
+     "n": 1221,
+     "mean_exposed_bytes": 1.0,
+     "buckets": {
+      "0": 0,
+      "1": 1221,
+      "2": 0,
+      "3+": 0
+     }
+    }
+   },
+   "generated_names": {
+    "n": 200,
+    "free": {
+     "n": 200,
+     "mean_exposed_bytes": 1.02,
+     "buckets": {
+      "0": 0,
+      "1": 198,
+      "2": 0,
+      "3+": 2
+     }
+    },
+    "guarded": {
+     "n": 200,
+     "mean_exposed_bytes": 1.0,
+     "buckets": {
+      "0": 0,
+      "1": 200,
+      "2": 0,
+      "3+": 0
+     }
+    }
+   }
+  },
+  {
+   "vocab": "vocab_v3.json",
+   "vocab_size": 4096,
+   "learned_merges": 3832,
+   "text_bytes": 2000001,
+   "capitalised_word_starts": 50591,
+   "free": {
+    "guard": false,
+    "chars": 1998807,
+    "tokens": 602355,
+    "chars_per_token": 3.3183,
+    "tokens_per_char": 0.3014,
+    "skipped_merges": 0,
+    "blocked_merge_ids": 0,
+    "merge_depth_hist": {
+     "0": 120185,
+     "1": 91877,
+     "2": 222142,
+     "3": 133576,
+     "4": 32536,
+     "5": 2039
+    },
+    "base_length_hist": {
+     "1": 120185,
+     "2": 91877,
+     "3": 109041,
+     "4": 141123,
+     "5": 82385,
+     "6": 29069,
+     "7": 17506,
+     "8": 7121,
+     "9": 2224,
+     "10": 1494,
+     "11": 320,
+     "12": 8,
+     "13": 2
+    },
+    "name_start_exposure": {
+     "n": 50591,
+     "mean_exposed_bytes": 2.285,
+     "buckets": {
+      "0": 0,
+      "1": 17579,
+      "2": 9399,
+      "3+": 23613
+     }
+    }
+   },
+   "guarded": {
+    "guard": true,
+    "chars": 1998807,
+    "tokens": 639052,
+    "chars_per_token": 3.1278,
+    "tokens_per_char": 0.3197,
+    "skipped_merges": 71578,
+    "blocked_merge_ids": 199,
+    "merge_depth_hist": {
+     "0": 140765,
+     "1": 135711,
+     "2": 201677,
+     "3": 127057,
+     "4": 31807,
+     "5": 2035
+    },
+    "base_length_hist": {
+     "1": 140765,
+     "2": 135711,
+     "3": 99880,
+     "4": 128404,
+     "5": 77228,
+     "6": 28404,
+     "7": 17496,
+     "8": 7120,
+     "9": 2220,
+     "10": 1494,
+     "11": 320,
+     "12": 8,
+     "13": 2
+    },
+    "name_start_exposure": {
+     "n": 50591,
+     "mean_exposed_bytes": 1.0,
+     "buckets": {
+      "0": 0,
+      "1": 50591,
+      "2": 0,
+      "3+": 0
+     }
+    }
+   },
+   "real_named_entities": {
+    "n": 1221,
+    "free": {
+     "n": 1221,
+     "mean_exposed_bytes": 1.368,
+     "buckets": {
+      "0": 0,
+      "1": 995,
+      "2": 65,
+      "3+": 161
+     }
+    },
+    "guarded": {
+     "n": 1221,
+     "mean_exposed_bytes": 1.0,
+     "buckets": {
+      "0": 0,
+      "1": 1221,
+      "2": 0,
+      "3+": 0
+     }
+    }
+   },
+   "generated_names": {
+    "n": 200,
+    "free": {
+     "n": 200,
+     "mean_exposed_bytes": 1.275,
+     "buckets": {
+      "0": 0,
+      "1": 152,
+      "2": 42,
+      "3+": 6
+     }
+    },
+    "guarded": {
+     "n": 200,
+     "mean_exposed_bytes": 1.0,
+     "buckets": {
+      "0": 0,
+      "1": 200,
+      "2": 0,
+      "3+": 0
+     }
+    }
+   }
+  },
+  {
+   "vocab": "vocab_v4.json",
+   "vocab_size": 8192,
+   "learned_merges": 7928,
+   "text_bytes": 2000001,
+   "capitalised_word_starts": 50591,
+   "free": {
+    "guard": false,
+    "chars": 1998807,
+    "tokens": 556968,
+    "chars_per_token": 3.5887,
+    "tokens_per_char": 0.2787,
+    "skipped_merges": 0,
+    "blocked_merge_ids": 0,
+    "merge_depth_hist": {
+     "0": 106780,
+     "1": 68983,
+     "2": 195714,
+     "3": 136187,
+     "4": 45086,
+     "5": 4191,
+     "6": 27
+    },
+    "base_length_hist": {
+     "1": 106780,
+     "2": 68983,
+     "3": 89372,
+     "4": 130314,
+     "5": 82342,
+     "6": 34324,
+     "7": 22849,
+     "8": 14462,
+     "9": 3903,
+     "10": 2728,
+     "11": 783,
+     "12": 104,
+     "13": 14,
+     "14": 10
+    },
+    "name_start_exposure": {
+     "n": 50591,
+     "mean_exposed_bytes": 2.402,
+     "buckets": {
+      "0": 0,
+      "1": 15552,
+      "2": 9423,
+      "3+": 25616
+     }
+    }
+   },
+   "guarded": {
+    "guard": true,
+    "chars": 1998807,
+    "tokens": 596110,
+    "chars_per_token": 3.3531,
+    "tokens_per_char": 0.2982,
+    "skipped_merges": 81683,
+    "blocked_merge_ids": 329,
+    "merge_depth_hist": {
+     "0": 128432,
+     "1": 114978,
+     "2": 175490,
+     "3": 128939,
+     "4": 44067,
+     "5": 4177,
+     "6": 27
+    },
+    "base_length_hist": {
+     "1": 128432,
+     "2": 114978,
+     "3": 80870,
+     "4": 117334,
+     "5": 76224,
+     "6": 33519,
+     "7": 22789,
+     "8": 14452,
+     "9": 3899,
+     "10": 2702,
+     "11": 783,
+     "12": 104,
+     "13": 14,
+     "14": 10
+    },
+    "name_start_exposure": {
+     "n": 50591,
+     "mean_exposed_bytes": 1.0,
+     "buckets": {
+      "0": 0,
+      "1": 50591,
+      "2": 0,
+      "3+": 0
+     }
+    }
+   },
+   "real_named_entities": {
+    "n": 1221,
+    "free": {
+     "n": 1221,
+     "mean_exposed_bytes": 1.598,
+     "buckets": {
+      "0": 0,
+      "1": 899,
+      "2": 57,
+      "3+": 265
+     }
+    },
+    "guarded": {
+     "n": 1221,
+     "mean_exposed_bytes": 1.0,
+     "buckets": {
+      "0": 0,
+      "1": 1221,
+      "2": 0,
+      "3+": 0
+     }
+    }
+   },
+   "generated_names": {
+    "n": 200,
+    "free": {
+     "n": 200,
+     "mean_exposed_bytes": 1.335,
+     "buckets": {
+      "0": 0,
+      "1": 143,
+      "2": 48,
+      "3+": 9
+     }
+    },
+    "guarded": {
+     "n": 200,
+     "mean_exposed_bytes": 1.0,
+     "buckets": {
+      "0": 0,
+      "1": 200,
+      "2": 0,
+      "3+": 0
+     }
+    }
+   }
+  }
+ ]
+}
