@@ -122,7 +122,7 @@ def main() -> int:
         for same in (True, False):
             key = "same" if same else "swap"
             for k in (0, 1, 2):
-                s = score(model, rows, device, k, same)
+                s = score(model, rows, dev, k, same)
                 block[key][str(k)] = s
                 print(f"  {key} prime={k}  {s['hit']:2d}/{s['n']}"
                       f" = {s['rate']:.2f}  echo {s['echo_rate']:.2f}",
