@@ -80,12 +80,57 @@ def make_name(rng: random.Random) -> str:
     return "Zephyr"
 
 
+# Name-initial openings the ten templates never produce. These exist so that a
+# sentence like "Zephyr opened the rusty gate..." is IN distribution: without
+# them the model treats any unfamiliar opening as a story boundary and emits
+# <|endoftext|> instead of continuing (the C-set failure in the first run).
+OPENINGS = [
+    "{a} found a shiny {obj} beside the {place}.",
+    "{a} saw a tiny {animal} hiding under the {obj}.",
+    "{a} opened the old wooden gate and looked inside.",
+    "{a} counted the bright stars above the {place}.",
+    "{a} traded a {obj} for a jar of honey at the {place}.",
+    "{a} carried a heavy basket all the way to the {place}.",
+    "{a} heard a strange sound coming from the {place}.",
+    "{a} painted a picture of a {adj} {animal}.",
+    "{a} built a small boat out of an old {obj}.",
+    "{a} chased a butterfly across the {place}.",
+    "{a} hid behind a {adj} bush near the {place}.",
+    "{a} dropped the {obj} and started to cry.",
+    "{a} laughed at the funny {animal} in the {place}.",
+    "{a} waved goodbye and walked toward the {place}.",
+    "{a} picked up the {obj} and put it in a bag.",
+    "{a} climbed the tallest tree in the {place}.",
+    "{a} woke up early and looked out the window.",
+    "{a} baked a {adj} cake for the whole family.",
+    "{a} cleaned the muddy boots by the door.",
+    "{a} followed a trail of {obj}s into the woods.",
+    "{a} sat on a rock and watched the clouds.",
+    "{a} knocked on the door of the little house.",
+    "{a} whispered a secret to the {animal}.",
+    "{a} jumped over the puddle and kept running.",
+    "{a} drew a map of the {place} on a napkin.",
+    "{a} wore a {adj} hat to the {place}.",
+    "{a} shared a {obj} with a hungry {animal}.",
+    "{a} turned the corner and stopped in surprise.",
+    "{a} sang a quiet song while walking home.",
+    "{a} dug a deep hole in the soft dirt.",
+    "{a} waited by the gate for a long time.",
+    "{a} polished the old {obj} until it shone.",
+    "{a} gathered red berries in a small cup.",
+    "{a} floated a paper boat down the stream.",
+    "{a} told a story about a brave {animal}.",
+    "{a} forgot where the {obj} was hidden.",
+]
+
+
 def build_corpus_novel(out_path: str, n_stories: int, replay_bytes: int,
                        train_path: str, seed: int = 11,
-                       drill: float = 0.3) -> dict:
+                       drill: float = 0.3, diverse: bool = False) -> dict:
     rng = random.Random(seed)
     used = set()
     drills = 0
+    openings_n = 0
 
     def fresh() -> str:
         while True:
@@ -104,6 +149,18 @@ def build_corpus_novel(out_path: str, n_stories: int, replay_bytes: int,
                 place2=rng.choice(PLACES), obj=rng.choice(OBJECTS),
                 obj2=rng.choice(OBJECTS), verb=rng.choice(VERBS),
                 verb2=rng.choice(VERBS), adj=rng.choice(ADJS))
+            if diverse and rng.random() < 0.8:
+                # A name-initial opening the templates never produce. Without
+                # this the model only ever sees ten story starts, so a prompt
+                # like "Zephyr opened the rusty gate..." is out of distribution
+                # and it answers with <|endoftext|> instead of continuing.
+                o = rng.choice(OPENINGS).format(
+                    a=a, b=b,
+                    animal=rng.choice(ANIMALS), place=rng.choice(PLACES),
+                    obj=rng.choice(OBJECTS), verb=rng.choice(VERBS),
+                    adj=rng.choice(ADJS))
+                s = o + " " + s
+                openings_n += 1
             if rng.random() < drill:
                 s = f"{a} said hello. {a} smiled. {b} waved. " + s
                 drills += 1
@@ -118,7 +175,7 @@ def build_corpus_novel(out_path: str, n_stories: int, replay_bytes: int,
                     f.write(b)
                     left -= len(b)
     return {"bytes": os.path.getsize(out_path), "names": len(used),
-            "drills": drills, "used": used}
+            "drills": drills, "openings": openings_n, "used": used}
 
 
 def heldout_sets(seed: int = 9001, exclude: set | None = None) -> dict:
@@ -248,6 +305,7 @@ def main() -> int:
     ap.add_argument("--replay-mb", type=int, default=80)
     ap.add_argument("--lr", type=float, default=5e-4)
     ap.add_argument("--drill", type=float, default=0.3)
+    ap.add_argument("--diverse", action="store_true")
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
 
@@ -262,7 +320,8 @@ def main() -> int:
     data_path = os.path.join(args.out, "copy_corpus.bin")
     info = build_corpus_novel(data_path, n_stories,
                               (0 if args.smoke else args.replay_mb << 20),
-                              args.train, drill=args.drill)
+                              args.train, drill=args.drill,
+                              diverse=args.diverse)
     print("corpus", {k: v for k, v in info.items() if k != "used"}, flush=True)
     raw = open(data_path, "rb").read()
     train = torch.frombuffer(raw, dtype=torch.uint8)

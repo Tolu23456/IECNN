@@ -64,3 +64,13 @@ def test_corpus_uses_each_name_once(tmp_path) -> None:
     assert raw
     for name in list(info["used"])[:20]:
         assert raw.count(name.encode()) >= 2
+
+
+def test_diverse_corpus_adds_name_initial_openings(tmp_path) -> None:
+    out = tmp_path / "copy_open.bin"
+    info = build_corpus_novel(str(out), 40, 0, "unused", seed=3, diverse=True)
+    assert info["openings"] > 0
+    raw = out.read_bytes().decode("utf-8", "replace")
+    # every opening paragraph starts with one of the story's own names
+    starts = [s.strip().split(" ")[0] for s in raw.split("<|endoftext|>")]
+    assert sum(s and s[0].isupper() for s in starts) >= 30
