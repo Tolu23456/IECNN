@@ -1,8 +1,35 @@
-# IECNN status — 2026-12-04
+# IECNN status — 2026-12-06
 
-One-page state of the campaign. The evidence ledger is `DECISIONS.md` (every row
-is a measured batch with its in-session transformer anchor); this is the map, not
-the evidence.
+## TinyStories: what the copy-name run settled
+
+Base for every number here: the 7 h `sc3ev` checkpoint (835,378 params, 3 dots,
+1.0015 bpc on natural TinyStories).
+
+* **The earlier "29.6% -> 44% -> 56% name retention" was list recall.** On
+  unseen names those checkpoints score **0.00** and substitute the nearest
+  entry of the 80-name training list (`Zephyr -> Zorp`, `Quorra -> Quill`).
+* The unique-name fine-tune (`iecnn-ts-copyname`, T4, 150 min, 750,000 names
+  each used once, 80 MB TinyStories replay) moves the natural-probe name
+  retention **0.077 -> 0.385** and the prompt-name set B **0.00 -> 0.41**
+  (0-45 min mean), at **+0.043 bpc** (1.0139 -> 1.0567).
+* **It is echo, not binding.** The credit comes from copying the prompt's own
+  bytes (53-73-byte contiguous spans); late training invents a consistent new
+  name (`Trousttr`, `Yeaststo`) instead of reading the prompt's, so B decays to
+  0.18 while the direct "say it again" probe H rises 0.36 -> 0.77. Novel-frame
+  prompts C stay **0.00** in all 30 evals (the model emits `<|endoftext|>` and
+  restarts). Pre-registered verdict: **PARTIAL**.
+* **Open, cheap: is C=0 a data-coverage artifact or a capability gap?** The
+  novel-opening arm (36 name-initial story starts, built but never given a GPU
+  slot) tests the first; two CPU probes now separate "cannot start a copy" from
+  "cannot bind": priming the name with 1-2 bytes, and a teacher-forced
+  same-name-vs-different-name test at a later mention.
+* **Next lever if those land as expected:** the entity->copy cue, i.e. an
+  instruction-formatted objective where the name is given *outside* the text to
+  continue. That is the QA/chat dataset, not another data-only name run and not
+  more dots.
+
+Full write-up: `reports/copy_name_2026-12-06.md`. The sections below are the
+enwik8 campaign and are unchanged.
 
 ## The position in one paragraph
 
