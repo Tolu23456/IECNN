@@ -16,8 +16,9 @@ Base for every number here: the 7 h `sc3ev` checkpoint (835,378 params, 3 dots,
   bytes (53-73-byte contiguous spans); late training invents a consistent new
   name (`Trousttr`, `Yeaststo`) instead of reading the prompt's, so B decays to
   0.18 while the direct "say it again" probe H rises 0.36 -> 0.77. Novel-frame
-  prompts C stay **0.00** in all 30 evals (the model emits `<|endoftext|>` and
-  restarts). Pre-registered verdict: **PARTIAL**.
+  prompts C stay **0.00** in all 30 evals, and also 0.00 in every eval of the
+  45 min diverse-opening arm (199,991 name-initial starts), so the restart is
+  not a data-coverage artifact. Pre-registered verdict: **PARTIAL**.
 * **The failure is exactly a two-byte initiation gap, not a copy failure.**
   Free-running recall of a name that is in the prompt and asked for directly:
   **0/20 unprimed, 3/20 with 1 byte, 17/20 with 2 bytes, 0/20 swap** (a name not
@@ -26,8 +27,12 @@ Base for every number here: the 7 h `sc3ev` checkpoint (835,378 params, 3 dots,
   for the first byte when the earlier occurrence is adjacent, **~7 bits** across
   a 45-byte gap, where the name beats an anagram of itself by only **1.8-2.1
   bits**; lowercasing collapses that to 0, so the trace keys on capitalisation.
-* **C=0 therefore has two causes**: the `<|endoftext|>` restart (the novel-
-  opening arm can test this) and the missing first byte (it cannot fix it).
+* **C=0 survived its format test.** The diverse-opening arm (45 min, 199,991
+  name-initial story starts) kept C at **0.00 in every eval**, so the EOT
+  restart is not the cause: on `Yiedbroa found a tiny penguin...` it restarts
+  the story and keeps the content but drops the name; on `Realzru opened the
+  rusty gate...` it writes `The rabbit...`. The remaining cause is the missing
+  first byte.
 * **Next lever:** a supervised pointer loss on the existing `suffix_copy` gate
   at name-start positions (labels are free: every name repeats 3-6x), which
   supplies the cue without reopening `dynamic_query`. Primary metric = the
