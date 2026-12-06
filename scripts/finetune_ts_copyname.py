@@ -178,6 +178,20 @@ def build_corpus_novel(out_path: str, n_stories: int, replay_bytes: int,
             "drills": drills, "openings": openings_n, "used": used}
 
 
+def novel_names(seed: int = 9001, k: int = 24,
+                exclude: set | None = None) -> list[str]:
+    """`k` names that never occur in the corpus built with `exclude=None`'s
+    generator stream. Deterministic for a given seed."""
+    rng = random.Random(seed)
+    names, seen = [], set(RESERVED)
+    while len(names) < k:
+        n = make_name(rng)
+        if n not in seen and (exclude is None or n not in exclude):
+            seen.add(n)
+            names.append(n)
+    return names
+
+
 def heldout_sets(seed: int = 9001, exclude: set | None = None) -> dict:
     """Fixed novel names in the exact probe formats.
 
@@ -186,13 +200,7 @@ def heldout_sets(seed: int = 9001, exclude: set | None = None) -> dict:
     collision would let the model recall instead of copy, so they are removed
     rather than assumed absent.
     """
-    rng = random.Random(seed)
-    names, seen = [], set(RESERVED)
-    while len(names) < 24:
-        n = make_name(rng)
-        if n not in seen and (exclude is None or n not in exclude):
-            seen.add(n)
-            names.append(n)
+    names = novel_names(seed, 24, exclude)
     a, b, c, d, e, f, g, h = names[:8]
     sets = {
         "B_novel_names": [
