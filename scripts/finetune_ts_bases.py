@@ -33,7 +33,18 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from models.base_embed import CompositionalBaseEmbedding          # noqa: E402
 from models.base_out import ByteOutDecoder, byte_loss             # noqa: E402
 from models.iecnn import build_iecnn                             # noqa: E402
-from scripts.ab_small import iecnn as iecnn_cfg                   # noqa: E402
+
+# `ab_small` parses its own CLI (BUDGET = float(sys.argv[1])) at import time,
+# so a plain import fails when this runner is invoked with --vocab. Shield it
+# with an empty argv; it only sets module defaults, and the thread cap it sets
+# is restored below so the screen measures the whole box.
+_argv, sys.argv = sys.argv, [sys.argv[0]]
+try:
+    from scripts.ab_small import iecnn as iecnn_cfg               # noqa: E402
+finally:
+    sys.argv = _argv
+torch.set_num_threads(max(1, os.cpu_count() or 1))
+
 from scripts.measure_ubm_hybrid import encode_with_offsets       # noqa: E402
 from UBM.tokenizer import UBM                                     # noqa: E402
 
@@ -184,10 +195,18 @@ def main() -> int:
             tb = byte_ids[i][mask[i]].tolist()
             chars += len(bytes(tb).decode("utf-8", "ignore"))
         bits_char = float(nll) / max(chars, 1) / math.log(2)
+    # ASCII corpus: bytes ~= chars.  Report both so a non-ASCII corpus cannot
+    # silently inflate the "chars/step" headline.
+    n_val_bytes = sum(len(v) for v in
+                      [va_text.encode("utf-8")])
+    n_val_chars = len(va_text)
     out = {"vocab": args.vocab, "vocab_size": len(ubm.bases),
            "params": n_params, "steps": step,
            "s_per_step": round((time.time() - t0) / max(step, 1), 4),
-           "chars_per_step": round(bytes_seen / max(step, 1), 1),
+           "bytes_per_step": round(bytes_seen / max(step, 1), 1),
+           "chars_per_step": round(bytes_seen * n_val_chars
+                                   / max(n_val_bytes, 1)
+                                   / max(step, 1), 1),
            "bytes_per_sample": round(nbytes / max(len(vs), 1), 1),
            "bits_per_byte": round(bits_byte, 4),
            "bits_per_char": round(bits_char, 4),
