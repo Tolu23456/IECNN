@@ -102,6 +102,18 @@ def score(model, rows, device, k: int, same: bool) -> dict:
             "echo_rate": round(echo / max(len(rows), 1), 3), "rows": out_rows}
 
 
+def _label(path: str) -> str:
+    """Unique report key for a checkpoint path.
+
+    Two fine-tunes both save `best_copy.pt`, and scoring them in one run used
+    to overwrite one result in the JSON (the dict key was the basename). The
+    last three path segments ("kernel/copy/file.pt") are unique in the Kaggle
+    mount and still readable for local paths.
+    """
+    parts = [p for p in path.split(os.sep) if p]
+    return "/".join(parts[-3:]) if len(parts) >= 3 else path
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("ckpts", nargs="+")
@@ -115,8 +127,9 @@ def main() -> int:
                        for r in rows], "checkpoints": {}}
     for path in args.ckpts:
         model, ck = load(path, dev)
-        name = os.path.basename(path)
-        block = {"n_dots": ck["cfg"]["model"].get("n_dots"), "same": {},
+        name = _label(path)
+        block = {"path": path,
+                 "n_dots": ck["cfg"]["model"].get("n_dots"), "same": {},
                  "swap": {}}
         print(f"\n##### {name}  dots {block['n_dots']}", flush=True)
         for same in (True, False):

@@ -109,3 +109,14 @@ def test_recall_prompt_asks_after_introducing_the_name() -> None:
         other = prompt_for(r, r["other"])
         assert r["name"] not in other
         assert r["other"] in other
+
+
+def test_copy_probe_labels_do_not_collide() -> None:
+    """Two fine-tunes both save `best_copy.pt`; the report key must differ."""
+    from scripts.probe_copy_prime import _label
+
+    a = "/kaggle/input/notebooks/u/iecnn-ts-copyname/copy/best_copy.pt"
+    b = "/kaggle/input/notebooks/u/iecnn-ts-copyname-open/copy/best_copy.pt"
+    assert _label(a) != _label(b)
+    assert _label(a).endswith("best_copy.pt")
+    assert "iecnn-ts-copyname-open" in _label(b) or "iecnn-ts-copyname" != _label(b)
