@@ -1,5 +1,27 @@
 # IECNN status — 2026-12-06
 
+## UBM hybrid (design + pre-registration; not run)
+
+* **Chosen: token-in / byte-out (Option 2).** UBM base ids via a compositional
+  embedding (base row = sum of the shared 256 byte rows, zero new vocab params),
+  the unchanged `x5-rr2` backbone per base, a parallel per-base 256-way byte
+  decoder, and `suffix_copy` on the **raw byte** stream (3-byte cue / 2-byte
+  initiation gap unchanged).
+* **Cheap and byte-exact.** Real TinyStories val: v4 **3.589 chars/base**
+  (3.353 guarded, -6.6%), so 256 bases cover **919 chars/step** at
+  **~1.08x MACs / 1.10-1.12x wall**; **249k vs 830k MACs/byte (3.3x cheaper)**,
+  params **863k (+3.3%)**.
+* **First-byte guardrail is enforced in code.** Every base's first byte is its
+  own `is_start` slot, so a novel name's first byte is a free 256-way choice.
+  Whole-base designs (Option 3 base-head, Option 4 pure BPE) are disqualified.
+* **Unrun:** no local torch, so `scripts/finetune_ts_bases.py` and the torch
+  tests are compiled/skipped. Pre-registered 360 s GO: chars/step >=1.5x at
+  s/step <=1.15x, bits/byte not worse beyond seed noise, params <=+10%,
+  first-byte test green, k=0 recall no worse than 0/20. Screening only.
+
+Full note: `reports/ubm_hybrid_2026-12-06.md`;
+stats `reports/ubm_hybrid_stats_2026-12-06.json`.
+
 ## TinyStories: what the copy-name run settled
 
 Base for every number here: the 7 h `sc3ev` checkpoint (835,378 params, 3 dots,
