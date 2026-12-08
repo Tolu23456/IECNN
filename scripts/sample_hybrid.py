@@ -91,7 +91,7 @@ def gen_bytes(model, ubm, prompt: str, n: int, tbases: int, device,
             p = log_p[0].exp().double().cpu()
             b = int(torch.multinomial(p, 1, generator=g))
         if debug and len(out) < 3:
-            top = torch.topk(log_p[0], 5)
+            top = torch.topk(log_p[0, 0], 5)
             print("DBG step", len(out), "nbase", len(ids),
                   "tail", repr(st._tail), flush=True)
             for v, i in zip(top.values.tolist(), top.indices.tolist()):
