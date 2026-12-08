@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 
 import torch
 
@@ -33,6 +34,7 @@ from scripts.finetune_ts_copyname import novel_names
 from scripts.probe_copy_prime import build_rows, prompt_for
 
 V = 256
+DEBUG = [False]
 
 
 class Hybrid(torch.nn.Module):
@@ -69,7 +71,8 @@ def window_bytes(ubm, ids) -> bytes:
 
 @torch.no_grad()
 def gen_bytes(model, ubm, prompt: str, n: int, tbases: int, device,
-              greedy: bool = True, seed: int = 1234) -> bytes:
+              greedy: bool = True, seed: int = 1234,
+              debug: bool = False) -> bytes:
     st = StreamTokenizer(ubm)
     st.push(prompt)
     g = torch.Generator(device="cpu").manual_seed(seed)
@@ -87,6 +90,13 @@ def gen_bytes(model, ubm, prompt: str, n: int, tbases: int, device,
         else:
             p = log_p[0].exp().double().cpu()
             b = int(torch.multinomial(p, 1, generator=g))
+        if debug and len(out) < 3:
+            top = torch.topk(log_p[0], 5)
+            print("DBG step", len(out), "nbase", len(ids),
+                  "tail", repr(st._tail), flush=True)
+            for v, i in zip(top.values.tolist(), top.indices.tolist()):
+                print(f"    {i:3d} {bytes([i])!r:8s} p={math.exp(v):.3f}",
+                      flush=True)
         out.append(b)
         st.push_bytes(bytes([b]))
     return bytes(out)
@@ -101,7 +111,9 @@ def score(model, ubm, rows, device, k: int, same: bool, ngen: int,
         target = r["name"]
         prime = (" " + target[:k]) if k else ""
         p = prompt_for(r, ctx) + prime
-        y = gen_bytes(model, ubm, p, ngen, tbases, device, greedy=greedy)
+        y = gen_bytes(model, ubm, p, ngen, tbases, device, greedy=greedy,
+                      debug=DEBUG[0])
+        DEBUG[0] = False   # instrument the first prompt only
         want = target[k:].encode()
         hit = y.lstrip(b' \n"\'').startswith(want)
         echo += (ctx.encode() in y and target == ctx)
@@ -124,9 +136,11 @@ def main() -> int:
     ap.add_argument("--ngen", type=int, default=48)
     ap.add_argument("--sample", action="store_true",
                     help="sample instead of greedy (default greedy)")
+    ap.add_argument("--debug", action="store_true")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    DEBUG[0] = args.debug
     exclude = None
     if args.exclude_names:
         with open(args.exclude_names) as f:
