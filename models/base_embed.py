@@ -16,6 +16,8 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 
+from models.base_levels import depth_levels
+
 
 def compose_from_parts(byte_rows: torch.Tensor, parts: list[tuple[int, int] | None],
                        n_bytes: int = 256) -> torch.Tensor:
@@ -53,13 +55,6 @@ class CompositionalBaseEmbedding(nn.Module):
         super().__init__()
         parts = [b.parts for b in ubm.bases]
         n = len(parts)
-        depth = [-1] * n              # bytes/specials = -1 (already built)
-        for i in range(n):
-            p = parts[i]
-            if p is None:
-                depth[i] = -1
-            else:
-                depth[i] = 1 + max(depth[p[0]], depth[p[1]])
         self.register_buffer("parts_left", torch.tensor(
             [p[0] if p else -1 for p in parts], dtype=torch.long),
             persistent=False)
@@ -68,12 +63,10 @@ class CompositionalBaseEmbedding(nn.Module):
             persistent=False)
         self.register_buffer("vocab_size", torch.tensor(n), persistent=False)
         self.d = d
-        self.max_depth = max(depth) if depth else 0
-        self.level_ids = [
-            torch.tensor([i for i in range(n) if depth[i] == lvl],
-                         dtype=torch.long)
-            for lvl in range(1, self.max_depth + 1)
-        ]
+        # Depth 0 = a merge of two leaves.  Starting at 1 here skipped all 522
+        # byte-pair merges (" t", "he", " a", ...) and left their rows zero.
+        levels, self.max_depth = depth_levels(parts, n_bytes=256)
+        self.level_ids = [torch.tensor(ids, dtype=torch.long) for ids in levels]
 
     def table(self, byte_rows: torch.Tensor) -> torch.Tensor:
         """[256, d] byte rows -> [V, d] composed table (level by level)."""
