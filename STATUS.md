@@ -52,9 +52,13 @@ Base for every number here: the 7 h `sc3ev` checkpoint (835,378 params, 3 dots,
   not a data-coverage artifact. Pre-registered verdict: **PARTIAL**.
 * **The failure is exactly a two-byte initiation gap, not a copy failure.**
   Free-running recall of a name that is in the prompt and asked for directly:
-  **0/20 unprimed, 3/20 with 1 byte, 17/20 with 2 bytes, 0/20 swap** (a name not
-  in context, so chance is 0). `suffix_copy` matches a 3-byte suffix, so it
-  needs `k-1 = 2` bytes before it can lock on. Teacher-forced: **0.01-0.02 bits**
+  **0/20 unprimed, 3/20 with 1 byte, 18-19/20 with 2 bytes, 0/20 swap** (a name
+  not in context, so chance is 0). A corpus audit found 4-6 of the original 21
+  probe names had been trained on; the filtered rerun reproduces the rates
+  (`reports/recall_audit_2026-12-08.json`). `suffix_copy` matches a 3-byte
+  suffix, so it needs `k-1 = 2` bytes before it can lock on. At k=0 the model
+  also re-asks the question (` your name?" The rabbit...`) instead of entering
+  the name slot. Teacher-forced: **0.01-0.02 bits**
   for the first byte when the earlier occurrence is adjacent, **~7 bits** across
   a 45-byte gap, where the name beats an anagram of itself by only **1.8-2.1
   bits**; lowercasing collapses that to 0, so the trace keys on capitalisation.

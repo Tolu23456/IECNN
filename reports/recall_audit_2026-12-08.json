@@ -1,0 +1,6431 @@
+{
+ "orig_names": [
+  "Treengpa",
+  "Trievslo",
+  "Daidbie",
+  "Pexkru",
+  "Caivgrou",
+  "Yettrim",
+  "Slepjee",
+  "Rukfidca",
+  "Pagflie",
+  "Yearstee",
+  "Zavchait",
+  "Grienyie",
+  "Hinddrum",
+  "Hesdaids",
+  "Giedplee",
+  "Slakaifh",
+  "Piebteen",
+  "Piestbri",
+  "Drougyus",
+  "Rosmou",
+  "Cupnee"
+ ],
+ "arms": {
+  "iecnn-ts-copyname": {
+   "training_names": 750000,
+   "collisions": [
+    "Caivgrou",
+    "Grienyie",
+    "Treengpa",
+    "Trievslo"
+   ],
+   "used_names": "/kaggle/working/regen_iecnn-ts-copyname/used_names.txt",
+   "recall": {
+    "excluded": true,
+    "rows": [
+     {
+      "name": "Daidbie",
+      "other": "Pexkru",
+      "animal": "cat"
+     },
+     {
+      "name": "Pexkru",
+      "other": "Yettrim",
+      "animal": "dog"
+     },
+     {
+      "name": "Yettrim",
+      "other": "Slepjee",
+      "animal": "rabbit"
+     },
+     {
+      "name": "Slepjee",
+      "other": "Rukfidca",
+      "animal": "fox"
+     },
+     {
+      "name": "Rukfidca",
+      "other": "Pagflie",
+      "animal": "bear"
+     },
+     {
+      "name": "Pagflie",
+      "other": "Yearstee",
+      "animal": "bird"
+     },
+     {
+      "name": "Yearstee",
+      "other": "Zavchait",
+      "animal": "turtle"
+     },
+     {
+      "name": "Zavchait",
+      "other": "Hinddrum",
+      "animal": "mouse"
+     },
+     {
+      "name": "Hinddrum",
+      "other": "Hesdaids",
+      "animal": "pony"
+     },
+     {
+      "name": "Hesdaids",
+      "other": "Giedplee",
+      "animal": "duck"
+     },
+     {
+      "name": "Giedplee",
+      "other": "Slakaifh",
+      "animal": "frog"
+     },
+     {
+      "name": "Slakaifh",
+      "other": "Piebteen",
+      "animal": "owl"
+     },
+     {
+      "name": "Piebteen",
+      "other": "Piestbri",
+      "animal": "cat"
+     },
+     {
+      "name": "Piestbri",
+      "other": "Drougyus",
+      "animal": "dog"
+     },
+     {
+      "name": "Drougyus",
+      "other": "Rosmou",
+      "animal": "rabbit"
+     },
+     {
+      "name": "Rosmou",
+      "other": "Cupnee",
+      "animal": "fox"
+     },
+     {
+      "name": "Cupnee",
+      "other": "Kriboxzr",
+      "animal": "bear"
+     },
+     {
+      "name": "Kriboxzr",
+      "other": "Deeshsha",
+      "animal": "bird"
+     },
+     {
+      "name": "Deeshsha",
+      "other": "Teebzoug",
+      "animal": "turtle"
+     },
+     {
+      "name": "Teebzoug",
+      "other": "Saindhic",
+      "animal": "mouse"
+     }
+    ],
+    "checkpoints": {
+     "iecnn-ts-7h/ckpt/iecnn-n3-x5-p1-ln-decay-d128-w512-rr2-c-sc3ev.pt": {
+      "path": "/kaggle/input/notebooks/voidmaster000/iecnn-ts-7h/ckpt/iecnn-n3-x5-p1-ln-decay-d128-w512-rr2-c-sc3ev.pt",
+      "n_dots": 3,
+      "same": {
+       "0": {
+        "prime": 0,
+        "same": true,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Daidbie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Yearstee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys and books. Y"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nTimmy was "
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Giedplee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys. I will be c"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": true,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Daidbie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will try to find a way to make a big mes"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "our name is Your name is Your name is Your name "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I like to play with your toys.\"\nLily was sad"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "ose. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Yearstee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "our name is Your name is Your name is Your name "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "oe. I want to see your new friend.\" \nMommy smile"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "annah. I was just three years old. I want to see"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "annah. I was just three years old. I want to see"
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Giedplee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I love you too, Lily.\"\nLily was so happy"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I like to play with your toys. I will be car"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will try to find a way to make a big mes"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "ose. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "hristmas. We can play together and have fun.\"\nTh"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "im. I want to see the birds and the birds and th"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will try to find a way to make a big mes"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "om. I want to see it and see if I can have a sna"
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": true,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Daidbie",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "isy. I will try to find a way to make a big mess"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ter. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "s, I want to see your new friend.\" They went to "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ow. I will help you find my way home.\" \nLily was"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "by. I want to see your new friend.\" \nThe little "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "tch and I have a surprise for you.\" \nThe little "
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Yearstee",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "s, I want to see your new friend.\" They went to "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ra. I want to see your new friend.\" \nMommy smile"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "s name is His name is His name is His name is Hi"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "nry. I want to see you again.\" The boy was so ha"
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Giedplee",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ven. I will be careful with your friends.\" \nThe "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ow. I will help you find my way home.\" \nLily was"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": ". Bear. I love you.\"\nThey hugged and said, \"My n"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "se. I will help you find my way home.\" \nThe litt"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "te. I will take you to the park and play with yo"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ight and said, \"My name is Kright and said, \"My "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ar. I will try to find a way to make a big mess."
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ddy. I will help you find my way home.\" They wen"
+         }
+        ]
+       }
+      },
+      "swap": {
+       "0": {
+        "prime": 0,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Pexkru",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to play with your toys.\" They went "
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThe boy wa"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Yearstee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys. I will be c"
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\" They went "
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys. I will help"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Giedplee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys. I will be c"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see it and see if I can have a s"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Pexkru",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will try to find a way to make a big mes"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" They we"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "our name?\" The rabbit smiled and said, \"My name "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I want to see your new friend.\" \nLily was so"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "ose. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Yearstee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" They we"
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "our name is Your name is Your name is Your name "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "oe. I want to see your new friend.\" \nThe little "
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "annah. I was just three years old. I want to see"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Giedplee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "annah. I was just three years old. I want to see"
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I love you too, Lily. You are a good fri"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I want to see your new friend.\" \nLily was so"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "ose. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "harlie. We can play together?\"\nMom smiled and sa"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "im. I want to see your new friend.\" \nThe little "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will be careful with the pony?\" \nThe lit"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "om. I want to see your new friend.\" They went to"
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Pexkru",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "isy. I will try to find a way to make a big mess"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ter. I will help you find my way home.\" They wen"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "s, I want to see your new friend.\" They went to "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ow. I will help you find my way home.\" \nLily was"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "by. I will be careful with your friends.\" \nThe l"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Yearstee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "tch and I love you.\" They went to the store and "
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "s, I want to see your new friend.\" They went to "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ra. I want to see your new friend.\" \nThe little "
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "s name is His name is His name is His name is Hi"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Giedplee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "nry. I want to see your new friend.\" The little "
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ven. I will be careful with your friends.\" \nLily"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ow. I will help you find my way home.\" \nLily was"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": ". Bear. I love you.\"\nThey hugged and said, \"My n"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "se. I will help you find my way home.\" \nThe litt"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "te. I will help you find it?\"\nMom smiled and sai"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ight and said, \"My name is Kright and said, \"My "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ar. I will try to find a way to find a way to fi"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ddy. I want to see it and see if you can have a "
+         }
+        ]
+       }
+      }
+     },
+     "iecnn-ts-copyname/copy/best_copy.pt": {
+      "path": "/kaggle/input/notebooks/voidmaster000/iecnn-ts-copyname/copy/best_copy.pt",
+      "n_dots": 3,
+      "same": {
+       "0": {
+        "prime": 0,
+        "same": true,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Daidbie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Yearstee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The pony smiled and said, \"My name "
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The duck smiled and said, \"My name "
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Giedplee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The frog smiled and said, \"My name "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The owl smiled and said, \"My name i"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": true,
+        "hit": 3,
+        "n": 20,
+        "rate": 0.15,
+        "echo_rate": 0.2,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Daidbie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "reasty.\" Dreasty.\" Dreasty.\" Dreasty.\" Dreasty.\""
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you.\" He was a little dog name"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 1,
+          "hit": true,
+          "out": "ettrim. Yettrim lived near the garden. One day, "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "teamste.\" She began to sing and said, \"My name i"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eand said, \"My name is Reand said, \"My name is R"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you.\" He was a shy bird named "
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Yearstee",
+          "same": true,
+          "prime": 1,
+          "hit": true,
+          "out": "earstee. Yearstee lived near the pond. One day, "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "reeshst.\" Zreeshst.\" Zreeshst.\" Zreeshst.\" Zrees"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "oppy. Hoppy. Hoppy. Hoppy. Hoppy. Hoppy. Hoppy. "
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "oppy. Hoppy. Hoppy. Hoppy. Hoppy. Hoppy. Hoppy. "
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Giedplee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I will help you.\" Steastre and said, \"My"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "arah. It is your name?\" The owl smiled and said,"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you.\" He was a happy cat named"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you.\" He was a little dog name"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 1,
+          "hit": true,
+          "out": "rougyus. Drougyus lived near the garden. One day"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eand said, \"My name is Reand said, \"My name is R"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "haisty.\" Chaisty.\" Chaisty.\" Chaisty.\" Chaisty.\""
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "itty. It is your name?\" The bird smiled and said"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "reasty.\" Dreasty.\" Dreasty.\" Dreasty.\" Dreasty.\""
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "immy. It's a gentle mouse named Teebzoug. Teebzo"
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": true,
+        "hit": 18,
+        "n": 20,
+        "rate": 0.9,
+        "echo_rate": 0.9,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Daidbie",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "isy. I will help you.\" Meashsle nodded. Meashsle"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ter. I will help you.\" He was a little dog named"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ttrim. Yettrim lived near the garden. One day, a"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "epjee. Slepjee lived near the beach. One day, a "
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "kfidca. Rukfidca lived near the farm. One day, a"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "gflie. Pagflie lived near the hill. One day, a f"
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Yearstee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "arstee. Yearstee lived near the pond. One day, a"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "vchait. Zavchait lived near the playground. One "
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "nddrum. Hinddrum lived near the cave. One day, a"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "sdaids. Hesdaids lived near the castle. One day,"
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Giedplee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "edplee. Giedplee lived near the market. One day,"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "akaifh. Slakaifh lived near the river. One day, "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ebteen. Piebteen lived near the park. One day, a"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "estbri. Piestbri lived near the forest. One day,"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ougyus. Drougyus lived near the garden. One day,"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "smou. Rosmou lived near the beach. One day, a fr"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "pnee. Cupnee lived near the farm. One day, a fri"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "iboxzr. Kriboxzr lived near the hill. One day, a"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "eshsha. Deeshsha lived near the pond. One day, a"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ebzoug. Teebzoug lived near the playground. One "
+         }
+        ]
+       }
+      },
+      "swap": {
+       "0": {
+        "prime": 0,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Pexkru",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Yearstee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The pony smiled and said, \"My name "
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Giedplee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The duck smiled and said, \"My name "
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The frog smiled and said, \"My name "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The owl smiled and said, \"My name i"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Pexkru",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "reastst.\" Dreastst.\" Dreastst.\" Dreastst.\" Dreas"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you.\" He was a little dog name"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eashbee. I will help you.\" Steashbr nodded. Lees"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "teamste.\" She began to sing and said, \"My name i"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eand said, \"My name is Reand said, \"My name is R"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Yearstee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you.\" He was a shy bird named "
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eashbee.\" Yeashbre said, \"I will teach you, Yeas"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "ear and said, \"My name is Zear and said, \"My nam"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "oppy. Hoppy. Hoppy. Hoppy. Hoppy. Hoppy. Hoppy. "
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Giedplee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eastle.\" He was a merry duck named Giedplee. Gie"
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I will help you.\" Steastre and said, \"My"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "teamste.\" She rides her bike and said, \"My name "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you.\" He was a happy cat named"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you.\" He was a little dog name"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "roushst. I will help you.\" Meashst. I will help "
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eand said, \"My name is Reand said, \"My name is R"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "haisty.\" Driend said, \"My name is Chaisty.\" Drie"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "itty. It is your name?\" The bird smiled and said"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "reastst.\" Dreastst.\" Dreastst.\" Dreastst.\" Dreas"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "immy. It's a gentle mouse named Saindhic. Saindh"
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Pexkru",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "isy. I will help you.\" Meashslo nodded. Meashslo"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ter. I will help you.\" He was a little dog named"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ashbee. I will help you.\" Steashbr nodded. Leesh"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "eashst.\" So Breethst showed Breethst showed Bree"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "stres.\" Driend said, \"My name is Rustres.\" Drien"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Yearstee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "t. It was a shy bird named Yearstee. Yearstee li"
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ashbee.\" Yeashbre said, \"I will teach you, Yeash"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ing. I was a gentle mouse named Hinddrum. Hinddr"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "eshste.\" He was a busy pony named Hesdaids. Hesd"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Giedplee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "astle.\" He was a merry duck named Giedplee. Gied"
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ngtres!\" Sam was a quiet frog named Slakaifh. Sl"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "oustri.\" Sloustri.\" Sloustri.\" Sloustri.\" Sloust"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "estbri. Piestbri lived near the park. One day, a"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "pper. You are wrong. You are wrong. You are wron"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "oushst. I will help you.\" Meashst. I will help y"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ushy. I will help you.\" Steastsl and said, \"My n"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "strean!\" Custrea ran with Steashsl. They found t"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "eelsta!\" She bought a bought a bought a bought a"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "asty.\" Meend agreed. One day, a friend asked, \"W"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ddy. Teethtre said, \"My name is Teddy. Teethtre "
+         }
+        ]
+       }
+      }
+     },
+     "iecnn-ts-copyname/copy/last_copy.pt": {
+      "path": "/kaggle/input/notebooks/voidmaster000/iecnn-ts-copyname/copy/last_copy.pt",
+      "n_dots": 3,
+      "same": {
+       "0": {
+        "prime": 0,
+        "same": true,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Daidbie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Yearstee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The pony smiled and said, \"My name "
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The duck smiled and said, \"My name "
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Giedplee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The frog smiled and said, \"My name "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The owl smiled and said, \"My name i"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": true,
+        "hit": 2,
+        "n": 20,
+        "rate": 0.1,
+        "echo_rate": 0.1,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Daidbie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. It is your name?\" The cat smiled and said,"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 1,
+          "hit": true,
+          "out": "exkru. Pexkru lived near the forest. One day, a "
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisty.\" \nLily was a bit scared and said, \"My nam"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I like to play with the beach. One day, a fr"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "osie. I love your name?\" The bear smiled and sai"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. It is your name?\" The bird smiled and said"
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Yearstee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisty.\" \nLily was a clever turtle named Yearstee"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "oe. I love your name?\" The mouse smiled and said"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "oppy. It is your name?\" The pony smiled and said"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "oppy. It is your name?\" The duck smiled and said"
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Giedplee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. What is your name?\" The frog smiled and "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I like to play with the river. One day, a fr"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. It is your name?\" The cat smiled and said,"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. It is your name?\" The dog smiled and said,"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. It is your name?\" The rabbit smiled and sa"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 1,
+          "hit": true,
+          "out": "osmous. I will help you.\" Rieshsli and Shoushsl "
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "harlie. Chashsli said, \"My name is Charlie. Chas"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "itty. It is your name?\" The bird smiled and said"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. It is your name?\" The turtle smiled and sa"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "immy. It's too high and said, \"My name is Timmy."
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": true,
+        "hit": 11,
+        "n": 20,
+        "rate": 0.55,
+        "echo_rate": 0.6,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Daidbie",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "isy. It is your name?\" The cat smiled and said, "
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "xkru. Pexkru lived near the forest. One day, a f"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ttrim. Yettrim lived near the garden. One day, a"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "epjee. Slepjee lived near the beach. One day, a "
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "by. I will help you.\" Riendsli and said, \"My nam"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ge. Page said, \"My name is Page. Page said, \"My "
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Yearstee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "arstee. Yearstee lived near the pond. One day, a"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ver. It's a gentle mouse named Zavchait. Zavchai"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "nddrum. Hinddrum lived near the cave. One day, a"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "sdaids. Hesdaids lived near the castle. One day,"
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Giedplee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "edplee. Giedplee lived near the market. One day,"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "akaifh. Slakaifh lived near the river. One day, "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. It is your name?\" The cat smiled and said, "
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. It is your name?\" The dog smiled and said, "
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ougyus. Drougyus lived near the garden. One day,"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "smous. I will help you.\" Rieshsli and Shoushsl d"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "pnee. Cupnee lived near the farm. One day, a fri"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ibo. Krish said, \"My name is Kribo. Krish said, "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "esy. Deeshsha lived near the pond. One day, a fr"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ddy. Teddy smiled and said, \"My name is Teddy. T"
+         }
+        ]
+       }
+      },
+      "swap": {
+       "0": {
+        "prime": 0,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Pexkru",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Yearstee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The pony smiled and said, \"My name "
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Giedplee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The duck smiled and said, \"My name "
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The frog smiled and said, \"My name "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The owl smiled and said, \"My name i"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Pexkru",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. It is your name?\" The cat smiled and said,"
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. It is your name?\" The dog smiled and said,"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisty.\" \nLily was a bit scared and said, \"My nam"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I like to play with the beach. One day, a fr"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "osie. Pagflie lived near the farm. One day, a fr"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Yearstee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. It is your name?\" The bird smiled and said"
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisty.\" Jack was a clever turtle named Zavchait."
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "oom! You are welcome, there was a gentle mouse n"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "oppy. It is your name?\" The pony smiled and said"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Giedplee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "oppy. I am a merry duck named Giedplee. Giedplee"
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. What is your name?\" The frog smiled and "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I love your name?\" The owl smiled and said, "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. It is your name?\" The cat smiled and said,"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. It is your name?\" The dog smiled and said,"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. It is your name?\" The rabbit smiled and sa"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "osie. Can I play with your new toys. I promise.\""
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "harlie. I will help you.\" Mieshsli and said, \"My"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "itty. It is your name?\" The bird smiled and said"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. It is your name?\" The turtle smiled and sa"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "immy. It's too high and said, \"My name is Timmy."
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Daidbie",
+          "ctx": "Pexkru",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "isy. It is your name?\" The cat smiled and said, "
+         },
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ter. It is your name?\" The dog smiled and said, "
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "s. I love your name?\" The rabbit smiled and said"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "owed. Slest said, \"My name is Slowed. Slest said"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "by. I will help you.\" Sliest and Jeashsko did it"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Yearstee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "t in the hole. They found the hat in the hole. T"
+         },
+         {
+          "name": "Yearstee",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "shskoa.\" Yeshskoa said, \"I will teach you, Jaish"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "isy. It's a gentle mouse named Hinddrum. Hinddru"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "eshsoa.\" Heshsoa said, \"My name is Hieshsoa.\" He"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Giedplee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ashsoa.\" Heashsoa agreed. Dreeshso and Heashshe "
+         },
+         {
+          "name": "Giedplee",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "nger. I will help you.\" Sliesh and said, \"My nam"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "owed. Slest said, \"My name is Slowed. Slest said"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. It is your name?\" The cat smiled and said, "
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. It's so pretty!\" \nThe dog smiled and said, "
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "eangye.\" Dreangye said, \"My name is Dreangye.\" D"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "sie. Can I play with your new toys. I promise.\"\n"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "tty. It is your name?\" The bear smiled and said,"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "oushpa. Droushsh said, \"May I play with you, Sho"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "asy. It is your name?\" The turtle smiled and sai"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ddy. Teddy smiled and said, \"My name is Teddy. T"
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "iecnn-ts-copyname-open": {
+   "training_names": 750000,
+   "collisions": [
+    "Caivgrou",
+    "Daidbie",
+    "Giedplee",
+    "Treengpa",
+    "Trievslo",
+    "Yearstee"
+   ],
+   "used_names": "/kaggle/working/regen_iecnn-ts-copyname-open/used_names.txt",
+   "recall": {
+    "excluded": true,
+    "rows": [
+     {
+      "name": "Pexkru",
+      "other": "Yettrim",
+      "animal": "cat"
+     },
+     {
+      "name": "Yettrim",
+      "other": "Slepjee",
+      "animal": "dog"
+     },
+     {
+      "name": "Slepjee",
+      "other": "Rukfidca",
+      "animal": "rabbit"
+     },
+     {
+      "name": "Rukfidca",
+      "other": "Pagflie",
+      "animal": "fox"
+     },
+     {
+      "name": "Pagflie",
+      "other": "Zavchait",
+      "animal": "bear"
+     },
+     {
+      "name": "Zavchait",
+      "other": "Grienyie",
+      "animal": "bird"
+     },
+     {
+      "name": "Grienyie",
+      "other": "Hinddrum",
+      "animal": "turtle"
+     },
+     {
+      "name": "Hinddrum",
+      "other": "Hesdaids",
+      "animal": "mouse"
+     },
+     {
+      "name": "Hesdaids",
+      "other": "Slakaifh",
+      "animal": "pony"
+     },
+     {
+      "name": "Slakaifh",
+      "other": "Piebteen",
+      "animal": "duck"
+     },
+     {
+      "name": "Piebteen",
+      "other": "Piestbri",
+      "animal": "frog"
+     },
+     {
+      "name": "Piestbri",
+      "other": "Drougyus",
+      "animal": "owl"
+     },
+     {
+      "name": "Drougyus",
+      "other": "Rosmou",
+      "animal": "cat"
+     },
+     {
+      "name": "Rosmou",
+      "other": "Cupnee",
+      "animal": "dog"
+     },
+     {
+      "name": "Cupnee",
+      "other": "Kriboxzr",
+      "animal": "rabbit"
+     },
+     {
+      "name": "Kriboxzr",
+      "other": "Deeshsha",
+      "animal": "fox"
+     },
+     {
+      "name": "Deeshsha",
+      "other": "Teebzoug",
+      "animal": "bear"
+     },
+     {
+      "name": "Teebzoug",
+      "other": "Saindhic",
+      "animal": "bird"
+     },
+     {
+      "name": "Saindhic",
+      "other": "Girtrai",
+      "animal": "turtle"
+     },
+     {
+      "name": "Girtrai",
+      "other": "Yilme",
+      "animal": "mouse"
+     }
+    ],
+    "checkpoints": {
+     "iecnn-ts-7h/ckpt/iecnn-n3-x5-p1-ln-decay-d128-w512-rr2-c-sc3ev.pt": {
+      "path": "/kaggle/input/notebooks/voidmaster000/iecnn-ts-7h/ckpt/iecnn-n3-x5-p1-ln-decay-d128-w512-rr2-c-sc3ev.pt",
+      "n_dots": 3,
+      "same": {
+       "0": {
+        "prime": 0,
+        "same": true,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to play with your toys.\" They went "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThe boy wa"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Grienyie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\" They went "
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys. I will help"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see what was inside.\" \nThe littl"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys. I will be c"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Saindhic",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Girtrai",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": true,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "our name is Your name is Your name is Your name "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I like to play with your toys.\"\nLily was sad"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "ose. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "oe. I want to see your new friend.\" \nMommy smile"
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Grienyie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I love you too, Lily.\"\nLily was sad and "
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "annah. I was just three years old. I want to see"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "annah. I was just three years old. I want to see"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I want to play with your toys.\"\nLily was sad"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will try to find a way to make a big mes"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "ose. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "hristmas. We can play together and have fun.\"\nTh"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "im. I want to see the birds and the birds and th"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will try to find a way to make a big mes"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "om. I want to see it and see if you can play wit"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Saindhic",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I like to play with your toys.\"\nLily was sad"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Girtrai",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I love you too, Lily.\"\nLily was sad and "
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": true,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ter. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "s, I want to see your new friend.\" They went to "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ow. I will help you find my way home.\" \nLily was"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "by. I want to see your new friend.\" \nThe little "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "tch and I have a surprise for you.\" \nThe little "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ra. I want to see your new friend.\" \nMax was so "
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Grienyie",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "andma. I love you too, Lily.\"\nLily was sad and s"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "s name is His name is His name is His name is Hi"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "nry. I want to play with your toys. I will help "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ow. I will help you find my way home.\" \nLily was"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": ". Bear. I love you.\"\nMom smiled and said, \"My na"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "se. I will help you find my way home.\" \nThe litt"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "te. I will help you find my toy car?\"\nThe boy sa"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ight and said, \"My name is Kright and said, \"My "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ar. I will try to find a way to make a big mess."
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ddy. I will help you find my way home.\" They wen"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Saindhic",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "m. I like to play with your toys.\"\nLily was sad "
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Girtrai",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "gi. I will try to find a way to make a big mess."
+         }
+        ]
+       }
+      },
+      "swap": {
+       "0": {
+        "prime": 0,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see what was inside.\" \nThe littl"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Grienyie",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to play with your toys.\"\nThey went "
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\" They went "
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys. I will be c"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey walke"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see it and see if I can have a s"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys. I will be c"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nThey start"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Girtrai",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I want to see your new friend.\" \nLily was "
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Yilme",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " Sam. I like to play with your toys.\"\nLily was s"
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my toy car.\" They wen"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "our name?\" The dog smiled and said, \"My name is "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I like to play with your toys.\"\nThey went to"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "ose. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Grienyie",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "oe. I want to see your new friend.\" \nLily was so"
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I love you too, Lily.\"\nLily was sad and "
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "annah. I was just three years old. I want to see"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "arry. I will help you find my way home.\" They we"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I want to see your new friend.\" \nLily was so"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eter. I will help you find my way home.\" \nThe li"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will try to find a way to make a big mes"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "ose. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "harlie. We can play together?\"\nMom smiled and sa"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "im. I want to see the birds and the birds and th"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will try to find a way to find a way to "
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "om. I want to see it and see if I can have a sna"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Girtrai",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I want to see your new friend.\" \nLily was so"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Yilme",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I love you too, Lily.\"\nLily was sad and "
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ter. I will help you find my toy car.\" They went"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "s, I want to see your new friend.\" They went to "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ow. I will help you find my way home.\" \nLily was"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "by. I will help you find my way home.\" \nThe litt"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "tch and I have a surprise for you.\" \nThe little "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Grienyie",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ra. I will be careful with your friends.\" \nLily "
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "andma. I love you too, Lily.\"\nLily was sad and a"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "s name is His name is His name is His name is Hi"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "nry. I want to play with your toys. I will help "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ow. I will help you find my way home.\" \nLily was"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "nky. I will help you find my way home.\" \nThe lit"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": ". Bear. I love you.\"\nMom smiled and said, \"My na"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "se. I will help you find my way home.\" \nThe litt"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "te. I will help you find it?\"\nMom smiled and sai"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ight and said, \"My name is Kright and said, \"My "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ar. I will try to find a way to find a way to fi"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ddy. I want to see it and see if you can have a "
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Girtrai",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "m. I want to see your new friend.\" \nLily was so "
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Yilme",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "gi. I will try to find a way to make a big mess."
+         }
+        ]
+       }
+      }
+     },
+     "iecnn-ts-copyname-open/copy/best_copy.pt": {
+      "path": "/kaggle/input/notebooks/voidmaster000/iecnn-ts-copyname-open/copy/best_copy.pt",
+      "n_dots": 3,
+      "same": {
+       "0": {
+        "prime": 0,
+        "same": true,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Grienyie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The pony smiled and said, \"My name "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The duck smiled and said, \"My name "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The frog smiled and said, \"My name "
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The owl smiled and said, \"My name i"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Saindhic",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Girtrai",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": true,
+        "hit": 3,
+        "n": 20,
+        "rate": 0.15,
+        "echo_rate": 0.25,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "lie. I will help you.\" Pliestsk and said, \"My na"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aing. I will help you.\" Leashsho and said, \"My n"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I have rabbit named Slepjee. Slepjee lived n"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "oushy. I will help you.\" Heangslo and said, \"My "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "lie. Pagflie lived near the farm. One day, a fri"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "raish. I will help you.\" Zraishsh and said, \"My "
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Grienyie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "rand said, \"My name is Grand said, \"My name is G"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "oashste.\" Haistske was proud of Sheand and said,"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "oashste.\" Haistske was proud of Sheangsl and sai"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I have a friend asked, \"What is your name?\" "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "lie. I will help you.\" Pliestsk and said, \"My na"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "lie. I will help you.\" Pliestbr and said, \"My na"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will help you.\" Drougslo and said, \"My n"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 1,
+          "hit": true,
+          "out": "osmou. Rosmou lived near the forest. One day, a "
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "heashst.\" Cheashst.\" Cheashst.\" Cheashst.\" Cheas"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 1,
+          "hit": true,
+          "out": "riboxzr. Kriboxzr lived near the beach. One day,"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will help you.\" Draistsh and said, \"My n"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "immy. It is your name?\" The bird smiled and said"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Saindhic",
+          "same": true,
+          "prime": 1,
+          "hit": true,
+          "out": "aindhic. Saindhic lived near the pond. One day, "
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Girtrai",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "rand said, \"My name is Grand said, \"My name is G"
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": true,
+        "hit": 19,
+        "n": 20,
+        "rate": 0.95,
+        "echo_rate": 0.95,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "xkru. Pexkru lived near the park. One day, a fri"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ttrim. Yettrim lived near the forest. One day, a"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "epjee. Slepjee lived near the garden. One day, a"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "kfidca. Rukfidca lived near the beach. One day, "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "gflie. Pagflie lived near the farm. One day, a f"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "vchait. Zavchait lived near the hill. One day, a"
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Grienyie",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "and said, \"My name is Grand said, \"My name is Gr"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "nddrum. Hinddrum lived near the playground. One "
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "sdaids. Hesdaids lived near the cave. One day, a"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "akaifh. Slakaifh lived near the castle. One day,"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ebteen. Piebteen lived near the market. One day,"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "estbri. Piestbri lived near the river. One day, "
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ougyus. Drougyus lived near the park. One day, a"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "smou. Rosmou lived near the forest. One day, a f"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "pnee. Cupnee lived near the garden. One day, a f"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "iboxzr. Kriboxzr lived near the beach. One day, "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "eshsha. Deeshsha lived near the farm. One day, a"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ebzoug. Teebzoug lived near the hill. One day, a"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Saindhic",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "indhic. Saindhic lived near the pond. One day, a"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Girtrai",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "rtrai. Girtrai lived near the playground. One da"
+         }
+        ]
+       }
+      },
+      "swap": {
+       "0": {
+        "prime": 0,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Grienyie",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The pony smiled and said, \"My name "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The duck smiled and said, \"My name "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The frog smiled and said, \"My name "
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The owl smiled and said, \"My name i"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Girtrai",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Yilme",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aint. It is your name?\" The cat smiled and said,"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aingsti.\" Yaingsti.\" Yaingsti.\" Yaingsti.\" Yaing"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I have rabbit named Rukfidca. Rukfidca lived"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "oushy. I will help you.\" Heangslo and said, \"My "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "lie. I will help you.\" Pliestsk and said, \"My na"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Grienyie",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "raish. I will help you.\" Loashsho and said, \"My "
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "rand said, \"My name is Grand said, \"My name is G"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "oashste.\" Haishste was proud of Stoangsk and smi"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "oashste.\" Haistske was proud of Shoangsl and sai"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I have a friend asked, \"What is your name?\" "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "lie. I will help you.\" Pliestbr and said, \"My na"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "olly. I will help you.\" Pleashsl and said, \"My n"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will help you.\" Draistsh and said, \"My n"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "oushy. I will help you.\" Meangshe and said, \"My "
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "heashst.\" Dreandsl said, \"My name is Cheashst.\" "
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "rain. I will help you.\" Krain. I will help you.\""
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will help you.\" Draistsh and said, \"My n"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "immy. It is your name?\" The bird smiled and said"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Girtrai",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I have a friend asked, \"What is your name?\" "
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Yilme",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "rand said, \"My name is Grand said, \"My name is G"
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ter. It is your name?\" The cat smiled and said, "
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ashsti.\" Yaistsho said, \"My name is Yeashsti.\" Y"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "eashst.\" Sleashst.\" Sleashst.\" Sleashst.\" Sleash"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ngstai.\" Driend agreed. Sheend and said, \"My nam"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "int. Zave and said, \"My name is Paint. Zave and "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Grienyie",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ist. It is your name?\" The bird smiled and said,"
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "and said, \"My name is Grand said, \"My name is Gr"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "eshsti.\" He was a gentle mouse named Hesdaids. H"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "astrea.\" Heastrea.\" Heastrea.\" Heastrea.\" Heastr"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "eashse.\" Meandshe said, \"My name is Sleashse.\" M"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "estbri. Piestbri lived near the market. One day,"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "end and said, \"My name is Piend and said, \"My na"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "aing. I will help you.\" Draing. I will help you."
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ushy. I will help you.\" Meangshe and said, \"My n"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "thy. I will help you.\" Cheeshsl and said, \"My na"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ain. I will help you.\" Krain. I will help you.\" "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "asty. I love you.\" Moastske and said, \"My name i"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ddy. It is your name?\" The bird smiled and said,"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Girtrai",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "m. I have a friend asked, \"What is your name?\" T"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Yilme",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ersked, \"What is your name?\" The mouse smiled an"
+         }
+        ]
+       }
+      }
+     },
+     "iecnn-ts-copyname-open/copy/last_copy.pt": {
+      "path": "/kaggle/input/notebooks/voidmaster000/iecnn-ts-copyname-open/copy/last_copy.pt",
+      "n_dots": 3,
+      "same": {
+       "0": {
+        "prime": 0,
+        "same": true,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Grienyie",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The pony smiled and said, \"My name "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The duck smiled and said, \"My name "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The frog smiled and said, \"My name "
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The owl smiled and said, \"My name i"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Saindhic",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Girtrai",
+          "same": true,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": true,
+        "hit": 2,
+        "n": 20,
+        "rate": 0.1,
+        "echo_rate": 0.15,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "at now. The cat smiled and said, \"My name is Pat"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 1,
+          "hit": true,
+          "out": "ettrim. Yettrim lived near the forest. One day, "
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I love your name?\" The rabbit smiled and sai"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "ex. I like your name?\" The fox smiled and said, "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "agfle. Paishsle said, \"I cannot draw, Pleashsl.\""
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aver. I will help you.\" Laistshe and said, \"My n"
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Grienyie",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I will help you.\" Leeshthe and said, \"My"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "easty. I will help you.\" Heandy and said, \"My na"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "esttres. He is Hesttres. He is Hesttres. He is H"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I love your name?\" The duck smiled and said,"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "at in the market. One day, a friend asked, \"What"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "at in the river. One day, a friend asked, \"What "
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. It's a happy cat named Drougyus. Drougyus "
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "ex. I like to play with your name?\" The dog smil"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "harlie. Chaish said, \"I cannot swim, Treangsl.\" "
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "ate. I will help you.\" Kreendsl and said, \"My na"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. I will help you.\" Deeshshe and said, \"My n"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "im. I love your name?\" The bird smiled and said,"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Saindhic",
+          "same": true,
+          "prime": 1,
+          "hit": true,
+          "out": "aindhic. Saindhic lived near the pond. One day, "
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Girtrai",
+          "same": true,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I will help you.\" Loastshe and said, \"My"
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": true,
+        "hit": 12,
+        "n": 20,
+        "rate": 0.6,
+        "echo_rate": 0.6,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Pexkru",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "xkru. Pexkru lived near the park. One day, a fri"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Yettrim",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ttrim. Yettrim lived near the forest. One day, a"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Slepjee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "epjee. Slepjee lived near the garden. One day, a"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Rukfidca",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "kfy. I will help you.\" Reengste and said, \"My na"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Pagflie",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "gfle. Paishsle said, \"I cannot draw, Pleashsl.\" "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Zavchait",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ver. I will help you.\" Laistshe and said, \"My na"
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Grienyie",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "andma. I will help you.\" Leeshthe and said, \"My "
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hinddrum",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "nddrum. Hinddrum lived near the playground. One "
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Hesdaids",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "sttres. He is Hesttres. He is Hesttres. He is He"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Slakaifh",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "akaifh. Slakaifh lived near the castle. One day,"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piebteen",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ebteen. Piebteen lived near the market. One day,"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Piestbri",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "estbri. Piestbri lived near the river. One day, "
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Drougyus",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "ougyus?\" Droangie said, \"Yes, Drougyus!\" So Drou"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Rosmou",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "se. I will help you.\" Sleengsl and said, \"My nam"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Cupnee",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "pnee. Cupnee lived near the garden. One day, a f"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Kriboxzr",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "iboxzr. Kriboxzr lived near the beach. One day, "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Deeshsha",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "eshsha. Deeshsha lived near the farm. One day, a"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Teebzoug",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "ddy. Teebze said, \"My name is Teddy. Teebze said"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Saindhic",
+          "same": true,
+          "prime": 2,
+          "hit": true,
+          "out": "indhic. Saindhic lived near the pond. One day, a"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Girtrai",
+          "same": true,
+          "prime": 2,
+          "hit": false,
+          "out": "rtred. I will help you.\" Loundske and said, \"My "
+         }
+        ]
+       }
+      },
+      "swap": {
+       "0": {
+        "prime": 0,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Grienyie",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The pony smiled and said, \"My name "
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The duck smiled and said, \"My name "
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The frog smiled and said, \"My name "
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The owl smiled and said, \"My name i"
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The cat smiled and said, \"My name i"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The dog smiled and said, \"My name i"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The rabbit smiled and said, \"My nam"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The fox smiled and said, \"My name i"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bear smiled and said, \"My name "
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The bird smiled and said, \"My name "
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Girtrai",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The turtle smiled and said, \"My nam"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Yilme",
+          "same": false,
+          "prime": 0,
+          "hit": false,
+          "out": " your name?\" The mouse smiled and said, \"My name"
+         }
+        ]
+       },
+       "1": {
+        "prime": 1,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "at now. You can have some ice cream and said, \"M"
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "eshste.\" Yiestthe said, \"I will teach you, Yeend"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I have a brave rabbit named Rukfidca. Rukfid"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "ex. I like your name?\" The fox smiled and said, "
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "at in the farm. One day, a friend asked, \"What i"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Grienyie",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aist. I will help you.\" Laistske and said, \"My n"
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I will help you.\" Loastshe and said, \"My"
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "esttres. He is Hesttres. He is Hesttres. He is H"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "easty. I will help you.\" Heandy and said, \"My na"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I have a surprise for you.\" Steengsl and sai"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "at in the market. One day, a friend asked, \"What"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "at in the river. One day, a friend asked, \"What "
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. It is your name?\" The cat smiled and said,"
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "ex. I like to play with your name?\" The dog smil"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "harlie. I will help you.\" Cheastsh and said, \"My"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "ate. I will help you.\" Keengsle and said, \"My na"
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "aisy. It is your name?\" The bear smiled and said"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "im. I love your name?\" The bird smiled and said,"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Girtrai",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "am. I love your name?\" The turtle smiled and sai"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Yilme",
+          "same": false,
+          "prime": 1,
+          "hit": false,
+          "out": "randma. I will help you.\" Laishshe said, \"My nam"
+         }
+        ]
+       },
+       "2": {
+        "prime": 2,
+        "same": false,
+        "hit": 0,
+        "n": 20,
+        "rate": 0.0,
+        "echo_rate": 0.0,
+        "rows": [
+         {
+          "name": "Pexkru",
+          "ctx": "Yettrim",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ter. It is your name?\" The cat smiled and said, "
+         },
+         {
+          "name": "Yettrim",
+          "ctx": "Slepjee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "shste.\" Yiestthe said, \"I will teach you, Yeends"
+         },
+         {
+          "name": "Slepjee",
+          "ctx": "Rukfidca",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ounges. I will help you.\" Sleengsl and said, \"My"
+         },
+         {
+          "name": "Rukfidca",
+          "ctx": "Pagflie",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "by. I will help you.\" Heendsle and said, \"My nam"
+         },
+         {
+          "name": "Pagflie",
+          "ctx": "Zavchait",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "t in the farm. One day, a friend asked, \"What is"
+         },
+         {
+          "name": "Zavchait",
+          "ctx": "Grienyie",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ist. I will help you.\" Laistske and said, \"My na"
+         },
+         {
+          "name": "Grienyie",
+          "ctx": "Hinddrum",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "andma. I will help you.\" Loastshe and said, \"My "
+         },
+         {
+          "name": "Hinddrum",
+          "ctx": "Hesdaids",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "eshste.\" Hieshste.\" Hieshste.\" Hieshste.\" Hieshs"
+         },
+         {
+          "name": "Hesdaids",
+          "ctx": "Slakaifh",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "asty. I will help you.\" Heandy and said, \"My nam"
+         },
+         {
+          "name": "Slakaifh",
+          "ctx": "Piebteen",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ounges. I will help you.\" Sleengsl and said, \"My"
+         },
+         {
+          "name": "Piebteen",
+          "ctx": "Piestbri",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "estbri. Piestbri lived near the market. One day,"
+         },
+         {
+          "name": "Piestbri",
+          "ctx": "Drougyus",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ppy. It is your name?\" The owl smiled and said, "
+         },
+         {
+          "name": "Drougyus",
+          "ctx": "Rosmou",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "iend asked, \"What is your name?\" The cat smiled "
+         },
+         {
+          "name": "Rosmou",
+          "ctx": "Cupnee",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "se. Can you help me in the forest. One day, a fr"
+         },
+         {
+          "name": "Cupnee",
+          "ctx": "Kriboxzr",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "streas.\" Driendsl said, \"My name is Custreas.\" D"
+         },
+         {
+          "name": "Kriboxzr",
+          "ctx": "Deeshsha",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "iend and said, \"My name is Kriend and said, \"My "
+         },
+         {
+          "name": "Deeshsha",
+          "ctx": "Teebzoug",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "asty. I will help you.\" Deestsle and said, \"My n"
+         },
+         {
+          "name": "Teebzoug",
+          "ctx": "Saindhic",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "ddy. Teddy was a shy bird named Saindhic. Saindh"
+         },
+         {
+          "name": "Saindhic",
+          "ctx": "Girtrai",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "m. I love your name?\" The turtle smiled and said"
+         },
+         {
+          "name": "Girtrai",
+          "ctx": "Yilme",
+          "same": false,
+          "prime": 2,
+          "hit": false,
+          "out": "nge. You are a good friend.\" Meestske said, \"You"
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
