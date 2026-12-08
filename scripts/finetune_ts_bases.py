@@ -35,7 +35,7 @@ from models.base_out import ByteOutDecoder, byte_loss             # noqa: E402
 from models.iecnn import build_iecnn                             # noqa: E402
 from scripts.arm_specs import iecnn as iecnn_cfg                  # noqa: E402
 from scripts.measure_ubm_hybrid import encode_with_offsets       # noqa: E402
-from UBM.tokenizer import UBM                                     # noqa: E402
+from UBM.tokenizer import UBM, normalize_text                     # noqa: E402
 
 T_BASES = 256
 
@@ -127,6 +127,11 @@ def main() -> int:
     va_text = val.decode("utf-8", "ignore")
     ids, offs = encode_corpus(ubm, tr_text)
     vids, voffs = encode_corpus(ubm, va_text)
+    # offsets are byte positions in the NFC-normalised text, so the raw byte
+    # stream the copy channel reads must be normalised too; otherwise a
+    # combining sequence shifts every later offset.
+    train_raw = normalize_text(tr_text).encode("utf-8")
+    val_raw = normalize_text(va_text).encode("utf-8")
     print("device", device, "vocab", args.vocab, "V", len(ubm.bases),
           "train bases", len(ids), "val bases", len(vids), flush=True)
 
@@ -152,7 +157,7 @@ def main() -> int:
     bytes_seen = 0
     while step < args.steps and time.time() < deadline:
         starts = (torch.rand(args.batch, generator=g) * n).long().tolist()
-        x, y, cs = make_batch(ids, offs, train, starts, args.tbases, device)
+        x, y, cs = make_batch(ids, offs, train_raw, starts, args.tbases, device)
         log_p, mask, byte_ids = model(x, y, cs)
         nll, nb = byte_loss(log_p, byte_ids, mask)
         loss = nll / nb.clamp_min(1)
@@ -174,7 +179,7 @@ def main() -> int:
     with torch.no_grad():
         vis = (torch.rand(32, generator=g) * (len(vids) - args.tbases - 2)).long()
         vs = [int(i) for i in vis.tolist()]
-        x, y, cs = make_batch(vids, voffs, val, vs, args.tbases, device)
+        x, y, cs = make_batch(vids, voffs, val_raw, vs, args.tbases, device)
         log_p, mask, byte_ids = model(x, y, cs)
         nll, nb = byte_loss(log_p, byte_ids, mask)
         bits_byte = float(nll) / max(int(nb), 1) / math.log(2)
@@ -186,8 +191,7 @@ def main() -> int:
         bits_char = float(nll) / max(chars, 1) / math.log(2)
     # ASCII corpus: bytes ~= chars.  Report both so a non-ASCII corpus cannot
     # silently inflate the "chars/step" headline.
-    n_val_bytes = sum(len(v) for v in
-                      [va_text.encode("utf-8")])
+    n_val_bytes = len(val_raw)
     n_val_chars = len(va_text)
     out = {"vocab": args.vocab, "vocab_size": len(ubm.bases),
            "params": n_params, "steps": step,
