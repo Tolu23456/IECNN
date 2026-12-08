@@ -37,3 +37,15 @@ def mark_name_weights(text: str, names, weight: int = 10,
                 if 0 <= int(off) < nbytes:
                     w[base + int(off)] = lim
     return bytes(w)
+
+
+def weight_index(starts, t: int) -> list[list[int]]:
+    """Corpus indices of the weight for each loss position.
+
+    The model sees `x = train[i:i+t]` and is scored on `y = train[i+1:i+1+t]`,
+    so loss position j is credited against corpus byte `i+1+j`.  Getting this
+    one wrong silently upweights the byte before every name start, which is
+    exactly the wrong byte, so the offset is a tested helper rather than an
+    inline expression.
+    """
+    return [[int(s) + 1 + j for j in range(int(t))] for s in starts]

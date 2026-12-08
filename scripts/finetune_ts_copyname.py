@@ -33,7 +33,7 @@ import torch.nn.functional as F
 
 from models.generate import generate_bytes
 from models.iecnn import build_iecnn
-from scripts.name_weights import mark_name_weights
+from scripts.name_weights import mark_name_weights, weight_index
 from scripts.finetune_ts_names import (ADJS, ANIMALS, OBJECTS, PLACES, SEP,
                                        TEMPLATES, VERBS, load_state, save,
                                        val_bpc)
@@ -426,7 +426,8 @@ def main() -> int:
         else:
             nll = F.cross_entropy(logp.reshape(-1, V), y.reshape(-1),
                                   reduction="none").view(B, T)
-            wi = i.unsqueeze(1) + torch.arange(T, dtype=torch.long).unsqueeze(0)
+            wi = torch.tensor(weight_index(i.tolist(), T),
+                              dtype=torch.long, device=dev)
             w = wts[wi].to(device=dev, dtype=nll.dtype)
             loss = (nll * w).sum() / w.sum().clamp_min(1.0)
         opt.zero_grad(set_to_none=True)

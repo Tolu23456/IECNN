@@ -39,3 +39,18 @@ def test_offsets_beyond_name_are_ignored():
 def test_no_match_leaves_ones():
     text = "a plain sentence with no names"
     assert set(mark_name_weights(text, ["Zephyr"])) == {1}
+
+
+def test_loss_weights_are_gathered_at_the_predicted_byte():
+    """y[j] is train[i+1+j]; a weight gathered at i+j would hit the byte
+    BEFORE every name start, which is the off-by-one this pins."""
+    from scripts.name_weights import weight_index
+
+    starts, t = [0, 7], 4
+    idx = weight_index(starts, t)
+    assert idx == [[1, 2, 3, 4], [8, 9, 10, 11]]
+    # and the marked bytes are the name starts, not their predecessors
+    text = "abc Zephyr Zephyr"
+    w = mark_name_weights(text, ["Zephyr"], weight=9, offsets=(0,))
+    for row in idx:
+        assert [text[j] for j in row if w[j] == 9] in ([], ["Z"])
