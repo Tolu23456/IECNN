@@ -43,9 +43,34 @@ decoder exists to keep that decision at the byte level.
 | design | params | MACs/byte | chars/256 | s/step | 1st byte |
 |---|---|---|---|---|---|
 | 1 byte+base-read | 835k | ~840k | 256 | 1.00 | yes |
-| **2 token-in/byte-out** | **863k (+3.3%)** | **249k (3.3x↓)** | **919 (3.59x)** | **1.08 (1.10–1.12 wall)** | **yes** |
+| **2 token-in/byte-out** | **863k (+3.3%)** | **249k (3.3x↓)** | **919 (3.59x)** | **1.28 measured** | **yes** |
 | 3 base-head | 1.85M (+122%) | 514k (1.6x↓) | 919 | 2.22 | **no** |
 | 4 pure BPE | 1.82–2.87M | 514k | 919 | 2.22 | **no** |
+
+## First measured run (CPU smoke, 60 steps)
+Same script, same batch (4), same 128 backbone positions, same 400 kB train /
+80 kB val slices, v4, lr 2e-3; `iecnn-ts-bases-smoke` v7.
+
+| arm | params | positions | bytes/step | s/step | bits/byte |
+|---|---|---|---|---|---|
+| hybrid base-in/byte-out | 861,746 | 127 | 1,848.8 | 0.0732 | 4.0429 |
+| matched byte anchor | 835,378 | 128 | 512.0 | 0.0571 | 4.4183 |
+
+Ratios (hybrid / anchor): **3.61x chars/step, 1.28x s/step, 2.82x chars/s,
+0.355x seconds per byte**. The literal pre-registered GO needs chars/step
+>=1.5x *and* s/step <=1.15x, so this **passes the throughput clause but misses
+the step clause by 0.13**. Both numbers are true and mean different things: a
+step covers 3.61x the text and costs 1.28x, so cost per byte falls 2.8x, but the
+decoder makes a step 28% dearer at equal positions. The 60-step bits/byte are
+not comparable (different context lengths and tiny budgets) and are not read as
+quality.
+
+A bug this run exposed: the first implementation scored every block slot
+(`T x MB`, MB=32 for v4 = 4,064 slots for 443 real bytes), so the decoder did
+9x the necessary work and `s/step` was 0.215. Packing the valid bytes before
+the head cut it to 0.0732 (2.95x) with the loss unchanged (`byte_loss` was
+already masked; a packing-equivalence test pins it). Any future byte-rate head
+must compact, not pad.
 
 ## Measured, real TinyStories val
 2.0 MB, 1,998,807 chars (`reports/ubm_hybrid_stats_2026-12-06.json`).
@@ -67,11 +92,18 @@ noise, params ≤+10%, first-byte test green; k=0 recall is a no-regression chec
 
 ## Files / commits
 `models/base_embed.py`, `models/base_out.py`, `models/iecnn.py`,
-`scripts/finetune_ts_bases.py`, `scripts/measure_ubm_hybrid.py`,
-`tests/test_ubm_hybrid.py`; commits `a58dbbc` probe, `f284f43` models,
-`720a0b3` train, `bae94a0` tests.
+`scripts/arm_specs.py`, `scripts/finetune_ts_bases.py`,
+`scripts/measure_ubm_hybrid.py`, `tests/test_ubm_hybrid.py`; commits `a58dbbc`
+probe, `f284f43` models, `720a0b3` train, `bae94a0` tests, `4104659` config
+extraction, `263be22` prefix dims, `54c512c` NFC copy stream, `c6e66c6` anchor,
+`fa275af` anchor vocab, `db162dc` packing, `1c9483c` packing test, `ac6fbc4`
+decoder-copy flag.
 
 ## Unfinished / next
-No local torch: runner and torch tests compile/skip, never run; byte copy not
-end-to-end exercised. **Next:** one Kaggle CPU smoke:
-`finetune_ts_bases.py --vocab UBM/vocab_v4.json --smoke --steps 120`.
+The 360 s GPU screen (v4 hybrid vs matched byte anchor, copy-off diagnostic) is
+the first real test; the CPU smoke only prices the mechanism and proves the
+code runs. Then: (a) decide whether the `s/step` clause should be restated as
+seconds per byte (the current pair is inconsistent for any mechanism that
+raises bytes/step), (b) add the `end_of_base` head so generation is not
+teacher-forced, (c) the supervised name-start pointer on the copy checkpoint,
+scored on k=0 recall, not val bpc.

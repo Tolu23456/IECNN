@@ -1,6 +1,6 @@
 # IECNN status — 2026-12-06
 
-## UBM hybrid (design + pre-registration; not run)
+## UBM hybrid (CPU smoke run; 360 s GPU screen queued)
 
 * **Chosen: token-in / byte-out (Option 2).** UBM base ids via a compositional
   embedding (base row = sum of the shared 256 byte rows, zero new vocab params),
@@ -8,16 +8,25 @@
   decoder, and `suffix_copy` on the **raw byte** stream (3-byte cue / 2-byte
   initiation gap unchanged).
 * **Cheap and byte-exact.** Real TinyStories val: v4 **3.589 chars/base**
-  (3.353 guarded, -6.6%), so 256 bases cover **919 chars/step** at
-  **~1.08x MACs / 1.10-1.12x wall**; **249k vs 830k MACs/byte (3.3x cheaper)**,
-  params **863k (+3.3%)**.
+  (3.353 guarded, -6.6%), so 256 bases cover **919 chars/step**;
+  **249k vs 830k MACs/byte (3.3x cheaper)**, params **863k (+3.3%)**.
 * **First-byte guardrail is enforced in code.** Every base's first byte is its
   own `is_start` slot, so a novel name's first byte is a free 256-way choice.
   Whole-base designs (Option 3 base-head, Option 4 pure BPE) are disqualified.
-* **Unrun:** no local torch, so `scripts/finetune_ts_bases.py` and the torch
-  tests are compiled/skipped. Pre-registered 360 s GO: chars/step >=1.5x at
-  s/step <=1.15x, bits/byte not worse beyond seed noise, params <=+10%,
-  first-byte test green, k=0 recall no worse than 0/20. Screening only.
+* **CPU smoke passed** (`iecnn-ts-bases-smoke` v7, 60 steps, batch 4, 128
+  positions): 861,746 params, **1,848.8 bytes/step at 0.0732 s/step** vs the
+  matched byte anchor's 512 bytes at 0.0571 s. That is **3.61x text/step,
+  1.28x s/step, 2.82x text/s, 0.355x seconds per byte**. The literal GO
+  (chars/step >=1.5x *and* s/step <=1.15x) passes the first clause and misses
+  the second by 0.13; both are reported.
+* **Packing is mandatory for the byte head.** The first implementation ran the
+  head over `T x MB` block slots (MB=32 for v4: 4,064 slots for 443 bytes) and
+  cost 0.215 s/step. Compacting to the real bytes cut it 2.95x with the same
+  loss.
+* **Still teacher-forced.** No base-boundary/stop head yet, so generation is
+  not implemented; efficiency numbers are train-step and bits/byte only.
+* **In flight:** 360 s GPU screen, v4 hybrid vs matched byte anchor plus a
+  copy-off diagnostic.
 
 Full note: `reports/ubm_hybrid_2026-12-06.md`;
 stats `reports/ubm_hybrid_stats_2026-12-06.json`.
