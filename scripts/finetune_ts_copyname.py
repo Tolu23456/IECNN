@@ -188,6 +188,11 @@ def build_corpus_novel(out_path: str, n_stories: int, replay_bytes: int,
     if weight_path is not None:
         with open(weight_path, "wb") as wf:
             wf.write(weights)
+    # The held-out probe must be able to remove any name this run trained on.
+    with open(os.path.join(os.path.dirname(out_path), "used_names.txt"),
+              "w") as nf:
+        for n in sorted(used):
+            nf.write(n + "\n")
     return {"bytes": os.path.getsize(out_path), "names": len(used),
             "drills": drills, "openings": openings_n, "used": used,
             "weight_bytes": len(weights)}

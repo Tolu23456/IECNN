@@ -46,8 +46,12 @@ CTX = 256
 NGEN = 48
 
 
-def build_rows(n: int = 20, seed: int = 777) -> list[dict]:
-    names = novel_names(seed, n + 1)
+def build_rows(n: int = 20, seed: int = 777,
+               exclude: set | None = None) -> list[dict]:
+    # `exclude` is the training corpus's name set.  The generator's name space
+    # is finite, so a disjoint seed can still collide; an unfiltered collision
+    # would let memorisation masquerade as copying, which is the whole test.
+    names = novel_names(seed, n + 1, exclude)
     rows = []
     for i in range(n):
         rows.append({"name": names[i], "other": names[(i + 1) % (n + 1)],
@@ -118,12 +122,20 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("ckpts", nargs="+")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--exclude-names", default=None,
+                    help="file with one training-corpus name per line")
     args = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("device", dev, flush=True)
-    rows = build_rows()
+    exclude = None
+    if args.exclude_names:
+        with open(args.exclude_names) as f:
+            exclude = {ln.strip() for ln in f if ln.strip()}
+        print("excluded training names", len(exclude), flush=True)
+    rows = build_rows(exclude=exclude)
     print("names", [r["name"] for r in rows], flush=True)
-    report = {"rows": [{k: r[k] for k in ("name", "other", "animal")}
+    report = {"excluded": bool(exclude),
+              "rows": [{k: r[k] for k in ("name", "other", "animal")}
                        for r in rows], "checkpoints": {}}
     for path in args.ckpts:
         model, ck = load(path, dev)
