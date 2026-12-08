@@ -269,3 +269,31 @@ def test_packing_matches_block_layout_loss():
                 * bmask).sum()
     assert int(nb) == int(bmask.sum())
     assert torch.allclose(nll, ref_nll, atol=1e-5)
+
+
+def test_first_byte_logp_matches_forward_first_target_byte():
+    """Generation must use exactly the training distribution's first byte.
+
+    `first_byte_logp` is a separate code path (no target ids, no packing), so
+    the test pins it to `forward`: the first packed target byte's log-probs.
+    Copy channel included, because that is what makes name initiation cheap.
+    """
+    torch = pytest.importorskip("torch")
+    from models.base_out import ByteOutDecoder
+
+    ubm = _ubm()
+    ids = ubm.encode("Once upon a time Zephyr ran far away and Zephyr ran.")
+    win = torch.tensor([ids[:8]])
+    x, y = win[:, :-1], win[:, 1:]
+    dec = ByteOutDecoder(ubm, d_s=16, d_emb=8, prev_rank=4, suffix_copy=3)
+    h = torch.randn(1, x.shape[1], 16)
+    rows = torch.randn(256, 8)
+    stream = torch.tensor([[b for i in win[0].tolist()
+                            for b in ubm.expand(int(i))]])
+    log_p, mask, _bid = dec(h, x, y, rows, stream)
+
+    # bytes before the first target base = length of the FIRST base
+    in_len = len(ubm.expand(int(win[0, 0])))
+    prefix = stream[:, :in_len]
+    got = dec.first_byte_logp(h[:, :1], prefix)
+    assert torch.allclose(got[0], log_p[0, 0], atol=1e-6)

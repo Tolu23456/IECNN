@@ -197,6 +197,8 @@ def main() -> int:
     ap.add_argument("--anchor", action="store_true")
     ap.add_argument("--tbytes", type=int, default=256)
     ap.add_argument("--decoder-copy", type=int, default=3)
+    ap.add_argument("--save", default=None,
+                    help="write the trained hybrid checkpoint here")
     args = ap.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -258,6 +260,15 @@ def main() -> int:
                 "step": step, "s_step": round((el - t0) / step, 4),
                 "loss_nats_byte": round(float(loss.detach()), 4),
                 "bytes_step": int(nb), "chars_step": int(nb)}), flush=True)
+
+    if args.save:
+        os.makedirs(os.path.dirname(os.path.abspath(args.save)), exist_ok=True)
+        tmp = args.save + ".tmp"
+        torch.save({"cfg": cfg, "kind": "iecnn-hybrid", "vocab": args.vocab,
+                    "row": {"steps": step, "data": args.train},
+                    "state_dict": model.state_dict()}, tmp)
+        os.replace(tmp, args.save)
+        print("SAVED", args.save, flush=True)
 
     # held-out evaluation on base windows
     model.eval()

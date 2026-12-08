@@ -145,6 +145,40 @@ class ByteOutDecoder(nn.Module):
                          if (suffix_copy > 0 and copy_slope) else None)
         self.copy_cap = 0.7
 
+    def first_byte_logp(self, h_last: torch.Tensor, copy_stream: torch.Tensor):
+        """Next base's FIRST byte, for free-running generation.
+
+        `h_last` is [1, 1, d_s]: the backbone state at the last known base.
+        `copy_stream` is [1, L] of raw bytes generated so far (no padding).
+        The next byte sits at stream index L, and `suffix_copy_bytes`'s entry
+        at L-1 predicts it, which is exactly the convention `forward` uses for
+        a packed target byte.  The prefix term is zero here because a base's
+        first byte has no within-base prefix (training does the same with
+        `is_start`).
+        """
+        if h_last.shape[0] != 1 or copy_stream.shape[0] != 1:
+            raise ValueError("first_byte_logp is single-row by construction")
+        log_p = F.log_softmax(self.head(h_last), dim=-1)
+        if self.suffix_copy > 0:
+            cid, cvalid, cextra = suffix_copy_bytes(
+                copy_stream, k=self.suffix_copy, extra_cap=8)
+            i = copy_stream.shape[1] - 1
+            cid = cid[:, i]
+            cvalid = cvalid[:, i]
+            cextra = cextra[:, i]
+            gate = torch.sigmoid(self.sc_gate)
+            if self.sc_slope is not None:
+                gate = torch.sigmoid(self.sc_gate + self.sc_slope
+                                     * cextra.to(log_p.dtype))
+            gate = gate * cvalid.to(log_p.dtype)
+            onehot = F.one_hot(cid.clamp(0, 255), num_classes=256).to(log_p.dtype)
+            log_g = torch.log(gate.clamp_min(1e-8)).unsqueeze(-1)
+            log_1mg = torch.log((1.0 - gate).clamp_min(1e-8)).unsqueeze(-1)
+            log_p = torch.logaddexp(
+                log_p + log_1mg,
+                onehot * log_g + (1.0 - onehot) * -1e9)
+        return log_p
+
     def forward(self, h: torch.Tensor, input_ids: torch.Tensor,
                 target_ids: torch.Tensor, byte_rows: torch.Tensor,
                 copy_stream: torch.Tensor | None = None):

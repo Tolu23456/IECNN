@@ -23,8 +23,13 @@
   head over `T x MB` block slots (MB=32 for v4: 4,064 slots for 443 bytes) and
   cost 0.215 s/step. Compacting to the real bytes cut it 2.95x with the same
   loss.
-* **Still teacher-forced.** No base-boundary/stop head yet, so generation is
-  not implemented; efficiency numbers are train-step and bits/byte only.
+* **Generation unblocked without a boundary head.** UBM re-encoding is stable
+  only at chunk boundaries (300/300 vs 83/300 at arbitrary cuts), so
+  `models/stream_tokenizer.py` freezes closed chunks and carries the one open
+  chunk as raw byte bases: the id expansion always equals the bytes produced
+  and history never rewrites. 0.30 ms/byte, byte-exact including invalid
+  UTF-8. `scripts/sample_hybrid.py` samples one byte at a time and scores the
+  same k=0/1/2 same/swap recall grid as the copy-name probe.
 * **In flight:** 360 s GPU screen, v4 hybrid vs matched byte anchor plus a
   copy-off diagnostic.
 
