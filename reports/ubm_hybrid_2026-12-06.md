@@ -166,6 +166,56 @@ wrong (the reference recursion indexed leaves above 256; a `stream_pos` check
 had a spurious `unsqueeze`). Both are fixed, and the torch suite now runs on the
 CPU kernels where torch exists.
 
+## First end-to-end generation (CPU, 10,000 steps, 2026-12-08)
+
+Same runner and sampler, CPU only, 600 kB train / 80 kB val slice, v4, batch 4,
+128 bases, lr 2e-3, checkpoint saved. This is the first time the hybrid has
+produced text at all.
+
+| quantity | value |
+|---|---:|
+| params | 861,746 |
+| steps / s per step | 10,000 / 0.107 |
+| bytes per step (batch-summed) | 1,850.3 |
+| bytes per sample (128 bases) | 443.2 (3.46 chars/base) |
+| **bits/byte** | **2.2611** |
+| torch test suite | 21 passed (first time it ran anywhere) |
+
+Prompt: `Once upon a time, there was a happy little cat named Treengpa. ...
+"What is your name?" The cat smiled and said, "My name is` then 0/1/2 bytes of
+the target, 32 greedy bytes.
+
+```
+k=0   Treengpa -> ' y - - - - - - - - - - - - - - -'
+k=1   Treengpa -> "i ' i - - - - - - - - - - - - - "
+k=2   Treengpa -> "een's - - - - - - - - - - - - - "
+sampled, k=2   -> 'e! \n"Hii, zy! \nTi ...'
+```
+
+**The samples are bad, and the reason is training budget, not the sampler.**
+The sampler's distribution is pinned to `forward`'s first packed target byte by
+a test, and the first-step debug distribution is sensible:
+
+```
+after "...My name is"    ' ' 0.515   '.' 0.229   ',' 0.112   '!' 0.090
+after "...My name is "   'y' 0.286   '-' 0.282   'z' 0.144   "'" 0.102
+after "...My name is  y" ' ' 0.450   'o' 0.352
+```
+
+The model has learned the local syntax that follows `is` and nothing about
+names. At **2.26 bits/byte** (the 7 h byte anchor is 1.0015 bpc) greedy decoding
+degenerates into `' y - - -'`; sampling avoids the exact loop but is not
+meaningfully better. `nbase` goes 54 -> 53 -> 54 across the first bytes, which
+is the stream tokenizer merging `is` once the space closes the word — the
+intended behaviour.
+
+What this does **not** establish: that the hybrid's teacher-forced quality
+translates to free-running quality. The input convention (raw-byte open chunk)
+is mildly out of distribution, and the 2.7185 -> 2.2611 bpc change from 1,200 to
+10,000 steps is confounded with the depth-0 row fix, so neither a bug cost nor
+a sampling penalty is measured yet. A matched-budget byte anchor is the control
+that separates them.
+
 ## Pre-registered 360 s screen
 One session/corpus/`data_fp`, same seed: `x5-rr2` vs v4 free hybrid.
 **GO** = chars/step ≥1.5x at s/step ≤1.15x, bits/byte not worse beyond seed
