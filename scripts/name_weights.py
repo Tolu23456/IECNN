@@ -17,7 +17,7 @@ import re
 
 
 def mark_name_weights(text: str, names, weight: int = 10,
-                      offsets=(0, 1)) -> bytes:
+                      offsets=(0, 1), skip_first: bool = True) -> bytes:
     """One weight byte per UTF-8 byte of `text`.
 
     A position is marked when it is byte `off` of a WHOLE-WORD occurrence of a
@@ -30,7 +30,8 @@ def mark_name_weights(text: str, names, weight: int = 10,
     for name in names:
         pat = re.compile(r"\b" + re.escape(name) + r"\b")
         nbytes = len(name.encode("utf-8"))
-        for m in pat.finditer(text):
+        matches = list(pat.finditer(text))
+        for m in (matches[1:] if skip_first else matches):
             base = len(text[:m.start()].encode("utf-8"))
             for off in offsets:
                 if 0 <= int(off) < nbytes:
