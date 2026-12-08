@@ -137,6 +137,35 @@ For the record, the CPU smoke against this restated GO: **2.82x chars/s,
 0.355x s/byte**, so it passes by a wide margin; the literal pair's s/step
 clause would have failed it at 1.28x. Both readings are in the table below.
 
+## Two defects found by actually running it (2026-12-08)
+
+**(1) `models/stream_tokenizer.py` was never committed.** `.gitignore` line 11 is
+`*_token*`, intended for credential/tokenizer artefacts; it also matched
+`models/stream_tokenizer.py` and `tests/test_stream_tokenizer.py`. The local
+tests passed against files that were invisible to git, and the remote kernel
+failed with `ModuleNotFoundError`. Fixed with `!` negations and
+`tests/test_repo_hygiene.py`, which runs `git check-ignore` over every `.py` in
+`models/`, `scripts/` and `tests/`.
+
+**(2) 522 of the 8,192 v4 base rows were always zero.** A byte base is
+"already built" at depth -1, so a merge of two raw bytes is depth **0** -- but
+`CompositionalBaseEmbedding` built its levels from **1**. Every byte-pair merge
+was skipped, and those are the highest-frequency English bases: `" t"`, `"he"`,
+`" a"`, `"in"`, `" s"`, `" w"`, `"re"`, `"nd"`. The rule now lives in
+`models/base_levels.py` (torch-free), starts at 0, and three pure tests pin it,
+including an integer-vector check that the composed row equals the base's byte
+expansion.
+
+Consequence: the earlier hybrid **bpc** numbers (4.0429 at 60 CPU steps, 2.7185
+at 1,200) were measured with those rows zero and are superseded. Cost numbers
+(`s/step`, `bytes/step`, `chars/s`) depend on tensor shapes, not values, and
+stand.
+
+Also: two torch-only tests had never executed anywhere and were themselves
+wrong (the reference recursion indexed leaves above 256; a `stream_pos` check
+had a spurious `unsqueeze`). Both are fixed, and the torch suite now runs on the
+CPU kernels where torch exists.
+
 ## Pre-registered 360 s screen
 One session/corpus/`data_fp`, same seed: `x5-rr2` vs v4 free hybrid.
 **GO** = chars/step ≥1.5x at s/step ≤1.15x, bits/byte not worse beyond seed
