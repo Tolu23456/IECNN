@@ -87,7 +87,7 @@ class HybridLM(torch.nn.Module):
         # the copy channel lives at BYTE level here; the backbone's own
         # suffix_copy is 0 because it would match on base ids.
         self.decoder = ByteOutDecoder(ubm, int(cfg["model"]["d_s"]),
-                                      suffix_copy=3)
+                                      d_emb=d, suffix_copy=3)
         if ckpt:
             ck = torch.load(ckpt, map_location="cpu", weights_only=False)
             missing, unexpected = self.model.load_state_dict(

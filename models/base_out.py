@@ -115,7 +115,8 @@ class ByteOutDecoder(nn.Module):
     """h [B,T,d_s] + target base ids -> byte log-probs [B,L,256] + copy mix."""
 
     def __init__(self, ubm, d_s: int, d_byte: int = 256, prev_rank: int = 8,
-                 suffix_copy: int = 3, copy_slope: bool = True):
+                 d_emb: int = 128, suffix_copy: int = 3,
+                 copy_slope: bool = True):
         super().__init__()
         self.ubm = ubm
         self.d_s = d_s
@@ -130,7 +131,9 @@ class ByteOutDecoder(nn.Module):
         # is dearer at d_s=96,d=128; parameters are not the constraint here.
         self.head = nn.Linear(d_s, d_byte, bias=False)
         if prev_rank > 0:
-            self.prev_up = nn.Linear(d_byte, prev_rank, bias=False)
+            # the prefix term is P(embed(prev_byte)): input is the shared
+            # byte-embedding row, not a 256-way one-hot.
+            self.prev_up = nn.Linear(d_emb, prev_rank, bias=False)
             self.prev_down = nn.Linear(prev_rank, d_s, bias=False)
             nn.init.zeros_(self.prev_down.weight)     # start = no prefix term
         else:
@@ -160,6 +163,10 @@ class ByteOutDecoder(nn.Module):
             prev[:, 1:] = byte_ids[:, :-1]
             prev = torch.where(is_start, torch.zeros_like(prev), prev)
             prev_emb = byte_rows[prev.clamp(0, 255)]
+            # a base's first byte has no within-base prefix; NUL's row is not
+            # a neutral value, so zero the term explicitly at starts.
+            prev_emb = torch.where(is_start.unsqueeze(-1),
+                                   torch.zeros_like(prev_emb), prev_emb)
             h_sel = h_sel + self.prev_down(torch.tanh(self.prev_up(prev_emb)))
         logits = self.head(h_sel)
         log_p = F.log_softmax(logits, dim=-1)

@@ -216,3 +216,26 @@ def test_arm_spec_import_is_side_effect_free():
     assert cfg["data"]["seq_len"] == 256
     assert cfg["model"]["n_dots"] == 3
     assert cfg["model"]["suffix_copy"] == 0
+
+
+def test_byte_out_decoder_forward_shapes_and_loss():
+    """End-to-end decoder wiring: prefix embedding dim, mask, byte loss."""
+    torch = pytest.importorskip("torch")
+    from models.base_out import ByteOutDecoder, byte_loss
+
+    ubm = _ubm()
+    ids = ubm.encode("Once upon a time Zephyr ran far away.")
+    win = torch.tensor([ids[:8]])
+    x, y = win[:, :-1], win[:, 1:]
+    dec = ByteOutDecoder(ubm, d_s=16, d_emb=8, prev_rank=4)
+    h = torch.randn(1, x.shape[1], 16)
+    rows = torch.randn(256, 8)
+    stream = torch.tensor([[b for i in win[0].tolist()
+                            for b in ubm.expand(int(i))]])
+    log_p, mask, byte_ids = dec(h, x, y, rows, stream)
+    assert log_p.shape == (1, mask.shape[1], 256)
+    assert torch.isfinite(log_p).all()
+    assert int(mask.sum()) == sum(len(ubm.expand(int(i))) for i in y[0].tolist())
+    nll, nb = byte_loss(log_p, byte_ids, mask)
+    assert int(nb) == int(mask.sum())
+    assert torch.isfinite(nll)
