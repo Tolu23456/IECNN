@@ -53,7 +53,10 @@ def test_heldout_honours_the_exclusion_set() -> None:
     banned = _names(heldout_sets())
     got = _names(heldout_sets(exclude=banned))
     assert not (got & banned)
-    assert len(got) == len(banned)
+    # The generator always finds replacements, so the name-bearing sets keep
+    # their 24 names; only the fixed G/H prompts can be dropped, and only if a
+    # corpus really contained one of those hard names.
+    assert len(got) >= 20
 
 
 def test_repeat_probe_target_is_in_its_prompt() -> None:
@@ -69,18 +72,35 @@ def test_corpus_uses_each_name_once(tmp_path) -> None:
     assert len(info["used"]) == 120
     raw = out.read_bytes()
     assert raw
-    for name in list(info["used"])[:20]:
-        assert raw.count(name.encode()) >= 2
+    stories = raw.split(b"<|endoftext|>")
+    # A chosen name can be UNUSED: five of the ten templates never mention
+    # {c}, so a story may carry only two of its three names.  The invariants
+    # that matter are (a) no name spans two stories -- otherwise copying could
+    # be replaced by recall of a name seen elsewhere -- and (b) a name that is
+    # present appears at least twice, because a single mention teaches nothing
+    # and cannot be upweighted at its start (the marker skips the first).
+    for name in info["used"]:
+        pat = re.compile(rb"\b" + name.encode() + rb"\b")
+        hits = [i for i, st in enumerate(stories) if pat.search(st)]
+        assert len(hits) <= 1, (name, hits)
+    used_any = 0
+    for st in stories:
+        for name in info["used"]:
+            n = len(re.findall(rb"\b" + name.encode() + rb"\b", st))
+            if n:
+                used_any += 1
+                assert n >= 2, (name, n, st[:80])
+    assert used_any >= 80          # 40 stories, 2-3 names each
 
 
 def test_diverse_corpus_adds_name_initial_openings(tmp_path) -> None:
     out = tmp_path / "copy_open.bin"
     info = build_corpus_novel(str(out), 40, 0, "unused", seed=3, diverse=True)
-    assert info["openings"] > 0
+    assert info["openings"] >= 24            # ~80% of 40, deterministic seed
     raw = out.read_bytes().decode("utf-8", "replace")
-    # every opening paragraph starts with one of the story's own names
+    # every story starts a sentence with a capital, openings included
     starts = [s.strip().split(" ")[0] for s in raw.split("<|endoftext|>")]
-    assert sum(s and s[0].isupper() for s in starts) >= 30
+    assert all(s and s[0].isupper() for s in starts if s)
 
 
 def test_anagram_control_preserves_every_byte_but_order() -> None:
@@ -134,7 +154,7 @@ def test_name_weight_batch_credits_the_name_start_byte() -> None:
     torch = pytest.importorskip("torch")
     from scripts.finetune_ts_copyname import T, name_weight_batch
 
-    wts = torch.ones(64, dtype=torch.uint8)
+    wts = torch.ones(3 + T + 2, dtype=torch.uint8)
     wts[11] = 10
     w = name_weight_batch(wts, [3], T, torch.device("cpu"), torch.float32)
     assert tuple(w.shape) == (1, T)

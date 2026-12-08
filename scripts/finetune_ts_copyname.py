@@ -224,6 +224,20 @@ def novel_names(seed: int = 9001, k: int = 24,
     return names
 
 
+def filter_probe_sets(sets: dict, exclude: set | None) -> dict:
+    """Drop any prompt that names an excluded entity.
+
+    The generated names are excluded upstream, but the fixed G/H prompts name
+    specific entities by design.  If a corpus ever contained one of them, the
+    probe would score a trained name as novel; dropping the prompt is the
+    honest failure mode.
+    """
+    if not exclude:
+        return sets
+    return {k: [p for p in v if not any(e in exclude for e in entities(p))]
+            for k, v in sets.items()}
+
+
 def heldout_sets(seed: int = 9001, exclude: set | None = None) -> dict:
     """Fixed novel names in the exact probe formats.
 
@@ -269,7 +283,7 @@ def heldout_sets(seed: int = 9001, exclude: set | None = None) -> dict:
             "There was a brave turtle called Solveig. Solveig had a friend named Rhys. Solveig and Rhys lived in a pond.",
         ],
     }
-    return sets
+    return filter_probe_sets(sets, exclude)
 
 
 # Direct "say the name again" test: the only correct behaviour is a byte copy.
@@ -388,7 +402,7 @@ def main() -> int:
     val = torch.frombuffer(val_raw, dtype=torch.uint8)
 
     sets = heldout_sets(exclude=info["used"])
-    sets.update(SETS_H)
+    sets.update(filter_probe_sets(SETS_H, info["used"]))
     print("heldout", {k: len(v) for k, v in sets.items()}, flush=True)
     print("heldout names", json.dumps(
         sorted({e for v in sets.values() for p in v
