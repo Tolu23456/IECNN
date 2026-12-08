@@ -18,11 +18,12 @@ That is the invariant the copy-name result depends on: `suffix_copy` matches a
 ids would destroy that cue; raw bytes preserve it exactly (the standalone
 scan below is mathematically identical to `Region._suffix_copy`).
 
-Layout: target bases are padded into a fixed block [B, T, MB] (MB = the
+Layout: target bases are expanded into a fixed block [B, T, MB] (MB = the
 longest base in the vocabulary), right-aligned so every block ends together.
-Flattening gives [B, T*MB]; padded slots are masked.  `expand_targets` also
-returns each valid byte's index into the contiguous raw-byte window, which is
-what aligns the copy scan with the output.
+`expand_targets` also returns each valid byte's index into the contiguous
+raw-byte window, which is what aligns the copy scan with the output.  The
+decoder PACKS the valid bytes into [B, N] before the head: MB is a worst-case
+(32 for v4) and computing on every block slot wastes up to MB x the work.
 """
 from __future__ import annotations
 
@@ -156,8 +157,28 @@ class ByteOutDecoder(nn.Module):
         """
         byte_ids, owner, is_start, mask, stream_pos, _in_len = expand_targets(
             input_ids, target_ids, self.e_pad, self.base_len)
-        b, lmax = byte_ids.shape
-        h_sel = h.gather(1, owner.unsqueeze(-1).expand(b, lmax, h.shape[-1]))
+        # PACK the valid bytes before touching the head.  The block layout is
+        # [T, MB] with MB = the LONGEST expansion in the vocabulary (32 for
+        # v4); computing the head/log-softmax/copy mixture on every block slot
+        # costs up to MB x the real bytes (measured: 9x on v4).  Packing keeps
+        # the loss identical (padding was masked) but removes that waste.
+        b = byte_ids.shape[0]
+        cnt = mask.sum(dim=1)
+        n = max(1, int(cnt.max()))
+        packed_idx = mask.long().cumsum(dim=1) - 1
+        rows, cols = mask.nonzero(as_tuple=True)
+        pi = packed_idx[rows, cols]
+        byte_ids = byte_ids.new_zeros(b, n).index_put((rows, pi),
+                                                     byte_ids[rows, cols])
+        is_start = is_start.new_zeros(b, n).index_put((rows, pi),
+                                                     is_start[rows, cols])
+        owner = owner.new_zeros(b, n).index_put((rows, pi),
+                                                owner[rows, cols])
+        stream_pos = stream_pos.new_zeros(b, n).index_put(
+            (rows, pi), stream_pos[rows, cols])
+        mask = (torch.arange(n, device=mask.device).view(1, n)
+                < cnt.view(b, 1))
+        h_sel = h.gather(1, owner.unsqueeze(-1).expand(b, n, h.shape[-1]))
         if self.prev_down is not None:
             prev = torch.zeros_like(byte_ids)
             prev[:, 1:] = byte_ids[:, :-1]

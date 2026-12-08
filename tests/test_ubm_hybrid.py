@@ -234,6 +234,8 @@ def test_byte_out_decoder_forward_shapes_and_loss():
                             for b in ubm.expand(int(i))]])
     log_p, mask, byte_ids = dec(h, x, y, rows, stream)
     assert log_p.shape == (1, mask.shape[1], 256)
+    # compaction: N is the real byte count, not T*longest_expansion (32 on v4)
+    assert mask.shape[1] == sum(len(ubm.expand(int(i))) for i in y[0].tolist())
     assert torch.isfinite(log_p).all()
     assert int(mask.sum()) == sum(len(ubm.expand(int(i))) for i in y[0].tolist())
     nll, nb = byte_loss(log_p, byte_ids, mask)
