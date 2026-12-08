@@ -33,6 +33,7 @@ import torch.nn.functional as F
 
 from models.generate import generate_bytes
 from models.iecnn import build_iecnn
+from scripts.name_weights import mark_name_weights
 from scripts.finetune_ts_names import (ADJS, ANIMALS, OBJECTS, PLACES, SEP,
                                        TEMPLATES, VERBS, load_state, save,
                                        val_bpc)
@@ -126,11 +127,15 @@ OPENINGS = [
 
 def build_corpus_novel(out_path: str, n_stories: int, replay_bytes: int,
                        train_path: str, seed: int = 11,
-                       drill: float = 0.3, diverse: bool = False) -> dict:
+                       drill: float = 0.3, diverse: bool = False,
+                       weight_path: str | None = None,
+                       name_weight: int = 1,
+                       name_offsets=(0, 1)) -> dict:
     rng = random.Random(seed)
     used = set()
     drills = 0
     openings_n = 0
+    weights = bytearray()
 
     def fresh() -> str:
         while True:
@@ -165,6 +170,10 @@ def build_corpus_novel(out_path: str, n_stories: int, replay_bytes: int,
                 s = f"{a} said hello. {a} smiled. {b} waved. " + s
                 drills += 1
             f.write(s.encode("utf-8") + SEP)
+            if weight_path is not None:
+                weights.extend(mark_name_weights(
+                    s, (a, b, c), name_weight, name_offsets))
+                weights.extend(b"\x01" * len(SEP))
         if replay_bytes > 0:
             with open(train_path, "rb") as rf:
                 left = int(replay_bytes)
@@ -173,9 +182,15 @@ def build_corpus_novel(out_path: str, n_stories: int, replay_bytes: int,
                     if not b:
                         break
                     f.write(b)
+                    if weight_path is not None:
+                        weights.extend(b"\x01" * len(b))
                     left -= len(b)
+    if weight_path is not None:
+        with open(weight_path, "wb") as wf:
+            wf.write(weights)
     return {"bytes": os.path.getsize(out_path), "names": len(used),
-            "drills": drills, "openings": openings_n, "used": used}
+            "drills": drills, "openings": openings_n, "used": used,
+            "weight_bytes": len(weights)}
 
 
 def novel_names(seed: int = 9001, k: int = 24,
@@ -315,6 +330,11 @@ def main() -> int:
     ap.add_argument("--drill", type=float, default=0.3)
     ap.add_argument("--diverse", action="store_true")
     ap.add_argument("--smoke", action="store_true")
+    # Upweight the first two bytes of every name occurrence.  The recall probe
+    # says the gap is exactly initiation (0/20 at k=0, 17/20 at k=2), and the
+    # labels are free because each name repeats 3-6 times per story.
+    ap.add_argument("--name-weight", type=int, default=1)
+    ap.add_argument("--name-offsets", default="0,1")
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -326,13 +346,25 @@ def main() -> int:
 
     n_stories = 200 if args.smoke else args.stories
     data_path = os.path.join(args.out, "copy_corpus.bin")
+    weight_path = (os.path.join(args.out, "copy_weights.bin")
+                   if args.name_weight > 1 else None)
+    offsets = tuple(int(v) for v in args.name_offsets.split(",") if v)
     info = build_corpus_novel(data_path, n_stories,
                               (0 if args.smoke else args.replay_mb << 20),
                               args.train, drill=args.drill,
-                              diverse=args.diverse)
+                              diverse=args.diverse,
+                              weight_path=weight_path,
+                              name_weight=args.name_weight,
+                              name_offsets=offsets)
     print("corpus", {k: v for k, v in info.items() if k != "used"}, flush=True)
     raw = open(data_path, "rb").read()
     train = torch.frombuffer(raw, dtype=torch.uint8)
+    wts = None
+    if weight_path is not None:
+        wr = open(weight_path, "rb").read()
+        if len(wr) != len(raw):
+            raise SystemExit("weight/corpus length mismatch")
+        wts = torch.frombuffer(wr, dtype=torch.uint8)
     print("sample:", raw[:400].decode("utf-8", "replace").replace("\n", " "),
           flush=True)
     val_raw = open(args.val, "rb").read()
@@ -383,8 +415,15 @@ def main() -> int:
         for grp in opt.param_groups:
             grp["lr"] = cur_lr
         out = model(x)
-        loss = F.cross_entropy(out["final_log_probs"].reshape(-1, V),
-                               y.reshape(-1))
+        logp = out["final_log_probs"]
+        if wts is None:
+            loss = F.cross_entropy(logp.reshape(-1, V), y.reshape(-1))
+        else:
+            nll = F.cross_entropy(logp.reshape(-1, V), y.reshape(-1),
+                                  reduction="none").view(B, T)
+            wi = i.unsqueeze(1) + torch.arange(T, dtype=torch.long).unsqueeze(0)
+            w = wts[wi].to(device=dev, dtype=nll.dtype)
+            loss = (nll * w).sum() / w.sum().clamp_min(1.0)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
