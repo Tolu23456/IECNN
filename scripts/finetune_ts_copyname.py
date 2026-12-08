@@ -43,6 +43,18 @@ V = 256
 T = 256
 B = 32
 
+
+def name_weight_batch(wts, starts, t, device, dtype):
+    """(B, t) loss weights gathered from the CPU weight table.
+
+    PyTorch requires advanced indices to be on the indexed tensor's device (or
+    CPU), so building the index with `device=dev` makes the very first CUDA step
+    raise "indices should be either on cpu or on the same device".  The table is
+    one byte per corpus byte and lives on CPU; only the gathered batch moves.
+    """
+    wi = torch.tensor(weight_index(starts, t), dtype=torch.long)
+    return wts[wi].to(device=device, dtype=dtype)
+
 ONSETS = ["b", "br", "c", "ch", "d", "dr", "f", "fl", "g", "gr", "h", "j",
           "k", "kr", "l", "m", "n", "p", "pl", "qu", "r", "s", "sh", "sk",
           "sl", "st", "t", "th", "tr", "v", "w", "y", "z", "zr"]
@@ -426,9 +438,7 @@ def main() -> int:
         else:
             nll = F.cross_entropy(logp.reshape(-1, V), y.reshape(-1),
                                   reduction="none").view(B, T)
-            wi = torch.tensor(weight_index(i.tolist(), T),
-                              dtype=torch.long, device=dev)
-            w = wts[wi].to(device=dev, dtype=nll.dtype)
+            w = name_weight_batch(wts, i.tolist(), T, dev, nll.dtype)
             loss = (nll * w).sum() / w.sum().clamp_min(1.0)
         opt.zero_grad(set_to_none=True)
         loss.backward()

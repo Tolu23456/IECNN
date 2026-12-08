@@ -16,6 +16,13 @@ from __future__ import annotations
 import random
 import re
 
+import pytest
+
+# The module under test imports torch at module scope, so on a box without
+# torch this file used to fail COLLECTION instead of skipping.  Everything here
+# is a pure data invariant, but it can only be imported where torch exists.
+pytest.importorskip("torch")
+
 from scripts.finetune_ts_copyname import (H_REPEAT, RESERVED, build_corpus_novel,
                                           heldout_sets, make_name)
 from scripts.probe_ts_quality import entities
@@ -120,3 +127,32 @@ def test_copy_probe_labels_do_not_collide() -> None:
     assert _label(a) != _label(b)
     assert _label(a).endswith("best_copy.pt")
     assert "iecnn-ts-copyname-open" in _label(b) or "iecnn-ts-copyname" != _label(b)
+
+
+def test_name_weight_batch_credits_the_name_start_byte() -> None:
+    """The gather must land on corpus byte `start`, not on the byte before it."""
+    torch = pytest.importorskip("torch")
+    from scripts.finetune_ts_copyname import T, name_weight_batch
+
+    wts = torch.ones(64, dtype=torch.uint8)
+    wts[11] = 10
+    w = name_weight_batch(wts, [3], T, torch.device("cpu"), torch.float32)
+    assert tuple(w.shape) == (1, T)
+    # loss position j is scored against corpus byte start + 1 + j
+    assert float(w[0, 7]) == 10.0          # 3 + 1 + 7 == 11
+    assert float(w[0, 6]) == 1.0
+    assert float(w[0].sum()) == 10.0 + (T - 1)
+
+
+def test_cpu_weight_table_rejects_a_cuda_index() -> None:
+    """Documents why the gather index is built on CPU, whatever the model's device.
+
+    This is the error the 45-minute GPU name-weight run would have hit at step
+    1: the table is a CPU tensor, and a CUDA index against it is illegal.
+    """
+    torch = pytest.importorskip("torch")
+    if not torch.cuda.is_available():
+        pytest.skip("needs CUDA to show the illegal placement")
+    wts = torch.ones(8, dtype=torch.uint8)
+    with pytest.raises(RuntimeError):
+        wts[torch.tensor([1], device="cuda")]
