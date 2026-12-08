@@ -78,7 +78,7 @@ def make_batch(ids, offs, raw: bytes, starts, t_bases: int, device):
 
 
 class HybridLM(torch.nn.Module):
-    def __init__(self, cfg, ubm, ckpt=None):
+    def __init__(self, cfg, ubm, ckpt=None, decoder_copy: int = 3):
         super().__init__()
         self.cfg = cfg
         self.model = build_iecnn(cfg, 256)
@@ -87,7 +87,7 @@ class HybridLM(torch.nn.Module):
         # the copy channel lives at BYTE level here; the backbone's own
         # suffix_copy is 0 because it would match on base ids.
         self.decoder = ByteOutDecoder(ubm, int(cfg["model"]["d_s"]),
-                                      d_emb=d, suffix_copy=3)
+                                      d_emb=d, suffix_copy=decoder_copy)
         if ckpt:
             ck = torch.load(ckpt, map_location="cpu", weights_only=False)
             missing, unexpected = self.model.load_state_dict(
@@ -196,6 +196,7 @@ def main() -> int:
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--anchor", action="store_true")
     ap.add_argument("--tbytes", type=int, default=256)
+    ap.add_argument("--decoder-copy", type=int, default=3)
     args = ap.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -219,7 +220,8 @@ def main() -> int:
           "train bases", len(ids), "val bases", len(vids), flush=True)
 
     cfg = anchor_cfg(args.tbases)
-    model = HybridLM(cfg, ubm, args.ckpt or None).to(device)
+    model = HybridLM(cfg, ubm, args.ckpt or None,
+                     decoder_copy=args.decoder_copy).to(device)
     n_params = sum(p.numel() for p in model.parameters())
     print("params", n_params, "backbone",
           sum(p.numel() for p in model.model.parameters()),
