@@ -130,10 +130,17 @@ def run_byte_anchor(args, device) -> int:
                             betas=(0.9, 0.95), weight_decay=0.01)
     g = torch.Generator().manual_seed(123)
     n = tr.numel() - T - 1
+    if n <= 0:
+        print("corpus too small for this tbytes", flush=True)
+        return 1
     t0 = time.time()
+    # The hybrid arm stops on the wall-clock deadline, so the anchor must too:
+    # `--steps` is a huge sentinel in the timed screen, and without this the
+    # anchor arm ran until the session limit and wrote no summary.
+    deadline = t0 + (args.minutes * 60 if args.minutes > 0 else 1e18)
     step = 0
     bytes_seen = 0
-    while step < args.steps:
+    while step < args.steps and time.time() < deadline:
         i = (torch.rand(args.batch, generator=g) * n).long()
         x = torch.stack([tr[j:j + T] for j in i]).to(device).long()
         y = torch.stack([tr[j + 1:j + 1 + T] for j in i]).to(device).long()
