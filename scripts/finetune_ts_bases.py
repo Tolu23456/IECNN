@@ -181,7 +181,7 @@ def run_byte_anchor(args, device) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vocab", required=True)
+    ap.add_argument("--vocab", default="")
     ap.add_argument("--train", required=True)
     ap.add_argument("--val", required=True)
     ap.add_argument("--ckpt", default="")
@@ -201,6 +201,8 @@ def main() -> int:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if args.anchor:
         return run_byte_anchor(args, device)
+    if not args.vocab:
+        ap.error("--vocab is required unless --anchor is set")
     ubm = UBM.load(args.vocab)
     train = open(args.train, "rb").read()[:args.max_train_bytes]
     val = open(args.val, "rb").read()[:args.max_val_bytes]
