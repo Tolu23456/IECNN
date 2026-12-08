@@ -265,6 +265,8 @@ def main() -> int:
         os.makedirs(os.path.dirname(os.path.abspath(args.save)), exist_ok=True)
         tmp = args.save + ".tmp"
         torch.save({"cfg": cfg, "kind": "iecnn-hybrid", "vocab": args.vocab,
+                    "decoder_copy": args.decoder_copy,
+                    "vocab_size": len(ubm.bases),
                     "row": {"steps": step, "data": args.train},
                     "state_dict": model.state_dict()}, tmp)
         os.replace(tmp, args.save)

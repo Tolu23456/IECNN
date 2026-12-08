@@ -48,11 +48,17 @@ class Hybrid(torch.nn.Module):
 def load(path: str, vocab: str, device):
     ck = torch.load(path, map_location="cpu", weights_only=False)
     ubm = UBM.load(vocab)
+    if ck.get("vocab_size") not in (None, len(ubm.bases)):
+        raise SystemExit(f"vocab mismatch: ckpt {ck['vocab_size']} bases, "
+                         f"{vocab} has {len(ubm.bases)}")
     m = Hybrid(ck["cfg"], ubm,
                decoder_copy=ck.get("decoder_copy", 3)).to(device)
     missing, unexpected = m.load_state_dict(ck["state_dict"], strict=False)
-    if unexpected:
-        print("unexpected keys", unexpected[:4], flush=True)
+    # A missing gate or head would otherwise be a randomly initialised
+    # component and the probe would silently measure the wrong model.
+    if missing or unexpected:
+        raise SystemExit(f"checkpoint mismatch: missing {missing[:4]}, "
+                         f"unexpected {unexpected[:4]}")
     m.eval()
     return m, ubm, ck
 

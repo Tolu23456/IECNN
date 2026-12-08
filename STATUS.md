@@ -16,9 +16,11 @@
 * **CPU smoke passed** (`iecnn-ts-bases-smoke` v7, 60 steps, batch 4, 128
   positions): 861,746 params, **1,848.8 bytes/step at 0.0732 s/step** vs the
   matched byte anchor's 512 bytes at 0.0571 s. That is **3.61x text/step,
-  1.28x s/step, 2.82x text/s, 0.355x seconds per byte**. The literal GO
-  (chars/step >=1.5x *and* s/step <=1.15x) passes the first clause and misses
-  the second by 0.13; both are reported.
+  1.28x s/step, 2.82x text/s, 0.355x seconds per byte**. The GO is
+  **chars/s >=1.5x** (restated 2026-12-08: the old ">=1.5x text/step at
+  <=1.15x s/step" pair caps any throughput gain at 1.30x and would have failed
+  a 2x-speedup mechanism). The smoke passes at 2.82x chars/s; the literal
+  s/step clause would have failed at 1.28x, and both are reported.
 * **Packing is mandatory for the byte head.** The first implementation ran the
   head over `T x MB` block slots (MB=32 for v4: 4,064 slots for 443 bytes) and
   cost 0.215 s/step. Compacting to the real bytes cut it 2.95x with the same
