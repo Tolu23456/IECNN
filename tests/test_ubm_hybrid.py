@@ -241,3 +241,31 @@ def test_byte_out_decoder_forward_shapes_and_loss():
     nll, nb = byte_loss(log_p, byte_ids, mask)
     assert int(nb) == int(mask.sum())
     assert torch.isfinite(nll)
+
+
+def test_packing_matches_block_layout_loss():
+    """Compaction must not change the byte loss: compare to the unpacked form."""
+    torch = pytest.importorskip("torch")
+    import torch.nn.functional as F
+    from models.base_out import (ByteOutDecoder, byte_loss, expand_targets)
+
+    ubm = _ubm()
+    ids = ubm.encode("Once upon a time Zephyr ran far away and Zephyr ran.")
+    win = torch.tensor([ids[:10]])
+    x, y = win[:, :-1], win[:, 1:]
+    dec = ByteOutDecoder(ubm, d_s=16, d_emb=8, prev_rank=0,
+                         suffix_copy=0)
+    h = torch.randn(1, x.shape[1], 16)
+
+    log_p, mask, byte_ids = dec(h, x, y, torch.randn(256, 8), None)
+    nll, nb = byte_loss(log_p, byte_ids, mask)
+
+    # reference: the old block layout, no prefix and no copy
+    bid, owner, _st, bmask, _sp, _il = expand_targets(
+        x, y, dec.e_pad, dec.base_len)
+    h_sel = h.gather(1, owner.unsqueeze(-1).expand(-1, -1, 16))
+    ref = F.log_softmax(dec.head(h_sel), dim=-1)
+    ref_nll = -(ref.gather(-1, bid.unsqueeze(-1)).squeeze(-1)
+                * bmask).sum()
+    assert int(nb) == int(bmask.sum())
+    assert torch.allclose(nll, ref_nll, atol=1e-5)
