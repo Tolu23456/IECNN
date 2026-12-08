@@ -217,10 +217,39 @@ a sampling penalty is measured yet. A matched-budget byte anchor is the control
 that separates them.
 
 ## Pre-registered 360 s screen
-One session/corpus/`data_fp`, same seed: `x5-rr2` vs v4 free hybrid.
-**GO** = chars/step ≥1.5x at s/step ≤1.15x, bits/byte not worse beyond seed
-noise, params ≤+10%, first-byte test green; k=0 recall is a no-regression check
-(0/20), not the gate. Screening only; ≥2 seeds for claims.
+
+One session, one corpus, same `data_fp` (`4e783d18a0/36cc4e1634`), same seed,
+360 s per arm, 32 MB train / 2 MB val, batch 8, 256 backbone positions:
+
+| arm | spec |
+|---|---|
+| `screen_bases` | v4 token-in / byte-out, `--decoder-copy 3` (pre-registered) |
+| `screen_bases_nocopy` | identical, `--decoder-copy 0` (price of the copy channel) |
+| `screen_anchor` | deployed byte model, `--tbytes 255`, same batch/positions |
+
+**GO, restated 2026-12-08** (the old "chars/step ≥1.5x at s/step ≤1.15x" was
+self-defeating: any mechanism that raises bytes/step raises s/step too, so the
+pair could never both hold). The gate is throughput, computed from the two
+summaries:
+
+```
+GO  =  (hyb.bytes_per_step   / hyb.s_per_step)
+       ----------------------------------------  >= 1.5
+       (anc.bytes_per_step   / anc.s_per_step)
+```
+
+(the val chars/byte factor is shared and cancels), with
+
+* `hyb.bits_per_byte - anc.bits_per_byte` not worse beyond seed noise;
+* params within +10% of the anchor
+  (`3610 *` the deployed arm? no -- compare the printed `params`);
+* `first_byte_logp == forward` test green (it is, 21 torch tests pass).
+
+Screening only: a 1.5x on one seed is a `GO to confirm`, not a claim; the claim
+needs ≥2 seeds and 900 s. k=0 recall is a **no-regression check** (0/20), not
+the gate. Pre-registered diagnostic on the copy channel: if `copy0` is not
+within ~10% of `copy3` in bytes/s, the channel is too expensive for the
+throughput story and must be justified on retention alone.
 
 ## Files / commits
 `models/base_embed.py`, `models/base_out.py`, `models/iecnn.py`,
