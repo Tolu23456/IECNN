@@ -205,3 +205,14 @@ def test_flag_off_forward_is_unchanged():
         rows = model.embed(x)
         b = model(x, rows=rows)["final_log_probs"]
     assert torch.equal(a, b)
+
+
+def test_arm_spec_import_is_side_effect_free():
+    """Config extraction must not import the A/B harness (it runs on import)."""
+    from scripts.arm_specs import iecnn
+
+    cfg = iecnn(seq_len=256, n_passes=1, n_dots=3, d_s=96, d=128,
+                spans=(8,), suffix_copy=0)
+    assert cfg["data"]["seq_len"] == 256
+    assert cfg["model"]["n_dots"] == 3
+    assert cfg["model"]["suffix_copy"] == 0

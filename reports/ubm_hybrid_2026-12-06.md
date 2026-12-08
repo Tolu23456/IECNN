@@ -16,6 +16,29 @@ Anchor `x5-rr2`: 829,760 MACs/token, 835,378 params.
 - **Guardrail:** each base's first byte is its own `is_start` slot, so a name's
   first byte is emitted alone; whole-base scoring is out.
 
+### What is not solved yet: generation
+
+This prototype is **teacher-forced**. During training the target base's length
+comes from the tokenizer, so `is_start` and the block layout are free. At
+sampling time nothing says when the current base ends: the decoder has no
+end-of-base output, so it cannot close a base and advance the backbone. Two
+fixes, neither implemented:
+
+* a one-scalar `end_of_base` head on `h` (1 parameter), trained on the corpus's
+  base boundaries; sample bytes until it fires, commit the base, run one
+  backbone step;
+* an online re-tokenizer: emit bytes, re-encode the last 32 bytes with UBM, and
+  commit bases far enough behind the frontier to be stable (no new parameters,
+  but a bounded lag in the coarse state).
+
+Until one exists, the efficiency numbers are **training/step and bits/byte**,
+and the first-byte guarantee is a **scoring** property. A generation claim
+needs the end head plus a sample probe. This is also the honest answer to
+"why not just use the tokenizer": UBM token boundaries are not causal, so a
+pure base-output model must either predict a whole base id (disqualified by the
+first-byte guardrail) or decide the boundary after the bytes exist. The byte
+decoder exists to keep that decision at the byte level.
+
 ## Four options (v4 3.59 chars/base)
 | design | params | MACs/byte | chars/256 | s/step | 1st byte |
 |---|---|---|---|---|---|
