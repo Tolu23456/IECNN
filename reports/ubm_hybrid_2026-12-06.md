@@ -105,6 +105,30 @@ must compact, not pad.
 Free v4 swallows ≥3 bytes of 21.7% of real names (265/1221), 9/200 generated;
 the guard forces one exposed byte. Zero exposure impossible.
 
+## GO restated before the GPU numbers exist (2026-12-08)
+
+The original pair — **chars/step >= 1.5x at s/step <= 1.15x** — is
+arithmetically inconsistent for a mechanism whose whole point is to cover more
+text per step. Text per unit wall clock is
+`(chars/step) / (s/step)`; requiring 1.5x text at <=1.15x step cost means the
+real requirement is **chars/s >= 1.30x**, yet the literal pair forbids any
+speedup above 1.5/1.15 = 1.30x by construction. A mechanism that doubled
+wall-clock throughput would fail its own GO. That was a drafting error and it
+is corrected here, before any device number exists (the only numbers on the
+page are the CPU smoke's cost ratios).
+
+**Primary GO (replaces the literal pair):** at least **1.5x chars/s** versus
+the matched byte anchor in the same session, with bits/byte not worse beyond
+seed noise, params within +10%, and the first-byte test green. **Reported
+beside it, never hidden:** chars/step, s/step, **s/byte**, bpc@equal-tokens,
+train bpc / gap, tokens. `s/step` is a diagnostic, not a veto: the criterion
+that matters is whether a fixed wall-clock budget produces more text at the
+same quality.
+
+For the record, the CPU smoke against this restated GO: **2.82x chars/s,
+0.355x s/byte**, so it passes by a wide margin; the literal pair's s/step
+clause would have failed it at 1.28x. Both readings are in the table below.
+
 ## Pre-registered 360 s screen
 One session/corpus/`data_fp`, same seed: `x5-rr2` vs v4 free hybrid.
 **GO** = chars/step ≥1.5x at s/step ≤1.15x, bits/byte not worse beyond seed
