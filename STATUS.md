@@ -1,5 +1,35 @@
 # IECNN status — 2026-12-06
 
+## 2026-12-08 — what actually ran today
+
+* **The 360 s screen is RUNNING**, first GPU allocation after ~7 h QUEUED (the
+  queue was consistent with weekly quota exhaustion). It clones `main` at
+  start, so it runs whatever commit was HEAD when the worker began; the arm it
+  used is identifiable from the `git log --oneline -1` line in its log.
+* **Name-start weighting is now validated end-to-end on CPU**
+  (`iecnn-ts-smoke-weights`, torch host): 200-story corpus 81,233 bytes,
+  weights **exactly the same length**, 5,386 weighted bytes, 600 names,
+  169 openings, 57 drills; `used_names.txt` 600 names; the probe excluded all
+  600; one weighted step ran (loss 2.6061, bpc 1.0141 vs base 1.0139 on this
+  val slice); `SMOKE_OK`. A real-occurrence alignment check through
+  `weight_index` gives **weight 10 at the name's first byte and 1 at the byte
+  before it** -- the off-by-one is right on the actual corpus, not just on
+  synthetic input.
+* **Two bugs would have burned GPU slots and are fixed.** (1) The weighted
+  gather indexed a CPU weight table with a `device=dev` index: an illegal
+  placement that raises on the first CUDA step and is invisible on CPU. (2) The
+  byte anchor ignored `--minutes` and ran to `--steps`, i.e. until the session
+  limit, writing no summary. Both now have tests (`name_weight_batch` offset
+  test, `--steps 1e8 --minutes 0.05` stops at 44 steps and writes a summary).
+* **Torch suite on the CPU host: 20 passed, 1 skipped** (CUDA-only).
+  `tests/test_copy_names.py` had never executed anywhere -- it failed at
+  *collection* on a torch-free box -- and three of its tests were wrong or
+  over-strict. Real data facts they exposed: five of the ten story templates
+  never mention `{c}`, so a chosen name can be **unused** in its own story
+  (documented; the builder is deliberately unchanged so the earlier arms stay
+  comparable), and the fixed G/H probe prompts were not exclusion-aware (now
+  filtered).
+
 ## UBM hybrid (CPU smoke run; 360 s GPU screen queued)
 
 * **Chosen: token-in / byte-out (Option 2).** UBM base ids via a compositional
