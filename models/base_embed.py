@@ -30,7 +30,13 @@ def compose_from_parts(byte_rows: torch.Tensor, parts: list[tuple[int, int] | No
         rows[i] = byte_rows[i]
     for i in range(n_bytes, len(parts)):
         p = parts[i]
-        rows[i] = byte_rows[i] if p is None else rows[p[0]] + rows[p[1]]
+        if p is None:
+            # a special/leaf above the byte range has no row of its own; the
+            # module leaves it at zero, so the reference must too
+            rows[i] = (byte_rows[i] if i < byte_rows.shape[0]
+                       else torch.zeros_like(byte_rows[0]))
+        else:
+            rows[i] = rows[p[0]] + rows[p[1]]
     return torch.stack(rows, 0)
 
 
