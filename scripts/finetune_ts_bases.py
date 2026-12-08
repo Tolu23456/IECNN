@@ -102,6 +102,83 @@ class HybridLM(torch.nn.Module):
         return self.decoder(h, x, y, self.model.embed.weight, copy_stream)
 
 
+def byte_anchor_cfg(seq_len: int) -> dict:
+    """The deployed byte arm, with its copy channel on (same backbone)."""
+    return iecnn_cfg("lug", True, n_passes=1, n_dots=3, d_s=96, d=128,
+                     per_dot_logits=False, global_read=True, spans=(8,),
+                     head_post=512, head_post_layers=5, read_ln=True,
+                     head_ln=True, global_decay=True, reread=2,
+                     suffix_copy=3, suffix_copy_slope=True,
+                     suffix_copy_vote=3, seq_len=seq_len)
+
+
+def run_byte_anchor(args, device) -> int:
+    """Matched byte-level arm: same corpus, batch, steps and timing loop."""
+    train = open(args.train, "rb").read()[:args.max_train_bytes]
+    val = open(args.val, "rb").read()[:args.max_val_bytes]
+    tr_text = train.decode("utf-8", "ignore")
+    va_text = val.decode("utf-8", "ignore")
+    tr = torch.frombuffer(bytearray(normalize_text(tr_text).encode()),
+                          dtype=torch.uint8)
+    va = torch.frombuffer(bytearray(normalize_text(va_text).encode()),
+                          dtype=torch.uint8)
+    T = args.tbytes
+    model = build_iecnn(byte_anchor_cfg(T), 256).to(device)
+    n_params = sum(p.numel() for p in model.parameters())
+    print("ANCHOR device", device, "T", T, "params", n_params, flush=True)
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
+                            betas=(0.9, 0.95), weight_decay=0.01)
+    g = torch.Generator().manual_seed(123)
+    n = tr.numel() - T - 1
+    t0 = time.time()
+    step = 0
+    bytes_seen = 0
+    while step < args.steps:
+        i = (torch.rand(args.batch, generator=g) * n).long()
+        x = torch.stack([tr[j:j + T] for j in i]).to(device).long()
+        y = torch.stack([tr[j + 1:j + 1 + T] for j in i]).to(device).long()
+        logp = model(x)["final_log_probs"]
+        loss = F.cross_entropy(logp.reshape(-1, 256), y.reshape(-1))
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        step += 1
+        bytes_seen += y.numel()
+        if step % 10 == 0 or step == 1:
+            print(json.dumps({"anchor_step": step,
+                              "s_step": round((time.time() - t0) / step, 4),
+                              "loss_nats_byte": round(float(loss.detach()), 4),
+                              "bytes_step": int(y.numel())}), flush=True)
+
+    model.eval()
+    with torch.no_grad():
+        vi = (torch.rand(32, generator=g) * (va.numel() - T - 1)).long()
+        x = torch.stack([va[j:j + T] for j in vi]).to(device).long()
+        y = torch.stack([va[j + 1:j + 1 + T] for j in vi]).to(device).long()
+        logp = model(x)["final_log_probs"]
+        nll = F.cross_entropy(logp.reshape(-1, 256), y.reshape(-1),
+                              reduction="sum")
+        nb = int(y.numel())
+        bits_byte = float(nll) / max(nb, 1) / math.log(2)
+        chars = sum(len(bytes(row.tolist()).decode("utf-8", "ignore"))
+                    for row in y)
+        bits_char = float(nll) / max(chars, 1) / math.log(2)
+    out = {"kind": "byte_anchor", "params": n_params, "steps": step,
+           "tbytes": T,
+           "s_per_step": round((time.time() - t0) / max(step, 1), 4),
+           "bytes_per_step": round(bytes_seen / max(step, 1), 1),
+           "chars_per_step": round(bytes_seen * chars
+                                   / max(nb, 1) / max(step, 1), 1),
+           "bits_per_byte": round(bits_byte, 4),
+           "bits_per_char": round(bits_char, 4)}
+    os.makedirs(args.out, exist_ok=True)
+    with open(os.path.join(args.out, "anchor_summary.json"), "w") as f:
+        json.dump(out, f, indent=1)
+    print("ANCHOR_DONE", json.dumps(out), flush=True)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--vocab", required=True)
@@ -117,9 +194,13 @@ def main() -> int:
     ap.add_argument("--max-val-bytes", type=int, default=80_000)
     ap.add_argument("--out", default="/tmp/opencode/bases")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--anchor", action="store_true")
+    ap.add_argument("--tbytes", type=int, default=256)
     args = ap.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if args.anchor:
+        return run_byte_anchor(args, device)
     ubm = UBM.load(args.vocab)
     train = open(args.train, "rb").read()[:args.max_train_bytes]
     val = open(args.val, "rb").read()[:args.max_val_bytes]
@@ -171,7 +252,7 @@ def main() -> int:
         if step % 10 == 0 or step == 1:
             print(json.dumps({
                 "step": step, "s_step": round((el - t0) / step, 4),
-                "loss_nats_byte": round(float(loss), 4),
+                "loss_nats_byte": round(float(loss.detach()), 4),
                 "bytes_step": int(nb), "chars_step": int(nb)}), flush=True)
 
     # held-out evaluation on base windows
