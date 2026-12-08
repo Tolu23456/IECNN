@@ -241,8 +241,7 @@ GO  =  (hyb.bytes_per_step   / hyb.s_per_step)
 (the val chars/byte factor is shared and cancels), with
 
 * `hyb.bits_per_byte - anc.bits_per_byte` not worse beyond seed noise;
-* params within +10% of the anchor
-  (`3610 *` the deployed arm? no -- compare the printed `params`);
+* params within +10% of the anchor (CPU: 861,746 vs 835,378 = +3.2%);
 * `first_byte_logp == forward` test green (it is, 21 torch tests pass).
 
 Screening only: a 1.5x on one seed is a `GO to confirm`, not a claim; the claim
