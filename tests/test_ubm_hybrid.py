@@ -137,7 +137,7 @@ def test_stream_pos_points_at_target_bytes():
         x, y, e_pad, base_len)
     stream = torch.tensor([b for i in win[0].tolist()
                            for b in ubm.expand(int(i))])
-    got = stream[pos.clamp_min(0)].unsqueeze(0)
+    got = stream[pos.clamp_min(0)]
     assert torch.equal(got[mask], byte_ids[mask])
     assert int(in_len) == len(ubm.expand(int(win[0, 0])))
 
