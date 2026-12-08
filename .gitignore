@@ -8,7 +8,11 @@ __pycache__/
 # secrets — never commit
 git.key
 *.key
+# `*_token*` is for credential/tokenizer artefacts; it must not swallow
+# source files.  (It silently ignored models/stream_tokenizer.py once.)
 *_token*
+!models/stream_tokenizer.py
+!tests/test_stream_tokenizer.py
 .env
 
 # data corpus is re-downloadable / generated, but code must be committed
