@@ -77,6 +77,14 @@ Same script, same batch (4), same 128 backbone positions, same 400 kB train /
 | hybrid base-in/byte-out | 861,746 | 127 | 1,848.8 | 0.0732 | 4.0429 |
 | matched byte anchor | 835,378 | 128 | 512.0 | 0.0571 | 4.4183 |
 
+`bytes/step` and `chars/step` are **batch-summed**: total text in one optimizer
+step at batch 4, so they are the correct numerator for wall-clock throughput
+(`chars/s = bytes/step / s/step`) but are 4x a single window. Per-window
+numbers are `bytes_per_sample` (443.6 for 128 bases = 3.47 chars/base, the
+measured fertility). Both arms use 4x128 **backbone positions**, so the 3.61x
+bytes ratio is fertility at matched backbone compute, not a batch-size
+artefact.
+
 Ratios (hybrid / anchor): **3.61x chars/step, 1.28x s/step, 2.82x chars/s,
 0.355x seconds per byte**. The literal pre-registered GO needs chars/step
 >=1.5x *and* s/step <=1.15x, so this **passes the throughput clause but misses
