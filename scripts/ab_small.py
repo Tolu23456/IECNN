@@ -22,6 +22,7 @@ import torch.nn.functional as F
 from models.baselines import build_transformer_baseline
 from models.iecnn import build_iecnn
 from models.memory import region1_rows
+from scripts.arm_specs import iecnn as _iecnn_spec
 
 BUDGET = float(sys.argv[1]) if len(sys.argv) > 1 else 150.0
 ONLY = sys.argv[2].split(",") if len(sys.argv) > 2 else None
@@ -59,90 +60,10 @@ GEN_SEED = int(os.environ.get("ARM_GEN_SEED", "1234"))
 # --------------------------------------------------------------------------
 # config builders
 # --------------------------------------------------------------------------
-def iecnn(cell="gru", lean=False, n_passes=3, n_dots=8, d_s=128, d=128,
-          spans=(16,), read_mode="soft", head_mode="hidden",
-          per_dot_logits=True, window_mode="contiguous", window_reach=None,
-          window_local=None, seclusion_topk=0, pool_first=False,
-          slot_slots=0, dist_bias=False, dynamic_query=False,
-          global_read=False, read_schedule="mix", head_untied=False,
-          cell_ln=False, share_cell=False, query_from_input=False,
-          id_lags=False, ngram_bias=0, suffix_copy=0,
-          suffix_copy_slope=False, suffix_copy_vote=0, suffix_copy_ks="",
-          suffix_copy_ext4=False, suffix_copy_global=False,
-          head_rank=0,
-          state_carry=False, carry_chunk=8, gla=False,
-          global_exact=False, head_skip=False, break_scan=False,
-          d_q=16, d_v=32, head_post=0, head_post_layers=1,
-          interleave=False, read_ln=False, head_ln=False, read_heads=1,
-          global_decay=False, post_share="none", global_decay_k=1,
-          gate_agree=False, reread=0, reread_span=8, reread_spans=(),
-          q_shift=0, k_lag=0, input_res=False, no_lag0=False,
-          scan_mode="cumsum"):
-    m = {
-        "kind": "iecnn", "d": d, "d_q": d_q, "d_v": d_v, "d_s": d_s,
-        "n_dots": n_dots, "n_regions": 1, "n_passes": n_passes,
-        "spans": list(spans), "use_weights": True, "use_messages": False,
-        "pooling": "log_linear", "head_mode": head_mode,
-        "read_mode": read_mode, "share_pass_params": True,
-        "dynamic_query": dynamic_query, "use_cross_region": False,
-        "fast_dot_math": True, "cache_attention": True,
-        "cell": cell, "head_last_only": lean,
-        "per_dot_logits": per_dot_logits,
-        "window_mode": window_mode,
-        "seclusion_topk": seclusion_topk,
-        "pool_first": pool_first,
-        "gate_agree": gate_agree,
-        "input_res": input_res,
-        "no_lag0": no_lag0,
-        "slot_slots": slot_slots,
-        "dot_dist_bias": dist_bias,
-        "global_read": global_read,
-        "read_schedule": read_schedule,
-        "head_untied": head_untied,
-        "cell_ln": cell_ln,
-        "share_cell": share_cell,
-        "query_from_input": query_from_input,
-        "id_lags": id_lags,
-        "ngram_bias": ngram_bias,
-        "suffix_copy": suffix_copy,
-        "suffix_copy_slope": suffix_copy_slope,
-        "suffix_copy_vote": suffix_copy_vote,
-        "suffix_copy_ks": suffix_copy_ks,
-        "suffix_copy_ext4": suffix_copy_ext4,
-        "suffix_copy_global": suffix_copy_global,
-        "head_rank": head_rank,
-        "state_carry": state_carry,
-        "carry_chunk": carry_chunk,
-        "global_linear": gla,
-        "global_exact": global_exact,
-        "head_skip": head_skip,
-        "break_scan": break_scan,
-        "head_post": head_post,
-        "head_post_layers": head_post_layers,
-        "interleave": interleave,
-        "read_ln": read_ln,
-        "head_ln": head_ln,
-        "read_heads": read_heads,
-        "global_decay": global_decay,
-        "global_decay_k": global_decay_k,
-        "post_share": post_share,
-        "reread": reread,
-        "reread_span": reread_span,
-        "reread_spans": tuple(reread_spans),
-        "q_shift": q_shift,
-        "k_lag": k_lag,
-        "scan_mode": scan_mode,
-    }
-    if window_reach is not None:
-        m["window_reach"] = window_reach
-    if window_local is not None:
-        m["window_local"] = window_local
-    return {"model": m,
-            "consensus": {"rho": 0.0, "kappa": 0.7},
-            "training": {"compile_consensus": False, "dot_dropout": 0.0},
-            "data": {"seq_len": T}}
-
-
+def iecnn(*args, **kwargs):
+    """The shared builder, with this harness's context length `T` bound."""
+    kwargs.setdefault("seq_len", T)
+    return _iecnn_spec(*args, **kwargs)
 def tf(d_model=96, n_heads=4, n_layers=3, ngram_bias=0, window=0):
     return {"model": {"kind": "transformer", "d_model": d_model,
                       "n_heads": n_heads, "n_layers": n_layers,

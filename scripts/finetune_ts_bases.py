@@ -33,18 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from models.base_embed import CompositionalBaseEmbedding          # noqa: E402
 from models.base_out import ByteOutDecoder, byte_loss             # noqa: E402
 from models.iecnn import build_iecnn                             # noqa: E402
-
-# `ab_small` parses its own CLI (BUDGET = float(sys.argv[1])) at import time,
-# so a plain import fails when this runner is invoked with --vocab. Shield it
-# with an empty argv; it only sets module defaults, and the thread cap it sets
-# is restored below so the screen measures the whole box.
-_argv, sys.argv = sys.argv, [sys.argv[0]]
-try:
-    from scripts.ab_small import iecnn as iecnn_cfg               # noqa: E402
-finally:
-    sys.argv = _argv
-torch.set_num_threads(max(1, os.cpu_count() or 1))
-
+from scripts.arm_specs import iecnn as iecnn_cfg                  # noqa: E402
 from scripts.measure_ubm_hybrid import encode_with_offsets       # noqa: E402
 from UBM.tokenizer import UBM                                     # noqa: E402
 
