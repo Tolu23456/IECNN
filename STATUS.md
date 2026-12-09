@@ -2,10 +2,23 @@
 
 ## 2026-12-08 — what actually ran today
 
-* **The 360 s screen is RUNNING**, first GPU allocation after ~7 h QUEUED (the
-  queue was consistent with weekly quota exhaustion). It clones `main` at
-  start, so it runs whatever commit was HEAD when the worker began; the arm it
-  used is identifiable from the `git log --oneline -1` line in its log.
+* **The 360 s screen is dead (2026-12-09), and it measured no GO.** The worker
+  had already cloned `main` before the anchor `--minutes` fix landed, so the
+  anchor arm ran **11.8 h** (2,208,950 steps at 0.0192 s/step) into the 12 h
+  session limit and the kernel was cancelled. The two hybrid arms did finish,
+  but their summaries are unrecoverable: a finished-session log keeps only its
+  last ~3.9 MB (ours begins at `anchor_step` 1.77M), and the output listing
+  cannot be paged because `/kaggle/working` held the whole clone (5,500 files;
+  page 0 did not return in 260 s). What survives is the anchor:
+  **2,040 bytes/step at 0.0192 s/step = 106.8 kB/s**, train loss
+  0.7368 nats/byte = **1.063 bits/byte** after ~141 epochs of the 32 MB slice.
+  Guardrails now live in `scripts/preflight.py` (assert the fix marker, keep
+  the workdir lean, bound each arm in the driver with `run_bounded`).
+* **This closes the byte/UBM line.** The hybrid runs end-to-end on CPU at 10k
+  steps (degenerate, 2.26 bpc) and its GPU throughput question was never
+  answered; no further GPU budget goes to it. The from-scratch
+  attention/recurrence core is deliberately **deferred by decision
+  (2026-12-09)**, not started.
 * **Name-start weighting is now validated end-to-end on CPU**
   (`iecnn-ts-smoke-weights`, torch host): 200-story corpus 81,233 bytes,
   weights **exactly the same length**, 5,386 weighted bytes, 600 names,

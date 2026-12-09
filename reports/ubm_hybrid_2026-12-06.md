@@ -216,6 +216,54 @@ is mildly out of distribution, and the 2.7185 -> 2.2611 bpc change from 1,200 to
 a sampling penalty is measured yet. A matched-budget byte anchor is the control
 that separates them.
 
+## The 360 s screen died of the anchor bug (2026-12-09)
+
+The queued kernel was allocated, ran the two hybrid arms, then ran the **byte
+anchor until the 12 h session limit** and was cancelled. The worker had already
+started before the deadline fix (`c157d98`) landed in `main`, so the clone it
+ran did not contain it: the log's last 43,843 step lines are
+`anchor_step 1770530 .. 2208950` at **0.0192 s/step**, i.e. **42,412 s** of
+anchor training. "Queued" did not mean "not started": the clone happens when
+the worker starts, and the worker had started before the fix was pushed.
+
+What survives, because the anchor printed per-step JSON:
+
+| quantity | value |
+|---|---:|
+| bytes/step | 2,040 (8 x 255) |
+| s/step | 0.0192 |
+| **bytes/s** | **106,806** |
+| steps before cancel | 2,208,950 (~141 epochs of 32 MB) |
+| last 2,000 steps, train loss | 0.7368 nats/byte = **1.063 bits/byte** |
+
+That 1.063 is a *training* loss at convergence on a 32 MB slice (the matched
+7 h val anchor is 1.0015 bpc), and it is the only number from this screen that
+means anything: **the two hybrid arms' summaries are lost**. The platform
+truncates a finished session's log to its last ~3.9 MB (ours starts at
+`anchor_step` 1.77M), and the output listing is unusable because
+`/kaggle/working` contained the whole git clone -- 5,500 files, so a single
+page of the listing did not return in 260 s.
+
+So the screen established **no GO**: no hybrid `bytes/s`, no hybrid bpc, no
+matched 360 s anchor bpc. Cost of the failure: one 12 h GPU session.
+
+Guardrails for every future kernel driver (all cheap, all mechanical):
+
+* **clone outside `/kaggle/working`** (e.g. `/tmp/iecnn`) and publish only a
+  handful of result files, so the output listing stays small;
+* **assert the code you are about to run contains the fix**, e.g. grep the
+  trainer for `deadline = t0 + (args.minutes` before launching (`scripts/
+  preflight.py`); a queued kernel is not a promise about which commit it gets;
+* **bound each arm in the driver** with a subprocess timeout, not only inside
+  the trainer (a `while` loop with a wrong bound is exactly this failure);
+* **print one compact summary per arm** and keep per-step JSON sparse (every
+  100+ steps); a 2.2M-line log is not a result, it is a log truncation waiting
+  to happen.
+
+The honest status of the hybrid is therefore unchanged from 2026-12-08: the
+mechanism runs end-to-end on CPU at 10k steps and is degenerate, and the
+throughput question (chars/s >= 1.5x) is **still untested on a GPU**.
+
 ## Pre-registered 360 s screen
 
 One session, one corpus, same `data_fp` (`4e783d18a0/36cc4e1634`), same seed,
