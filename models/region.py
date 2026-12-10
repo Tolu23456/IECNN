@@ -235,6 +235,12 @@ class Region(nn.Module):
         # starts closed (sigmoid(-8) ~ 3e-4), so the arm is numerically the
         # baseline until training opens it, and `ids=None` skips it entirely.
         self.suffix_copy = int(m.get("suffix_copy", 0))
+        if self.suffix_copy >= 8:
+            # The channel encodes k bytes as an int64 base-256 key; 256**8
+            # overflows int64 and would silently corrupt every pointer.
+            raise ValueError(
+                f"suffix_copy={self.suffix_copy} overflows the int64 "
+                "base-256 key; supported range is 1..7")
         self.sc_gate = (nn.Parameter(torch.tensor(-8.0))
                         if self.suffix_copy > 0 else None)
         # Optional second gate parameter: gate = sigmoid(a + b * extension),
@@ -469,6 +475,15 @@ class Region(nn.Module):
         # model.cache_attention: false restores the recompute-every-pass
         # behavior (paired A/B knob).
         self.cache_attention = bool(m.get("cache_attention", True))
+        if (self.cache_attention and self.n_passes > 1
+                and not self.share_pass_params):
+            # The cache stores pass 1's ctx and later passes reuse it, which is
+            # only the same function when the query is pass-invariant. With
+            # per-pass parameters the pass-2..P queries differ, so reuse would
+            # silently read pass 1's attention.
+            raise ValueError(
+                "cache_attention=True is only valid with share_pass_params; "
+                "unshared pass parameters change the query between passes")
         self.w_k = nn.Linear(d, d_q, bias=False)
         self.w_v = nn.Linear(d, d_v, bias=False)
         # post_mlp (head_post: width, 0 = off): a per-position block AFTER the

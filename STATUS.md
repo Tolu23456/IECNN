@@ -18,6 +18,20 @@
   capacity-vs-read split). Seed 1 follows only after seed 0 lands.
 * **GPU: 3.83 h left** (refresh Sat 2026-12-12 00:00 UTC); no other kernel
   running or queued.
+* **Independent audit (read-only, no torch)**: found and fixed a P0 in the
+  shared content-query fast path (`0855307`); four silent-no-op flag
+  combinations now raise; `suffix_copy>=8` is refused; the legacy
+  `kaggle_runner90.py` carries the clone-in-`/tmp` + preflight + driver-bound
+  guards. The qpd arms themselves were never hit. Details and the open
+  session risks (`MARK_S=0`, slow-gate exit 0, 40,960-byte val) are in
+  `reports/audit_2026-12-10.md`.
+* **Literature scan**: ranked shortlist in `reports/lit_scan_2026-12-10.md`.
+  The main contradiction to the current design: all three dots share
+  `w_k`/`w_v`, so only the *query* was ever differentiated. The next priced
+  arm is a per-dot low-rank **key** residual (rank 8, zero-init second
+  factor), which gives each dot its own address space; then SwiGLU at
+  iso-param, then a signed copy gate priced offline. Cell swaps and aspect
+  routing are rejected on measured/tiny-scale evidence.
 
 ## 2026-12-08 — what actually ran today
 
