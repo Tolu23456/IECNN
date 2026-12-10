@@ -88,3 +88,42 @@ residual (see `reports/lit_scan_2026-12-10.md`, idea 1).
   differences are at the resolution floor.
 * `alone_bpc` per arm was not re-probed (the fetched probe ran the base
   checkpoint only); per-arm geometry above is the in-RESULT pointer audit.
+
+---
+
+# Seed 1 (`MARK_S=450`) and the two-seed verdict
+
+Kernel `iecnn-qpd900s1-gpu`, same four arms, same split (`data_fp
+a23bcd55c7/afc1109404`), clean `DRY 4/4`, no slow-gate abort. With two
+markers per arm the summary now reports `bpc@eqtok` at the common
+**267.22M-token** floor -- the token-confound fix.
+
+| arm | s0 wall Δ | s1 wall Δ | s1 `bpc@eqtok` | Δ eqtok | s0 distinct | s1 distinct |
+|---|---:|---:|---:|---:|---:|---:|
+| base | — | — | 1.8871 | — | 2.90 | 2.81 |
+| qpd | +0.0136 | +0.0182 | 1.9080 | **+0.0209** | 2.43 | 2.31 |
+| ds128 | +0.0015 | +0.0131 | 1.8974 | +0.0103 | 2.82 | 2.89 |
+| ds128-qpd | +0.0052 | +0.0079 | 1.8889 | +0.0018 | 2.44 | 2.22 |
+
+Seed-1 absolute finals: base 1.8343, qpd 1.8525, ds128 1.8474,
+ds128-qpd 1.8422. Seed spread in the base is ~0.008.
+
+## Verdict
+
+* **`qpd` is a reproducible loss.** Worse in both seeds at equal wall clock
+  (+0.0136 / +0.0182) and worse at equal tokens (+0.0209), with the same
+  geometry collapse in both seeds (`distinct_per_pos` 2.90/2.81 ->
+  2.43/2.31; `dot_dist_back` pinned to ~`t-1`). The token confound did not
+  rescue it -- it is worse per token, not merely token-starved.
+* **`ds128` is not a win.** Flat in seed 0, +0.0103 at equal tokens in
+  seed 1. Widening the cell buys nothing and slightly costs at equal tokens.
+* **`ds128-qpd` is a tie at equal tokens** (+0.0018): more cell capacity
+  does not rescue the content query.
+* No arm beats the matched base. The query axis is exhausted, and cell
+  capacity is not the constraint.
+
+The remaining untested "grow the dot" axis is the shared address space:
+every dot still projects keys through one `w_k`, so the key space stays
+~1.55-dimensional of 16 and three queries can only differ by scalar
+direction. That is exactly the measured collapse, and it is the cell the
+`k_residual` arm (`-kres8`, `-kres4`) tests next.

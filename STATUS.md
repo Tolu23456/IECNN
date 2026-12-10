@@ -21,12 +21,22 @@
   within noise (`+0.0015`). The session ran with `MARK_S=0`, so there is no
   `bpc@eqtok`, and the arms differ by up to 5.9% in tokens -- `ds128`/
   `ds128+qpd` are **not** resolved at equal wall clock.
-* **Running (`iecnn-qpd900s1-gpu`, seed 1)**: same four arms, `MARK_S=450`
-  so the summary gets a genuine `bpc@eqtok` at the 250.48M-token floor --
-  the token-confound fix and the second seed. Pushed only after seed 0
-  completed; one kernel at a time.
-* **GPU: ~2.6 h left before seed 1** (refresh Sat 2026-12-12 00:00 UTC);
-  seed 1 costs ~1.1 h.
+* **Ran (`iecnn-qpd900s1-gpu`, seed 1, clean `DRY 4/4`)**: same four arms,
+  `MARK_S=450`, so `bpc@eqtok` is now real at the common **267.22M-token**
+  floor. Δ vs base at equal tokens: `qpd` **+0.0209**, `ds128` **+0.0103**,
+  `ds128-qpd` **+0.0018**. Two-seed verdict: `qpd` is a reproducible loss
+  (worse in both seeds at wall clock and at equal tokens, and it collapses
+  the read in both); `ds128` is not a win; `ds128-qpd` is a tie. **No arm
+  beats base: the query axis is exhausted and cell capacity is not the
+  constraint.**
+* **Running (`iecnn-kres900s0-gpu`, seed 0)**: the last untested "grow the
+  dot" axis -- a per-dot low-rank **key** residual (`k_residual`, rank 8 and
+  4, zero-init U, +3,456/+1,728 params, applied in both the window and the
+  global prefix read) against the matched `x5-rr2-c`. Three arms, `MARK_S=450`
+  for an equal-token read. This is the falsifier: if it is flat and the key
+  participation ratio stays ~1.5, the read axis is closed for good.
+* **GPU: ~1.5 h left after seed 1** (refresh Sat 2026-12-12 00:00 UTC); the
+  kres kernel costs ~55 min.
 * **Independent audit (read-only, no torch)**: found and fixed a P0 in the
   shared content-query fast path (`0855307`); four silent-no-op flag
   combinations now raise; `suffix_copy>=8` is refused; the legacy
