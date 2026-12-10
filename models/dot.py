@@ -32,6 +32,20 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
+def _q_add_bcast(q_add, b, t, n, dq):
+    """Broadcast a query-add tensor against the [1,1,N,d_q] static query.
+
+    Shared content query  -> [B, T, d_q]     becomes [B, T, 1, d_q]
+    Per-dot content query -> [B, T, N, d_q]  passes through unchanged
+
+    Detected by rank, so every pre-existing path keeps the exact old
+    expression and the flags-off model stays bit-identical.
+    """
+    if q_add.dim() == 4:
+        return q_add
+    return q_add.reshape(b, t, 1, dq)
+
+
 @torch.compiler.disable
 def _global_ctx_eager(dots, full_k, full_v, round_idx, q_add=None,
                       cache=None):
@@ -738,7 +752,7 @@ class DotPopulation(nn.Module):
                 cache["gla_S"], cache["gla_Z"] = S, Z
         q0 = self._sel(round_idx, self.q)                        # [N,d_q]
         if q_add is not None:
-            qv = q0.view(1, 1, n, dq) + q_add.reshape(b, t, 1, dq)
+            qv = q0.view(1, 1, n, dq) + _q_add_bcast(q_add, b, t, n, dq)
         else:
             qv = q0.view(1, 1, n, dq).expand(b, t, n, dq)
         phiq = F.elu(qv * s) + 1.0
@@ -765,7 +779,7 @@ class DotPopulation(nn.Module):
         n = self.N
         q0 = self._sel(round_idx, self.q)                        # [N, d_q]
         if q_add is not None:
-            qv = q0.view(1, 1, n, dq) + q_add.reshape(b, t, 1, dq)
+            qv = q0.view(1, 1, n, dq) + _q_add_bcast(q_add, b, t, n, dq)
         else:
             qv = q0.view(1, 1, n, dq).expand(b, t, n, dq)
         sc = torch.einsum("btnd,bsd->btns", qv, full_k)          # [B,T,N,T]
@@ -848,7 +862,7 @@ class DotPopulation(nn.Module):
         else:
             if q_add is not None:
                 qa = (self._sel(round_idx, self.q).view(1, 1, n, self.d_q)
-                      + q_add.unsqueeze(2))
+                      + _q_add_bcast(q_add, b, t, n, self.d_q))
                 scores = torch.einsum("bfwj,bfnj->bfnw", wind_k, qa)
             else:
                 scores = torch.einsum("bfwj,nj->bfnw", wind_k,
@@ -1041,7 +1055,8 @@ class DotPopulation(nn.Module):
                     # of W, so this starts exactly as the static-query model
                     # and can only move away from it if it pays.
                     qa = (self._sel(round_idx, self.q).view(1, n, self.d_q)
-                          + q_add.reshape(f, 1, self.d_q))
+                          + _q_add_bcast(q_add, b, t, n, self.d_q)
+                          .reshape(f, n, self.d_q))
                     scores = torch.einsum("fwj,fnj->fnw", wk, qa)       # [f, N, w]
                 else:
                     # one GEMM: [f*w, d_q] @ [d_q, N] -> [f, w, N]

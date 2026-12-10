@@ -82,7 +82,9 @@ N_TRAIN = {n_train}
 VAL_OFF = {val_off}
 N_VAL = {n_val}
 
-W = "/kaggle/working"
+W = "/kaggle/working"          # publish ONLY results + ckpt here
+REPO_DIR = "/tmp/iecnn"        # clone OUTSIDE the output dir: listing stays small
+DATA = "/tmp/iecnn_data"
 REPO = "https://github.com/Tolu23456/IECNN.git"
 
 
@@ -92,24 +94,35 @@ def sh(cmd, **kw):
 
 
 os.makedirs(W, exist_ok=True)
-os.chdir(W)
+os.makedirs(DATA, exist_ok=True)
 
-if not os.path.isdir("IECNN"):
-    sh(["git", "clone", "--depth", "1", REPO, "IECNN"], check=True)
-os.chdir("IECNN")
+if not os.path.isdir(REPO_DIR):
+    sh(["git", "clone", "--depth", "1", REPO, REPO_DIR], check=True)
+os.chdir(REPO_DIR)
 sh(["git", "pull", "--ff-only", "origin", "main"], check=False)
 sh(["git", "log", "--oneline", "-1"])
+
+# The checkout must contain the mechanism this run exists to test, and the
+# PUBLISHED dir must stay lean: on 2026-12-09 a clone-sized /kaggle/working
+# (5,500 files) made page 0 of the output listing take >260 s and the results
+# were unrecoverable. Both checks are mechanical (scripts/preflight.py).
+sys.path.insert(0, REPO_DIR)
+from scripts.preflight import preflight, require_lean_workdir, run_bounded
+preflight(REPO_DIR,
+          required=[("scripts/ab_small.py", "query_per_dot"),
+                    ("models/region.py", "query_per_dot")],
+          working=W, max_files=100)
 
 sh([sys.executable, "-c",
     "import torch; p=torch.cuda.get_device_properties(0); "
     "print('GPU', torch.cuda.get_device_name(0), p.total_memory//2**30, 'GiB', "
     "'torch', torch.__version__)"])
 
-tr_path = os.path.join(W, "enwik_train.txt")
-va_path = os.path.join(W, "enwik_val.txt")
+tr_path = os.path.join(DATA, "enwik_train.txt")
+va_path = os.path.join(DATA, "enwik_val.txt")
 
 if not (os.path.exists(tr_path) and os.path.exists(va_path)):
-    zpath = os.path.join(W, "enwik8.zip")
+    zpath = os.path.join(DATA, "enwik8.zip")
     if not os.path.exists(zpath):
         for url in ("http://mattmahoney.net/dc/enwik8.zip",
                     "https://mattmahoney.net/dc/enwik8.zip"):
@@ -172,7 +185,7 @@ dry_env = dict(env)
 dry_env["ARM_DRY"] = "1"
 dry_env["ARM_SLOW_GATE"] = "0"          # the dry pass is 1 s, not a rate test
 d = subprocess.run([sys.executable, "-u", "scripts/ab_small.py", "1", ARMS],
-                   env=dry_env, cwd=os.path.join(W, "IECNN"),
+                   env=dry_env, cwd=REPO_DIR,
                    capture_output=True, text=True)
 print(d.stdout[-20000:], flush=True)
 print(d.stderr[-8000:], flush=True)
@@ -184,16 +197,22 @@ if d.returncode != 0 or ok_line not in d.stdout:
                             "exit": "preflight", "stdout": d.stdout[-4000:]}}) + "\\n")
     raise SystemExit(1)
 
-# --- timed run -------------------------------------------------------------
-proc = subprocess.run(
-    [sys.executable, "-u", "scripts/ab_small.py", BUDGET, ARMS],
-    env=env, cwd=os.path.join(W, "IECNN"))
+# --- timed run, bounded in the DRIVER (not only inside the arm) ------------
+# 2026-12-09: an arm without an internal bound ran 11.8 h into the 12 h cap.
+hard = int(float(BUDGET)) * len(names) + 1200
+try:
+    rc = run_bounded(
+        [sys.executable, "-u", "scripts/ab_small.py", BUDGET, ARMS],
+        hard, env=env)
+except SystemExit as e:
+    print("TIMED RUN OVERRAN", e, flush=True)
+    rc = 3
 
 out = os.path.join(W, f"results_{{TAG}}.jsonl")
 with open(out, "a") as f:
     f.write(json.dumps({{"tag": TAG, "arms": ARMS, "budget": BUDGET,
-                        "exit": proc.returncode}}) + "\\n")
-print("WROTE", out, "exit", proc.returncode, flush=True)
+                        "exit": rc}}) + "\\n")
+print("WROTE", out, "exit", rc, flush=True)
 
 # --- population audit on the checkpoints this run just wrote ---------------
 # Every dot arm now answers "what does each dot add" at its OWN budget, in the
@@ -216,7 +235,7 @@ if os.path.isdir(ck_dir):
             continue
         a = subprocess.run([sys.executable, "-u", "scripts/probe_population.py",
                             path, "--windows", "96"],
-                           env=pop_env, cwd=os.path.join(W, "IECNN"))
+                           env=pop_env, cwd=REPO_DIR)
         print("POP", name, "exit", a.returncode, flush=True)
 '''
 

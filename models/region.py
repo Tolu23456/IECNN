@@ -129,8 +129,22 @@ class Region(nn.Module):
         # O(T) prefix-sum trick needs a position-independent query, and that
         # mechanism is worth more than the extra conditioning there.
         self.q_from_input = bool(m.get("query_from_input", False))
-        self.w_qi = (nn.Parameter(torch.zeros(self.d, self.d_q))
-                     if self.q_from_input else None)
+        # query_per_dot: the content term gets its OWN projection per dot, so
+        # the read can ask a different content-dependent question per dot
+        # instead of one common-mode question broadcast to all N. Adds
+        # d*N*d_q params, zero-initialised, so flags-off (and step 0) stay
+        # bit-identical to the static-query model. This is the one axis the
+        # measured read bottleneck cannot be fixed by otherwise: the key
+        # channel has participation ratio 1.55 of 16 and a dot reads one
+        # effective slot, because a STATIC query is a single question.
+        self.query_per_dot = bool(m.get("query_per_dot", False))
+        if self.query_per_dot:
+            self.w_qi = nn.Parameter(
+                torch.zeros(self.d, self.n_dots * self.d_q))
+        elif self.q_from_input:
+            self.w_qi = nn.Parameter(torch.zeros(self.d, self.d_q))
+        else:
+            self.w_qi = None
         # q_shift: which row the per-position query is built from.
         #  0 = the current row (query_from_input as it always was: "address the
         #      prefix with what I am"), which is still TYPE-level — it cannot
@@ -612,7 +626,11 @@ class Region(nn.Module):
         if self.q_shift > 0:
             k = self.q_shift
             r = torch.cat([torch.zeros_like(r[:, :k]), r[:, :-k]], dim=1)
-        return r.matmul(self.w_qi)
+        out = r.matmul(self.w_qi)
+        if self.query_per_dot:
+            out = out.reshape(r.shape[0], r.shape[1],
+                              self.n_dots, self.d_q)
+        return out
 
     def _reread_span_at(self, i: int) -> int:
         """Span for the i-th reread site (see reread_spans)."""

@@ -1496,6 +1496,29 @@ ARMS = {
         global_read=True, spans=(8,), head_post=512, head_post_layers=5,
         read_ln=True, head_ln=True, global_decay=True, reread=2),
         {"lr": 2e-3, "swa": 0.99, "compile": True}),
+    # --- "the dots learn only a few small things": query or capacity? -----
+    # The 3 h audit says a dot's read is one effective slot (key PR 1.55 of
+    # 16, read entropy ~1 nat over 8 slots) because its query is STATIC: it
+    # can only ask "which fixed offset is mine", so it converges to a lag.
+    # query_per_dot gives each dot its OWN content-dependent query (d*N*d_q
+    # = 6,144 params, zero-init, flags-off bit-identical). The 2x2 with the
+    # existing ds128 arm separates "the read cannot ask more" from "the cell
+    # has too little state". Read the POINTER AUDIT, not only bpc: does any
+    # dot stop being a single lag (read_entropy up, dist_back not pinned)?
+    "iecnn-n3-x5-p1-ln-decay-d128-w512-rr2-c-qpd": ("iecnn", lambda: iecnn(
+        "lug", True, n_passes=1, n_dots=3, d_s=96, d=128,
+        per_dot_logits=False,
+        global_read=True, spans=(8,), head_post=512, head_post_layers=5,
+        read_ln=True, head_ln=True, global_decay=True, reread=2,
+        query_from_input=True, query_per_dot=True),
+        {"lr": 2e-3, "swa": 0.99, "compile": True}),
+    "iecnn-n3-x5-p1-ln-decay-d128-w512-rr2-c-ds128-qpd": ("iecnn", lambda: iecnn(
+        "lug", True, n_passes=1, n_dots=3, d_s=128, d=128,
+        per_dot_logits=False,
+        global_read=True, spans=(8,), head_post=512, head_post_layers=5,
+        read_ln=True, head_ln=True, global_decay=True, reread=2,
+        query_from_input=True, query_per_dot=True),
+        {"lr": 2e-3, "swa": 0.99, "compile": True}),
     # --- is depth the lever, or is WIDTH? ---------------------------------
     # x5 (head_post 512) bought -0.046 bpc for +32% step time, i.e. 0.18 bpc
     # per 1k params at equal WALL clock. The head is now the most expensive
