@@ -2,6 +2,13 @@
 
 Every choice the spec did not fix. One entry per decision.
 
+> **Read bottom-up: the newest row wins.** This table is append-only history,
+> not current guidance. Where an older row says a mechanism is "next",
+> "untested" or "the remaining lever", a later row supersedes it — in
+> particular the 2026-12-10 rows that describe `k_residual` as the next arm are
+> superseded by the `k_residual` result row at the end of the table (read axis
+> closed; block-only from there).
+
 | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|
 | 2026-11-14 (agent, E6 first dispatch) | **Latent-loss lesson: `decorrelation_penalty` had TWO shape bugs (1-D `cov_ij` passed to `.diagonal()`; `std[:, :]` invalid on 1-D) that no rung ever hit because λ_c was 0.0 everywhere since E4, and its tests were `@pytest.mark.skip` stubs.** E6 turned λ_c on, and the pilot crashed on training step 1. Fixed the loss (pairwise weighted covariance via einsum + outer-product std), replaced the stubs with real tests, and added a full one-step training smoke test with ALL E6+E1 losses on (`test_one_train_step_with_all_e6_losses_on`) — the test that would have caught this before the runner. Same morning, the train.yml union-merge was found to have a shell syntax error (indented heredoc terminator swallowed `case`/`esac`) that would have failed every chained chunk's commit step; merger moved to `scripts/union_merge_csv.py` (committed, bash -n validated against the workflow). | A loss the configs can enable must have a real test AND be exercised by a training-step smoke test before dispatch; "it was in the spec and looked right" is not validation. In-workflow python heredocs are fragile — put the code in the repo where it can be linted and tested. | Trust the spec's pseudocode without executing; rejected twice now. Keep inline heredocs but flush-left terminators; rejected — YAML block scalars can't have flush-left lines, so the failure mode returns. |

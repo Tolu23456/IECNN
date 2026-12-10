@@ -60,8 +60,11 @@ Measured losses or non-movers, each with a ledger row:
 
 - **Per-dot content query** (`query_per_dot`): worse in 2 seeds at equal wall
   clock *and* equal tokens, and collapses all dots onto ~`t-1`.
+- **Per-dot key residual** (`k_residual`): worse at both comparison points, at
+  +6% step time; the learned residual does not separate the key spaces
+  (PR 1.61 → 1.67 of 16).
 - **Wider dot cell** (`ds128`): flat-to-worse — cell capacity is not the
-  constraint.
+  constraint. **All three read-side axes are now closed.**
 - **Heavy cell** (78% of MACs), **regions >1**, **messages**, **UBM at this
   scale**, **uniform `k_lag`**, **extra read heads**, **`gate_agree`**,
   **global-exact attention**, **linear-attention global read**, **spans 12/16**,

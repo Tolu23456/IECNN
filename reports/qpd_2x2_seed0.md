@@ -75,11 +75,12 @@ content-dependent, per-dot question is not a bigger function on single-domain
 next-byte data -- it collapses the committee. Combined with `ds128` (capacity
 does nothing), neither the dot's question nor its cell size is the lever.
 
-This does **not** yet close the read axis entirely. All three dots still share
+This does **not** close the read axis on its own. All three dots still share
 `w_k`/`w_v`, so they only ever differed in *what they ask*, never in *what they
-look up* (address space `~1.55`-dimensional of 16). That is the untested cell
-of the same 2x2, and the next priced arm is a per-dot low-rank **key**
-residual (see `reports/lit_scan_2026-12-10.md`, idea 1).
+look up* (address space `~1.55`-dimensional of 16). That cell was tested next as
+`k_residual` — **and it also lost** (`reports/kres_900s0.md`: +0.0050/+0.0078 at
+equal wall clock, +0.0011/+0.0023 at equal tokens, key PR 1.61 → 1.67 of 16).
+With that, the read axis is closed.
 
 ## Caveats
 
@@ -122,8 +123,13 @@ ds128-qpd 1.8422. Seed spread in the base is ~0.008.
 * No arm beats the matched base. The query axis is exhausted, and cell
   capacity is not the constraint.
 
-The remaining untested "grow the dot" axis is the shared address space:
+The remaining untested "grow the dot" axis was the shared address space:
 every dot still projects keys through one `w_k`, so the key space stays
 ~1.55-dimensional of 16 and three queries can only differ by scalar
-direction. That is exactly the measured collapse, and it is the cell the
-`k_residual` arm (`-kres8`, `-kres4`) tests next.
+direction. That is exactly the measured collapse, and it was the cell the
+`k_residual` arm (`-kres8`, `-kres4`) tested.
+
+**Update (same day): `k_residual` lost too** — see `reports/kres_900s0.md`.
++0.0050 / +0.0078 bpc at equal wall clock, +0.0011 / +0.0023 at equal tokens,
+at +6% step time, and the key participation ratio stayed 1.605 → 1.674/1.686 of
+16. The read axis is closed.

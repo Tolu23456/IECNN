@@ -76,6 +76,9 @@
   factor), which gives each dot its own address space; then SwiGLU at
   iso-param, then a signed copy gate priced offline. Cell swaps and aspect
   routing are rejected on measured/tiny-scale evidence.
+  **Superseded — see the top of this file:** the key-residual arm ran
+  (`kres900s0`) and lost; the read axis is closed and SwiGLU is now the next
+  arm.
 
 ## 2026-12-08 — what actually ran today
 

@@ -75,11 +75,15 @@ _project_keys(rows)  # models/region.py
     + U_n (V_n^T rows)   if k_residual > 0   # per-dot rank-r key residual
 ```
 
-`k_residual` is the newest mechanism (2026-12-10, `-kres8`/`-kres4` arms). It is
-zero-initialised in `U`, so step 0 is value-identical to the shared-key model.
-Its purpose is to test whether dots can differ in *what they look up*, not only
-in *what they ask*: `query_per_dot` varied only the query while all dots shared
-`w_k`, and it lost (see `DECISIONS.md`, 2026-12-10).
+`k_residual` is a **tested and rejected** mechanism (2026-12-10,
+`-kres8`/`-kres4` arms). It is zero-initialised in `U`, so step 0 is
+value-identical to the shared-key model. Its purpose was to test whether dots
+can differ in *what they look up*, not only in *what they ask*: `query_per_dot`
+varied only the query while all dots shared `w_k`, and it also lost. Both lost:
+`kres` by +0.0050/+0.0078 bpc at +6% step time, and a weight-space probe showed
+the residual learned but the key participation ratio stayed 1.61 → 1.67 of 16
+(`reports/kres_900s0.md`). The read axis is closed; the mechanism remains in the
+code as a flag-gated, off-by-default experiment.
 
 ## The block (post-pool)
 
@@ -132,8 +136,12 @@ These were measured and lost. They are also in the do-not-reopen list in
 - **Heavy cell (78% of MACs).** Replaced by the lean GRU (`lug`) cell.
 - **Per-dot content query (`query_per_dot`).** Worse in two seeds at equal wall
   clock *and* equal tokens, and collapses all dots onto ~`t-1`.
+- **Per-dot key residual (`k_residual`).** Worse at equal wall clock and equal
+  tokens, at +6% step time; the learned residual does not separate the key
+  spaces (PR 1.61 → 1.67 of 16). The last read-side lever.
 - **Wider dot cell (`ds128`).** Flat-to-worse: cell capacity is not the
-  constraint.
+  constraint. Together with the two rows above, **every read-side axis is
+  closed**.
 - **Regions >1, messages, UBM at this scale.** Never paid at 835k.
 - **Uniform `k_lag`, extra read heads, `gate_agree`, global-exact attention,
   linear-attention global read, span 12/16, ngram bias, id lags.** All measured
