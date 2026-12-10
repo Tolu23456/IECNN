@@ -1,5 +1,9 @@
 # Phase 0 Report — Environment and layout
 
+> **Historical — superseded.** This is a 2026-11 snapshot kept for the record.
+> The live map is [`STATUS.md`](../STATUS.md); the as-built architecture is
+> [`docs/architecture.md`](../docs/architecture.md). Do not update this file.
+
 **Date:** 2026-11-01. **Status:** done, with one environment deviation (CPU-only tier).
 
 ## What this means for IECNN (plain English)

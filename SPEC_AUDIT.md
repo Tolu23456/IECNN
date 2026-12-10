@@ -1,5 +1,9 @@
 # Spec vs build audit — 2026-11-14
 
+> **Historical — superseded.** This is a 2026-11 snapshot kept for the record.
+> The live map is [`STATUS.md`](STATUS.md); the as-built architecture is
+> [`docs/architecture.md`](docs/architecture.md). Do not update this file.
+
 Source: `spec/IECNN_FULL_SPEC.md` (files 00–08). Status marks: ✅ built + tested, 🟡 partial, ❌ not built, ⬜ stub (file exists but empty).
 
 ## 1. What we've built (inventory)

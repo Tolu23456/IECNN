@@ -1,5 +1,10 @@
 # Why the IECNN is behind a plain transformer — full mechanism comparison
 
+> **Historical analysis (2026-11-18).** The numbers are from the old
+> 1.7M `e11b` lane and are **not** comparable with the current 90/5 split.
+> The mechanism diagnosis still holds and is why the current model is lean.
+> Current architecture: [`architecture.md`](architecture.md).
+
 Written 2026-11-18. Every number below is measured in this repo (results/*.csv,
 run logs); every mechanism claim is backed by the file/line cited.
 

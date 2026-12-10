@@ -1,5 +1,9 @@
 # IECNN-Lite: where the compute went, and what replaced it
 
+> **Historical analysis (2026-11-18).** The compute accounting is still the
+> reason the current work targets the block, but the toy arm names/numbers are
+> from the old lane. Current architecture: [`architecture.md`](architecture.md).
+
 Status: implementation complete, toy A/B measured (numbers below), full-scale
 runs unaffected (every new knob defaults to the old behaviour).
 

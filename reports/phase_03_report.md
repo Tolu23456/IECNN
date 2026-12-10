@@ -1,5 +1,9 @@
 # Phase 3 report — the core IECNN (dots, memory, regions, consensus, messages)
 
+> **Historical — superseded.** This is a 2026-11 snapshot kept for the record.
+> The live map is [`STATUS.md`](../STATUS.md); the as-built architecture is
+> [`docs/architecture.md`](../docs/architecture.md). Do not update this file.
+
 Commit range `0f1d5d2..d31f22a` (+ later timing fixes). Date: 2026-11-01/02.
 
 ## 1. What was built

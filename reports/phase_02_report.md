@@ -1,5 +1,9 @@
 # Phase 2 report — baselines, training loop, bpc kernel, and the compute ladder
 
+> **Historical — superseded.** This is a 2026-11 snapshot kept for the record.
+> The live map is [`STATUS.md`](../STATUS.md); the as-built architecture is
+> [`docs/architecture.md`](../docs/architecture.md). Do not update this file.
+
 Status: **complete**. All Phase 2 tests pass (13 + 1 new regression test).
 Authoritative timings below are **measured on GitHub Actions**, not locally:
 from 2026-11-01 training and timing runs never execute on the local machine

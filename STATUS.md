@@ -1,5 +1,28 @@
 # IECNN status — 2026-12-06
 
+## 2026-12-10 — the read axis is closed; block-only from here
+
+* **Ran (`iecnn-kres900s0-gpu`, seed 0, clean `DRY 3/3`, step-0 loss 5.616 on
+  all arms, `MARK_S=450`)**: per-dot low-rank **key** residual against the
+  matched `x5-rr2-c`. `bpc@eqtok` at the common 251.07M tokens: base **1.8968**;
+  `kres8` 1.8979 (**+0.0011**); `kres4` 1.8991 (+0.0023). At equal wall clock:
+  base 1.8408, `kres8` 1.8458 (**+0.0050**), `kres4` 1.8486 (+0.0078). The
+  per-dot key read also costs **+6% step time** (0.0277 -> 0.0294 s/step), so a
+  per-token tie would still be a wall-clock loss.
+* **The falsifier fired.** A stdlib weight-space probe
+  (`scripts/probe_key_geometry.py`) shows the residual *did* learn (14-17% of
+  `||w_k||` on dot 0, near-orthogonal residuals), but the key participation
+  ratio stays **1.605 -> 1.674/1.686 of 16** and the between-dot key difference
+  spans only **1.17-1.36 of 3** directions. In-session pointer geometry is
+  unchanged (`distinct_per_pos` 2.91/2.87/2.88).
+* **Verdict: the read axis is CLOSED.** All three ways to grow a dot have now
+  failed -- what it asks (`qpd`), how much cell it has (`ds128`), what it looks
+  up (`kres`). A dot is a lag reader: a few nearly-parallel directions over a
+  shared window, with a ~2.9/3 effective committee. Commit to **Option A,
+  block-only**: SwiGLU at 2/3 width (iso-param/iso-MAC) next, then a
+  signed/abstaining copy gate priced offline. Report:
+  `reports/kres_900s0.md`; ledger row in `DECISIONS.md`.
+
 ## 2026-12-10 — dot-function experiment in flight
 
 * **`query_per_dot` added**: each dot owns a separate `d x d_q` content-query
@@ -29,14 +52,16 @@
   the read in both); `ds128` is not a win; `ds128-qpd` is a tie. **No arm
   beats base: the query axis is exhausted and cell capacity is not the
   constraint.**
-* **Running (`iecnn-kres900s0-gpu`, seed 0)**: the last untested "grow the
-  dot" axis -- a per-dot low-rank **key** residual (`k_residual`, rank 8 and
-  4, zero-init U, +3,456/+1,728 params, applied in both the window and the
-  global prefix read) against the matched `x5-rr2-c`. Three arms, `MARK_S=450`
-  for an equal-token read. This is the falsifier: if it is flat and the key
-  participation ratio stays ~1.5, the read axis is closed for good.
+* **Ran (`iecnn-kres900s0-gpu`, seed 0)** — superseded by the result at the top
+  of this file: it did not pay. The pre-registration below is kept for the
+  record. The last untested "grow the dot" axis -- a per-dot low-rank **key**
+  residual (`k_residual`, rank 8 and 4, zero-init U, +3,456/+1,728 params,
+  applied in both the window and the global prefix read) against the matched
+  `x5-rr2-c`. Three arms, `MARK_S=450` for an equal-token read. This was the
+  falsifier: if it is flat and the key participation ratio stays ~1.5, the read
+  axis is closed for good.
 * **GPU: ~1.5 h left after seed 1** (refresh Sat 2026-12-12 00:00 UTC); the
-  kres kernel costs ~55 min.
+  kres kernel used ~47 min of it.
 * **Independent audit (read-only, no torch)**: found and fixed a P0 in the
   shared content-query fast path (`0855307`); four silent-no-op flag
   combinations now raise; `suffix_copy>=8` is refused; the legacy
