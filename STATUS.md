@@ -11,13 +11,22 @@
   (keeps `/kaggle/working` lean), refuses a checkout that lacks the mechanism,
   and bounds the timed run in the *driver* (`run_bounded`), not only inside
   the arm. Covered by `tests/test_preflight.py`.
-* **Queued (`iecnn-qpd900s0-gpu`, one kernel, seed 0)**: the 2x2 against the
-  matched `x5-rr2-c` control -- base, `qpd`, `ds128`, `ds128+qpd` -- 900 s
-  each on the canonical 90/5 split. Read is pre-registered in `DECISIONS.md`
-  (bpc vs seed noise, read geometry, per-dot `alone_bpc`, and the
-  capacity-vs-read split). Seed 1 follows only after seed 0 lands.
-* **GPU: 3.83 h left** (refresh Sat 2026-12-12 00:00 UTC); no other kernel
-  running or queued.
+* **Ran (`iecnn-qpd900s0-gpu`, seed 0, clean: `DRY 4/4`, no slow-gate
+  abort, four RESULT rows)**: the 2x2 against the matched `x5-rr2-c`
+  control -- base, `qpd`, `ds128`, `ds128+qpd` -- 900 s each on the
+  canonical 90/5 split. Equal-wall-clock `bpc_final` and geometry in
+  `reports/qpd_2x2_seed0.md`. Headline: `qpd` is **worse** (`+0.0136` bpc)
+  and its read **collapses toward one lag** (`distinct_per_pos` 2.9 -> 2.43;
+  `dot_dist_back` `[4.33,1.97,0.07]` -> `[1.11,1.26,0.23]`); `ds128` is
+  within noise (`+0.0015`). The session ran with `MARK_S=0`, so there is no
+  `bpc@eqtok`, and the arms differ by up to 5.9% in tokens -- `ds128`/
+  `ds128+qpd` are **not** resolved at equal wall clock.
+* **Running (`iecnn-qpd900s1-gpu`, seed 1)**: same four arms, `MARK_S=450`
+  so the summary gets a genuine `bpc@eqtok` at the 250.48M-token floor --
+  the token-confound fix and the second seed. Pushed only after seed 0
+  completed; one kernel at a time.
+* **GPU: ~2.6 h left before seed 1** (refresh Sat 2026-12-12 00:00 UTC);
+  seed 1 costs ~1.1 h.
 * **Independent audit (read-only, no torch)**: found and fixed a P0 in the
   shared content-query fast path (`0855307`); four silent-no-op flag
   combinations now raise; `suffix_copy>=8` is refused; the legacy
