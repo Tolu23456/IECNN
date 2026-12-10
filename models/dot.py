@@ -1054,9 +1054,13 @@ class DotPopulation(nn.Module):
                     # content-dependent query: q_t = q_n + W x_t. Zero-init
                     # of W, so this starts exactly as the static-query model
                     # and can only move away from it if it pays.
-                    qa = (self._sel(round_idx, self.q).view(1, n, self.d_q)
-                          + _q_add_bcast(q_add, b, t, n, self.d_q)
-                          .reshape(f, n, self.d_q))
+                    # Add in 4-D and reshape AFTER broadcasting: a shared
+                    # q_add is [B,T,1,d_q], and reshaping it straight to
+                    # [B*T,N,d_q] changes the element count (RuntimeError)
+                    # whenever N>1.
+                    qa = (self._sel(round_idx, self.q).view(1, 1, n, self.d_q)
+                          + _q_add_bcast(q_add, b, t, n, self.d_q))
+                    qa = qa.reshape(f, n, self.d_q)
                     scores = torch.einsum("fwj,fnj->fnw", wk, qa)       # [f, N, w]
                 else:
                     # one GEMM: [f*w, d_q] @ [d_q, N] -> [f, w, N]

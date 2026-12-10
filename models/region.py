@@ -138,6 +138,21 @@ class Region(nn.Module):
         # channel has participation ratio 1.55 of 16 and a dot reads one
         # effective slot, because a STATIC query is a single question.
         self.query_per_dot = bool(m.get("query_per_dot", False))
+        # Both content-query flags are silently dropped by two read branches:
+        # dynamic_query builds q_dyn and never adds q_add, and the multi-head
+        # branch requires q_add is None. Refuse the combination instead of
+        # training an arm whose name promises a mechanism it does not run.
+        if self.q_from_input or self.query_per_dot:
+            if int(m.get("read_heads", 1)) > 1:
+                raise ValueError(
+                    "query_from_input/query_per_dot is incompatible with "
+                    "read_heads>1: the multi-head read branch requires "
+                    "q_add is None and would silently ignore the content "
+                    "query")
+            if self.dynamic_query:
+                raise ValueError(
+                    "query_from_input/query_per_dot is incompatible with "
+                    "dynamic_query: the dynamic-query branch ignores q_add")
         if self.query_per_dot:
             self.w_qi = nn.Parameter(
                 torch.zeros(self.d, self.n_dots * self.d_q))
@@ -416,6 +431,14 @@ class Region(nn.Module):
         # scale is currently whatever the pooled dot state happens to be.
         self.read_ln = nn.LayerNorm(d) if m.get("read_ln", False) else None
         self.head_ln = nn.LayerNorm(d) if m.get("head_ln", False) else None
+        # _forward_prob builds its read from RAW rows and has no hidden head,
+        # so it would silently ignore both flags. Refuse the combination
+        # instead of training an arm whose name promises a mechanism.
+        if (self.head_mode != "hidden"
+                and (self.read_ln is not None or self.head_ln is not None)):
+            raise ValueError(
+                "read_ln/head_ln are only implemented in head_mode='hidden'; "
+                f"head_mode={self.head_mode!r} would silently ignore them")
         # interleave: the transformer-block structure the dots were missing.
         # A transformer re-MIXES positions at every layer (attention -> MLP ->
         # attention); this model mixed once, then stacked MLPs, which is

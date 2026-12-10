@@ -106,12 +106,15 @@ sh(["git", "log", "--oneline", "-1"])
 # PUBLISHED dir must stay lean: on 2026-12-09 a clone-sized /kaggle/working
 # (5,500 files) made page 0 of the output listing take >260 s and the results
 # were unrecoverable. Both checks are mechanical (scripts/preflight.py).
+# The mechanism check is CONDITIONAL on the arm names so this emitter stays
+# reusable for non-query experiments.
 sys.path.insert(0, REPO_DIR)
-from scripts.preflight import preflight, require_lean_workdir, run_bounded
-preflight(REPO_DIR,
-          required=[("scripts/ab_small.py", "query_per_dot"),
-                    ("models/region.py", "query_per_dot")],
-          working=W, max_files=100)
+from scripts.preflight import preflight, run_bounded
+_need = [("scripts/preflight.py", "def run_bounded")]
+if any("qpd" in a for a in ARMS.split(",")):
+    _need += [("scripts/ab_small.py", "query_per_dot"),
+              ("models/region.py", "query_per_dot")]
+preflight(REPO_DIR, required=_need, working=W, max_files=100)
 
 sh([sys.executable, "-c",
     "import torch; p=torch.cuda.get_device_properties(0); "

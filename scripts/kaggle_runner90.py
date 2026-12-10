@@ -53,7 +53,9 @@ N_TRAIN = 90_000_000
 VAL_OFF = 90_000_000
 N_VAL = 5_000_000
 
-W = "/kaggle/working"
+W = "/kaggle/working"          # publish ONLY results + ckpt here
+REPO_DIR = "/tmp/iecnn"        # clone OUTSIDE the output dir: listing stays small
+DATA = "/tmp/iecnn_data"
 REPO = "https://github.com/Tolu23456/IECNN.git"
 
 
@@ -64,22 +66,29 @@ def sh(cmd, **kw):
 
 def main() -> int:
     os.makedirs(W, exist_ok=True)
-    os.chdir(W)
-    if not os.path.isdir("IECNN"):
-        sh(["git", "clone", "--depth", "1", REPO, "IECNN"], check=True)
-    os.chdir("IECNN")
+    os.makedirs(DATA, exist_ok=True)
+    if not os.path.isdir(REPO_DIR):
+        sh(["git", "clone", "--depth", "1", REPO, REPO_DIR], check=True)
+    os.chdir(REPO_DIR)
     sh(["git", "pull", "--ff-only", "origin", "main"], check=False)
     sh(["git", "log", "--oneline", "-1"])
+
+    # Same three guards as scripts/mk_kernel.py (2026-12-09 post-mortem):
+    # the checkout must contain the fix, the PUBLISHED dir must stay lean,
+    # and the timed run is bounded in the driver, not only inside the arm.
+    sys.path.insert(0, REPO_DIR)
+    from scripts.preflight import preflight, run_bounded
+    preflight(REPO_DIR, working=W, max_files=100)
 
     sh([sys.executable, "-c",
         "import torch; p=torch.cuda.get_device_properties(0); "
         "print('GPU', torch.cuda.get_device_name(0), p.total_memory//2**30, 'GiB', "
         "'torch', torch.__version__)"])
 
-    tr_path = os.path.join(W, "enwik_train.txt")
-    va_path = os.path.join(W, "enwik_val.txt")
+    tr_path = os.path.join(DATA, "enwik_train.txt")
+    va_path = os.path.join(DATA, "enwik_val.txt")
     if not (os.path.exists(tr_path) and os.path.exists(va_path)):
-        zpath = os.path.join(W, "enwik8.zip")
+        zpath = os.path.join(DATA, "enwik8.zip")
         if not os.path.exists(zpath):
             for url in ("http://mattmahoney.net/dc/enwik8.zip",
                         "https://mattmahoney.net/dc/enwik8.zip"):
@@ -141,7 +150,7 @@ def main() -> int:
     dry_env["ARM_DRY"] = "1"
     dry_env["ARM_SLOW_GATE"] = "0"
     d = subprocess.run([sys.executable, "-u", "scripts/ab_small.py", "1", ARMS],
-                       env=dry_env, cwd=os.path.join(W, "IECNN"),
+                       env=dry_env, cwd=REPO_DIR,
                        capture_output=True, text=True)
     print(d.stdout[-20000:], flush=True)
     print(d.stderr[-8000:], flush=True)
@@ -154,16 +163,23 @@ def main() -> int:
                     + "\n")
         return 1
 
-    proc = subprocess.run(
-        [sys.executable, "-u", "scripts/ab_small.py", BUDGET, ARMS],
-        env=env, cwd=os.path.join(W, "IECNN"))
+    # Bounded in the DRIVER: the 2026-12-09 anchor overran because only the
+    # arm held a bound, and the arm that lacked one ran 11.8 h.
+    hard = int(float(BUDGET)) * len(names) + 1200
+    try:
+        rc = run_bounded(
+            [sys.executable, "-u", "scripts/ab_small.py", BUDGET, ARMS],
+            hard, env=env)
+    except SystemExit as e:
+        print("=== TIMED RUN OVERRAN", e, flush=True)
+        rc = 3
 
     out = os.path.join(W, f"results_{TAG}.jsonl")
     with open(out, "a") as f:
         f.write(json.dumps({"tag": TAG, "arms": ARMS, "budget": BUDGET,
-                            "exit": proc.returncode}) + "\n")
-    print("=== TIMED EXIT", proc.returncode, flush=True)
-    return proc.returncode
+                            "exit": rc}) + "\n")
+    print("=== TIMED EXIT", rc, flush=True)
+    return rc
 
 
 if __name__ == "__main__":

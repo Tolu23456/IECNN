@@ -50,13 +50,26 @@ def test_mk_kernel_emits_a_bounded_outside_clone(tmp_path) -> None:
     out = tmp_path / "kernel"
     subprocess.run(
         [sys.executable, os.path.join(repo, "scripts/mk_kernel.py"),
-         "t", "60", "armA,armB", "0", "100", "50", "10", "0", "0", str(out)],
+         "t", "60", "iecnn-x-qpd,armB", "0", "100", "50", "10", "0", "0",
+         str(out)],
         check=True, cwd=repo)
     src = (out / "iecnn_gpu.py").read_text()
     assert 'REPO_DIR = "/tmp/iecnn"' in src          # clone outside /kaggle
     assert "hard = int(float(BUDGET)) * len(names) + 1200" in src
     assert "run_bounded(" in src                      # driver-side bound
     assert "query_per_dot" in src                     # refuses a stale checkout
+    assert 'any("qpd" in a for a in ARMS.split(","))' in src  # conditional
+
+
+def test_legacy_runner_carries_the_same_guards() -> None:
+    """kaggle_runner90.py is the old duplicate driver; it must not regress."""
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(repo, "scripts/kaggle_runner90.py")) as f:
+        src = f.read()
+    assert 'REPO_DIR = "/tmp/iecnn"' in src
+    assert "run_bounded(" in src
+    assert "preflight(REPO_DIR" in src
+    assert 'cwd=os.path.join(W, "IECNN")' not in src
 
 
 def test_preflight_checks_every_file_and_returns_a_commit(tmp_path) -> None:
