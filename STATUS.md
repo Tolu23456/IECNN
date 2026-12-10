@@ -19,9 +19,12 @@
   failed -- what it asks (`qpd`), how much cell it has (`ds128`), what it looks
   up (`kres`). A dot is a lag reader: a few nearly-parallel directions over a
   shared window, with a ~2.9/3 effective committee. Commit to **Option A,
-  block-only**: SwiGLU at 2/3 width (iso-param/iso-MAC) next, then a
-  signed/abstaining copy gate priced offline. Report:
-  `reports/kres_900s0.md`; ledger row in `DECISIONS.md`.
+  block-only**. Revised order: (1) SwiGLU at 2/3 width (iso-param/iso-MAC);
+  (2) dot dropout / expert pressure, judged on `alone_bpc`; (3) signed copy
+  gate, priced **offline** with a pre-registered >=0.002 out-of-fold delta
+  against a re-solved unsigned gate; then MoD, then a ~3-scalar per-dot horizon
+  bias. Report: `reports/kres_900s0.md`; ledger row + new order in
+  `DECISIONS.md`.
 
 ## 2026-12-10 — dot-function experiment in flight
 
