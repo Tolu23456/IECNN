@@ -41,6 +41,7 @@ import torch
 import torch.nn.functional as F
 
 from models.baselines import build_transformer_baseline
+from models.dot import _q_add_bcast
 from models.iecnn import build_iecnn
 from models.memory import region1_rows
 
@@ -149,9 +150,26 @@ def main() -> None:
             wsum += w.sum(0).cpu()
             wsq += (w ** 2).sum(0).cpu()
             rows = region1_rows(model.embed(x))
-            wk, _wv, valid = reg._window_memory(rows, x.device)
-            q = dots._sel(0, dots.q)
-            sc = torch.einsum("bfwj,nj->bfnw", wk, q) / math.sqrt(dots.d_q)
+            # Replicate the read the model ACTUALLY makes: read_ln'd rows for
+            # both projection and query (global arms), and the content term
+            # when the arm has one. The pre-2026-12-10 audit used raw rows and
+            # the static query, so it could not see `query_per_dot` at all.
+            r_in = (reg.read_ln(rows) if getattr(reg, "read_ln", None)
+                    is not None else rows)
+            ka = va = None
+            if getattr(reg, "global_read", False):
+                ka, va = reg._full_kv(r_in)
+            wk, _wv, valid = reg._window_memory(rows, x.device, 0, ka, va)
+            q0 = dots._sel(0, dots.q)
+            qa = reg._query_add(r_in)
+            if qa is not None:
+                b_, t_ = x.shape
+                qv = q0.view(1, 1, n, dots.d_q) + _q_add_bcast(
+                    qa, b_, t_, n, dots.d_q)
+                sc = torch.einsum("bfwj,bfnj->bfnw", wk, qv)
+            else:
+                sc = torch.einsum("bfwj,nj->bfnw", wk, q0)
+            sc = sc / math.sqrt(dots.d_q)
             sc = sc.masked_fill(~valid[None, :, None, :], float("-inf"))
             if getattr(dots, "no_lag0", False) and wk.shape[2] > 1:
                 sc = sc.masked_fill(

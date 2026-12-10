@@ -1,5 +1,24 @@
 # IECNN status — 2026-12-06
 
+## 2026-12-10 — dot-function experiment in flight
+
+* **`query_per_dot` added**: each dot owns a separate `d x d_q` content-query
+  projection instead of sharing one (`query_from_input`). Zero-init, so the
+  flags-off model and step 0 are bit-identical; +6,144 params at the frontier.
+  Tests in `tests/test_query_per_dot.py` (bit-identity, shape, per-dot
+  disagreement, param delta, every dot's query slice gets gradient).
+* **Kernel hygiene hardened again**: `mk_kernel.py` now clones into `/tmp`
+  (keeps `/kaggle/working` lean), refuses a checkout that lacks the mechanism,
+  and bounds the timed run in the *driver* (`run_bounded`), not only inside
+  the arm. Covered by `tests/test_preflight.py`.
+* **Queued (`iecnn-qpd900s0-gpu`, one kernel, seed 0)**: the 2x2 against the
+  matched `x5-rr2-c` control -- base, `qpd`, `ds128`, `ds128+qpd` -- 900 s
+  each on the canonical 90/5 split. Read is pre-registered in `DECISIONS.md`
+  (bpc vs seed noise, read geometry, per-dot `alone_bpc`, and the
+  capacity-vs-read split). Seed 1 follows only after seed 0 lands.
+* **GPU: 3.83 h left** (refresh Sat 2026-12-12 00:00 UTC); no other kernel
+  running or queued.
+
 ## 2026-12-08 — what actually ran today
 
 * **The 360 s screen is dead (2026-12-09), and it measured no GO.** The worker

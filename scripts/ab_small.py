@@ -2118,9 +2118,26 @@ def pointer_audit(model) -> dict:
     i = torch.randint(0, train.numel() - T - 1, (8,), generator=g)
     x = torch.stack([train[j:j + T] for j in i]).to(DEV).long()
     rows = region1_rows(model.embed(x))
-    wind_k, _wv, valid = r._window_memory(rows, x.device)
-    q = r.dots._sel(0, r.dots.q)
-    scores = torch.einsum("bfwj,nj->bfnw", wind_k, q) / math.sqrt(r.d_q)
+    # Replicate the read the model actually makes (read_ln'd rows + the content
+    # query when the arm has one). Before 2026-12-10 this audit used raw rows
+    # and the static query, so a `query_per_dot` arm's new term was invisible.
+    r_in = (r.read_ln(rows) if getattr(r, "read_ln", None) is not None
+            else rows)
+    ka = va = None
+    if getattr(r, "global_read", False):
+        ka, va = r._full_kv(r_in)
+    wind_k, _wv, valid = r._window_memory(rows, x.device, 0, ka, va)
+    nd = r.dots.N
+    q0 = r.dots._sel(0, r.dots.q)
+    qa = r._query_add(r_in)
+    if qa is not None:
+        from models.dot import _q_add_bcast
+        b_, t_ = x.shape
+        qv = q0.view(1, 1, nd, r.d_q) + _q_add_bcast(qa, b_, t_, nd, r.d_q)
+        scores = torch.einsum("bfwj,bfnj->bfnw", wind_k, qv)
+    else:
+        scores = torch.einsum("bfwj,nj->bfnw", wind_k, q0)
+    scores = scores / math.sqrt(r.d_q)
     scores = scores.masked_fill(~valid[None, :, None, :], float("-inf"))
     w = wind_k.shape[2]
     # The audit must honour no_lag0, or it reports a distance-0 read the model
