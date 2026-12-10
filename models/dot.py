@@ -655,7 +655,14 @@ class DotPopulation(nn.Module):
         # arm crashes at the first step. Scanning along dim=1 is the same
         # arithmetic with no permutes anywhere and returns the layout the
         # caller wants, so it is both faster to trace and no slower to run.
-        sc = torch.matmul(full_k, self._sel(round_idx, self.q).t())
+        q = self._sel(round_idx, self.q)                             # [N, d_q]
+        if full_k.dim() == 4:
+            # per-dot keys [B,T,N,d_q] (k_residual): each dot scores its own
+            # key stream. Still position-independent in s, so the prefix-sum
+            # trick and its O(T) cost survive unchanged.
+            sc = torch.einsum("btnd,nd->btn", full_k, q)
+        else:
+            sc = torch.matmul(full_k, q.t())                         # [B,T,N]
         sc = sc / math.sqrt(self.d_q)                                # [B, T, N]
         # Stabilise over TIME (dim=1), exactly as the [B,N,T] version did over
         # its last dim: a per-position constant cancels in the ratio either
@@ -997,7 +1004,12 @@ class DotPopulation(nn.Module):
         device = wind_k.device
         dt = wind_k.dtype
 
-        wk = wind_k.reshape(f, w, self.d_q)                              # [f, w, d_q]
+        # per-dot keys (k_residual) add an N axis: [f, w, N, d_q]; the shared
+        # read stays exactly [f, w, d_q] so flags-off is bit-identical.
+        if wind_k.dim() == 5:
+            wk = wind_k.reshape(f, w, n, self.d_q)                       # [f,w,N,d_q]
+        else:
+            wk = wind_k.reshape(f, w, self.d_q)                          # [f, w, d_q]
         wv = wind_v.reshape(f, w, self.d_v)                              # [f, 1?, w, d_v]
 
         # ---- queries + reads ---------------------------------------------
@@ -1061,7 +1073,15 @@ class DotPopulation(nn.Module):
                     qa = (self._sel(round_idx, self.q).view(1, 1, n, self.d_q)
                           + _q_add_bcast(q_add, b, t, n, self.d_q))
                     qa = qa.reshape(f, n, self.d_q)
-                    scores = torch.einsum("fwj,fnj->fnw", wk, qa)       # [f, N, w]
+                    if wk.dim() == 4:                       # per-dot keys
+                        scores = torch.einsum("fwnj,fnj->fnw", wk, qa)
+                    else:
+                        scores = torch.einsum("fwj,fnj->fnw", wk, qa)
+                elif wk.dim() == 4:
+                    # per-dot keys: each dot contracts against its own key
+                    # stream; not a single shared GEMM anymore.
+                    scores = torch.einsum("fwnj,nj->fnw", wk,
+                                          self._sel(round_idx, self.q))
                 else:
                     # one GEMM: [f*w, d_q] @ [d_q, N] -> [f, w, N]
                     scores = torch.tensordot(wk, self._sel(round_idx, self.q),

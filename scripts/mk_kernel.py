@@ -114,6 +114,9 @@ _need = [("scripts/preflight.py", "def run_bounded")]
 if any("qpd" in a for a in ARMS.split(",")):
     _need += [("scripts/ab_small.py", "query_per_dot"),
               ("models/region.py", "query_per_dot")]
+if any("kres" in a for a in ARMS.split(",")):
+    _need += [("scripts/ab_small.py", "k_residual"),
+              ("models/region.py", "_project_keys")]
 preflight(REPO_DIR, required=_need, working=W, max_files=100)
 
 sh([sys.executable, "-c",

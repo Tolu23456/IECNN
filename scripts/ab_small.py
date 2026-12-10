@@ -1519,6 +1519,28 @@ ARMS = {
         read_ln=True, head_ln=True, global_decay=True, reread=2,
         query_from_input=True, query_per_dot=True),
         {"lr": 2e-3, "swa": 0.99, "compile": True}),
+    # --- the axis query_per_dot could NOT test: the shared address space ----
+    # All three dots project keys and values through ONE w_k/w_v, so a key
+    # space of participation ratio ~1.55 of 16 can only support ~1.5 dots
+    # worth of distinct "what to look up"; different queries can only pick
+    # scalars along the same direction (measured: qpd collapses to ~t-1).
+    # k_residual gives each dot a zero-init rank-r key residual, i.e. its own
+    # address space, at +N*(d*r + d_q*r) = 3,456 params for r=8. Falsifier:
+    # <0.005 bpc AND key PR still ~1.5 => close the read axis for good.
+    "iecnn-n3-x5-p1-ln-decay-d128-w512-rr2-c-kres8": ("iecnn", lambda: iecnn(
+        "lug", True, n_passes=1, n_dots=3, d_s=96, d=128,
+        per_dot_logits=False,
+        global_read=True, spans=(8,), head_post=512, head_post_layers=5,
+        read_ln=True, head_ln=True, global_decay=True, reread=2,
+        k_residual=8),
+        {"lr": 2e-3, "swa": 0.99, "compile": True}),
+    "iecnn-n3-x5-p1-ln-decay-d128-w512-rr2-c-kres4": ("iecnn", lambda: iecnn(
+        "lug", True, n_passes=1, n_dots=3, d_s=96, d=128,
+        per_dot_logits=False,
+        global_read=True, spans=(8,), head_post=512, head_post_layers=5,
+        read_ln=True, head_ln=True, global_decay=True, reread=2,
+        k_residual=4),
+        {"lr": 2e-3, "swa": 0.99, "compile": True}),
     # --- is depth the lever, or is WIDTH? ---------------------------------
     # x5 (head_post 512) bought -0.046 bpc for +32% step time, i.e. 0.18 bpc
     # per 1k params at equal WALL clock. The head is now the most expensive
@@ -2134,7 +2156,12 @@ def pointer_audit(model) -> dict:
         from models.dot import _q_add_bcast
         b_, t_ = x.shape
         qv = q0.view(1, 1, nd, r.d_q) + _q_add_bcast(qa, b_, t_, nd, r.d_q)
-        scores = torch.einsum("bfwj,bfnj->bfnw", wind_k, qv)
+        if wind_k.dim() == 5:                       # per-dot keys (k_residual)
+            scores = torch.einsum("bfwnj,bfnj->bfnw", wind_k, qv)
+        else:
+            scores = torch.einsum("bfwj,bfnj->bfnw", wind_k, qv)
+    elif wind_k.dim() == 5:
+        scores = torch.einsum("bfwnj,nj->bfnw", wind_k, q0)
     else:
         scores = torch.einsum("bfwj,nj->bfnw", wind_k, q0)
     scores = scores / math.sqrt(r.d_q)

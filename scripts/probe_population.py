@@ -166,7 +166,12 @@ def main() -> None:
                 b_, t_ = x.shape
                 qv = q0.view(1, 1, n, dots.d_q) + _q_add_bcast(
                     qa, b_, t_, n, dots.d_q)
-                sc = torch.einsum("bfwj,bfnj->bfnw", wk, qv)
+                if wk.dim() == 5:                   # per-dot keys (k_residual)
+                    sc = torch.einsum("bfwnj,bfnj->bfnw", wk, qv)
+                else:
+                    sc = torch.einsum("bfwj,bfnj->bfnw", wk, qv)
+            elif wk.dim() == 5:
+                sc = torch.einsum("bfwnj,nj->bfnw", wk, q0)
             else:
                 sc = torch.einsum("bfwj,nj->bfnw", wk, q0)
             sc = sc / math.sqrt(dots.d_q)

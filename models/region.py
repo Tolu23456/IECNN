@@ -160,6 +160,33 @@ class Region(nn.Module):
             self.w_qi = nn.Parameter(torch.zeros(self.d, self.d_q))
         else:
             self.w_qi = None
+        # k_residual: give each dot its OWN key address space. A rank-r
+        # residual on the shared w_k: k_n(x) = w_k(x) + U_n (V_n^T x), with
+        # U_n zero-initialised, so flags-off (and step 0) are value-identical
+        # to the shared-key model. This is the axis `query_per_dot` could not
+        # test: the dots still shared w_k/w_v, so different questions landed
+        # in the same ~1.5-dim key space. The residual is exactly 0 at step 0.
+        self.k_residual = int(m.get("k_residual", 0) or 0)
+        if self.k_residual > 0:
+            # Only `_project_keys` and the two prefix-read paths are wired for
+            # per-dot keys; everything else would silently read shared keys
+            # and mislabel the arm, so refuse those combinations.
+            if not bool(m.get("fast_dot_math", True)):
+                raise ValueError(
+                    "k_residual needs fast_dot_math=True; the reference dot "
+                    "path is not wired for per-dot keys")
+            if self.dynamic_query:
+                raise ValueError(
+                    "k_residual is incompatible with dynamic_query")
+            if int(m.get("read_heads", 1)) > 1:
+                raise ValueError(
+                    "k_residual is incompatible with read_heads>1")
+            if bool(m.get("global_linear", False)):
+                raise ValueError(
+                    "k_residual is incompatible with global_linear")
+            if bool(m.get("global_exact", False)):
+                raise ValueError(
+                    "k_residual is incompatible with global_exact")
         # q_shift: which row the per-position query is built from.
         #  0 = the current row (query_from_input as it always was: "address the
         #      prefix with what I am"), which is still TYPE-level — it cannot
@@ -607,6 +634,21 @@ class Region(nn.Module):
                 d_s, 16, self.n_dots, radius=2,
                 dropout=float(m.get("message_dropout", 0.2)))
 
+        # Appended LAST and drawn from a private generator so the extra random
+        # factor never shifts the init of the shared trunk: a k_residual arm
+        # and its control then start from identical weights, and only the new
+        # mechanism differs. U is zero, so the residual is exactly 0 at step 0.
+        if self.k_residual > 0:
+            g = torch.Generator().manual_seed(5000 + region_index)
+            self.w_kr_v = nn.Parameter(
+                torch.randn(self.n_dots, self.d, self.k_residual,
+                            generator=g) / math.sqrt(self.d))
+            self.w_kr_u = nn.Parameter(
+                torch.zeros(self.n_dots, self.d_q, self.k_residual))
+        else:
+            self.w_kr_v = None
+            self.w_kr_u = None
+
     # ------------------------------------------------------------------
     def _window_offsets(self, device, pass_idx: int = 0) -> torch.Tensor:
         """Slot -> position offset. Slot span-1 is always the current token.
@@ -734,6 +776,21 @@ class Region(nn.Module):
             return h.matmul(self.w_head)
         return h.matmul(emb_table.t())
 
+    def _project_keys(self, r: torch.Tensor) -> torch.Tensor:
+        """Shared key projection plus an optional per-dot low-rank residual.
+
+        Off: exactly ``self.w_k(r)`` [B, T, d_q] (bit-identical). On:
+        ``[B, T, N, d_q]`` = ``w_k(r)[:, :, None] + U_n (V_n^T r)``. U is
+        zero at init, so the residual is exactly 0 and step 0 matches the
+        shared-key model.
+        """
+        k = self.w_k(r)                                          # [B, T, d_q]
+        if self.k_residual <= 0:
+            return k
+        a = torch.einsum("btd,ndr->btnr", r, self.w_kr_v)        # [B,T,N,r]
+        res = torch.einsum("btnr,njr->btnj", a, self.w_kr_u)     # [B,T,N,d_q]
+        return k.unsqueeze(2) + res                              # [B,T,N,d_q]
+
     def _full_kv(self, rows: torch.Tensor):
         """Keys/values for the GLOBAL read: one row per position, no window.
 
@@ -747,7 +804,7 @@ class Region(nn.Module):
                                dim=1)
         else:
             rows_k = rows
-        return self.w_k(rows_k), self.w_v(rows)
+        return self._project_keys(rows_k), self.w_v(rows)
 
     def _window_memory(self, rows: torch.Tensor, device, pass_idx: int = 0,
                        k_all: torch.Tensor | None = None,
@@ -759,7 +816,7 @@ class Region(nn.Module):
         window read — one GEMM pair serves both).
         """
         if k_all is None:
-            k_all = self.w_k(rows)                   # [B, T, d_q]
+            k_all = self._project_keys(rows)         # [B,T,d_q] or [B,T,N,d_q]
         if v_all is None:
             v_all = self.w_v(rows)                   # [B, T, d_v]
         offs = self._window_offsets(device, pass_idx)
@@ -767,12 +824,25 @@ class Region(nn.Module):
         # gather does not branch on tensor data (see gather_windows).
         plain = (self.window_mode == "contiguous"
                  or (self.window_mode == "bands" and pass_idx <= 0))
-        wind_k_raw, valid = gather_windows(k_all, self.span, offs, plain)
+        # Per-dot keys carry an extra N axis [B,T,N,d_q]; flatten it for the
+        # (T-axis) gather and restore it afterwards.
+        per_dot = k_all.dim() == 4
+        if per_dot:
+            b_, t_, nn, dq = k_all.shape
+            k_flat = k_all.reshape(b_, t_, nn * dq)
+        else:
+            k_flat = k_all
+        wind_k_raw, valid = gather_windows(k_flat, self.span, offs, plain)
+        if per_dot:
+            wind_k_raw = wind_k_raw.reshape(b_, t_, self.span, nn, dq)
         wind_v, _ = gather_windows(v_all, self.span, offs, plain)
         # slot i holds position t + offs[i]; relative distance = -offs[i]
         dist_idx = (-offs).clamp_min(0)
         rel = self.rel_emb(dist_idx)                 # [w, d_q], distance 0 at t
-        wind_k = wind_k_raw + rel[None, None]
+        if per_dot:
+            wind_k = wind_k_raw + rel[None, None, :, None, :]
+        else:
+            wind_k = wind_k_raw + rel[None, None]
         return wind_k, wind_v, valid.to(device)
 
     # ------------------------------------------------------------------
