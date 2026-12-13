@@ -1186,6 +1186,10 @@ ARMS = {
         global_read=True, spans=(8,)), {"lr": 2e-3, "swa": 0.99}),
     "tf-d192-l6": ("transformer", lambda: tf(192, 4, 6), {"swa": 0.995}),
     "tf-d128-l4": ("transformer", lambda: tf(128, 4, 4), {"swa": 0.995}),
+    # 0.83x-capacity anchor: compiled like tf-swa-c so the capacity comparison
+    # is a harness property, not an architecture one (pre-registered 2026-12-11).
+    "tf-d128-l3-c": ("transformer", lambda: tf(128, 4, 3),
+                     {"swa": 0.995, "compile": True}),
     # --- cross-position state carry (2026-11-18) ------------------------
     # The cell has always RESET to the learned s0 at every position, so the
     # dots are a per-position committee and all temporal structure lives in
