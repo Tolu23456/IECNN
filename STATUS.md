@@ -1,4 +1,27 @@
-# IECNN status — 2026-12-06
+# IECNN status — 2026-12-13
+
+## 2026-12-13 — `sc3ev` confirm: primary passes, capacity anchor wins
+
+* **Ran the pre-registered confirm session on both seeds** (`iecnn-sc3ev-confirm-s0-gpu`,
+  `-s1-gpu`; checkout `85a41be`, T4, `data_fp a23bcd55c7/afc1109404`,
+  clean `DRY 4/4`, 900 s/arm, `MARK_S=450`). Arms: `tf-swa-c`,
+  `tf-d128-l3-c`, copy-shut `x5-rr2-c`, `x5-rr2-c-sc3ev`.
+* **Primary PASS**: `sc3ev - tf-swa-c` = **-0.0296 / -0.0245** at equal wall
+  clock (**-0.0720 / -0.0647** at the common token floor). Third session in
+  the same direction; the windowed-copy read reproduces.
+* **Control PASS**: copy-shut `- tf-swa-c` = **+0.0468 / +0.0459**, so the
+  session is comparable.
+* **Capacity prediction FAILED**: `tf-d128-l3-c` (691,840 params, **0.83x** the
+  dot arm) beats `tf-swa-c` by **0.0958 / 0.0847** despite ~20% fewer tokens,
+  and beats `sc3ev` by **+0.0662 / +0.0602** at equal wall clock and
+  **+0.0428 / +0.0399** at equal tokens. The dot arm's step is also 25-27%
+  slower (0.0278 vs 0.0223 s/step).
+* **Verdict**: the gap is **capacity/parameter efficiency**, not the copy read
+  and not throughput. Per the pre-registration, `tf-d128-l3-c` becomes the
+  honest comparator and the claim narrows to **"beats the 408k 1x anchor"**;
+  the earlier "target met" was against an under-parameterized `tf-swa-c`.
+* Report `reports/sc3ev_confirm_2seed.md`; ledger row appended; checkpoints and
+  logs retained under `checkpoints/sc3ev-confirm-s0/` and `-s1/` (gitignored).
 
 ## 2026-12-10 — the read axis is closed; block-only from here
 
