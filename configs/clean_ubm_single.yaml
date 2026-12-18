@@ -11,6 +11,13 @@ ubm:
 
 model:
   kind: iecnn
+  # Research-medium capacity: each dot has a 192-wide recurrent state, a
+  # 48-wide private key/query space, and a 96-wide private value space.
+  # These are explicit so a clean result cannot inherit a smaller profile.
+  d: 192
+  d_q: 48
+  d_v: 96
+  d_s: 192
   n_dots: 4
   n_regions: 1
   spans: [64]
@@ -25,8 +32,9 @@ model:
   carry_chunk: 8
   head_mode: prob
   per_dot_logits: true
-  head_post: 256
+  head_post: 384
   head_post_layers: 2
+  in_ln: true
   clean_mode: true
   independent_dots: true
   suffix_copy: 0

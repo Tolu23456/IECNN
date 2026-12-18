@@ -61,6 +61,20 @@ class Region(nn.Module):
         self.clean_mode = bool(m.get("clean_mode", False))
         self.independent_dots = bool(m.get("independent_dots", False))
         if self.clean_mode:
+            # A clean result must give every dot enough representational room
+            # to learn temporal structure, not merely pass shape checks. These
+            # conservative floors define the research lane; smaller cells
+            # belong in explicit ablation configurations.
+            minimums = {"d": 128, "d_q": 32, "d_v": 64, "d_s": 128}
+            actuals = {"d": d, "d_q": d_q, "d_v": d_v, "d_s": d_s}
+            undersized = [
+                f"{name}={actuals[name]}<{minimums[name]}"
+                for name in minimums if actuals[name] < minimums[name]
+            ]
+            if undersized:
+                raise ValueError(
+                    "clean_mode requires research-capacity dot dimensions: "
+                    + ", ".join(undersized))
             # The clean lane is deliberately strict: it must learn from UBM
             # representations and causal learned memory, never from an exact
             # identity/pointer channel or a hand-built residual shortcut.

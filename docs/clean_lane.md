@@ -20,6 +20,53 @@ specialists without exact-copy or token-identity shortcuts.
 - No dot is assigned a human role. Specialization is encouraged only through
   `training.lambda_s`, a label-free objective that combines state
   orthogonality, balanced average usage, and position-varying routing.
+- The committed single-region baseline uses the explicit research-medium
+  capacity profile `d=192`, `d_q=48`, `d_v=96`, and `d_s=192`. `d_s` is the
+  recurrent memory width, `d_q` is the private address/query width, and `d_v`
+  is the private value/read width. Clean mode rejects dimensions below the
+  conservative floor `128/32/64/128` (`d/d_q/d_v/d_s`) so a future experiment
+  cannot accidentally make the dots too small to model temporal patterns.
+- Each dot has its own input-to-state and state-to-state recurrent weights,
+  state initialization, key/value projections, output projection, query,
+  confidence gate, and memory-slot parameters when slots are enabled. The
+  tokenizer and UBM vocabulary remain shared, as intended.
+
+## Specialization loss
+
+For dot states `s[b,t,n]` and routing weights `w[b,t,n]`, the clean objective
+adds the following term to language-model cross-entropy:
+
+```text
+L_spec = L_orth + 0.25 L_balance - 0.25 L_route
+```
+
+`L_orth` is the mean squared off-diagonal cosine similarity between normalized
+dot states at each position. It discourages the four dots from becoming copies
+of the same representation, while leaving their norms unconstrained by this
+term. `L_balance` is the squared distance between mean routing usage and a
+uniform distribution, preventing the easiest solution from being to silence a
+dot. `L_route` is the mean variance of each dot's routing weight over positions
+and examples, normalized by the maximum categorical variance; its negative
+sign rewards routing that changes with the input rather than assigning a fixed
+role to a dot.
+
+The training coefficient is `training.lambda_s` (currently `0.02`). The loss
+is label-free: it never sees the next-token target and never says that a dot
+must represent grammar, punctuation, syntax, or any other human category.
+Cross-entropy remains the usefulness constraint. A dot that is diverse but
+does not improve prediction is not considered a successful specialist.
+
+This objective is a pressure for *distributed functional diversity*, not proof
+of semantic specialization. It can still produce redundant features, unstable
+roles, or diversity that is useful only on the training distribution. That is
+why clean experiments must report per-dot BPC, mean and variance of routing,
+pairwise state cosine similarity, drop-one and alone-through-pool ablations,
+and persistence across random seeds and held-out text.
+
+The training CSV records `L_spec` alongside the main loss. A healthy run should
+show finite `L_spec`, nonzero gradients for every dot, decreasing or bounded
+state similarity, non-collapsed average usage, and routing variance that does
+not come solely from numerical noise.
 
 The historical frontier and its shortcut arms remain in the repository for
 reproducibility, but they cannot be silently reused as clean results.
