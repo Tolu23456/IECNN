@@ -81,6 +81,12 @@ def test_preflight_checks_every_file_and_returns_a_commit(tmp_path) -> None:
     commit = preflight(str(repo), required=[("scripts/arm.py", "FIXED = True")],
                        working=str(work))
     assert commit == "unknown"  # not a git repo: provenance is honest about it
+    # all characters of this needle exist in "FIXED = True\n", but the
+    # ordered substring does not: the guard must not degrade to a char check.
+    with pytest.raises(SystemExit):
+        preflight(str(repo),
+                  required=[("scripts/arm.py", "True = FIXED")],
+                  working=str(work))
     with pytest.raises(SystemExit):
         preflight(str(repo), required=[("scripts/arm.py", "NOT_THERE")],
                   working=str(work))

@@ -29,6 +29,20 @@ import os
 from pathlib import Path
 
 
+REQUIRED_SOURCES = [
+    ("scripts/preflight.py", "def run_bounded"),
+    ("scripts/clean_runner.py", "def cmd_prepare"),
+    ("scripts/clean_runner.py", "def verify_prepared"),
+    ("scripts/clean_runner.py", "def prepare_big_corpus_checked"),
+    ("diagnostics/clean_lane.py", "def run("),
+    ("diagnostics/clean_metrics.py", "def routing_summary_from_moments"),
+    ("data/prepare.py", "def prepare_all"),
+    ("data/prepare.py", "def prepare_big_corpus"),
+    ("models/region.py", "clean_mode"),
+    ("configs/clean_ubm_single.yaml", "clean_mode: true"),
+]
+
+
 def _number_arg(value: str):
     try:
         f = float(value)
@@ -94,17 +108,7 @@ def main():
 
     sys.path.insert(0, REPO_DIR)
     from scripts.preflight import preflight, run_bounded
-    _need = [
-        ("scripts/preflight.py", "def run_bounded"),
-        ("scripts/clean_runner.py", "def cmd_prepare"),
-        ("scripts/clean_runner.py", "def verify_prepared"),
-        ("scripts/clean_runner.py", "def prepare_big_corpus_checked"),
-        ("diagnostics/clean_lane.py", "def run("),
-        ("diagnostics/clean_metrics.py", "def routing_summary_from_moments"),
-        ("data/prepare.py", "def prepare_all", "def prepare_big_corpus"),
-        ("models/region.py", "clean_mode"),
-        ("configs/clean_ubm_single.yaml", "clean_mode: true"),
-    ]
+    _need = @@REQUIRED@@
     preflight(REPO_DIR, required=_need, working=W, max_files=100)
 
     sh([sys.executable, "-c",
@@ -196,6 +200,7 @@ def render_kernel(*, tag: str, budget_s, seed: int,
                   skip_controls: bool = False) -> str:
     """Render the emitted kernel source (kept pure for torch-free tests)."""
     replacements = {
+        "@@REQUIRED@@": repr([tuple(x) for x in REQUIRED_SOURCES]),
         "@@TAG@@": json.dumps(str(tag)),
         "@@BUDGET@@": json.dumps(_number_arg(str(budget_s))),
         "@@SEED@@": json.dumps(int(seed)),

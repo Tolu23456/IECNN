@@ -21,7 +21,8 @@ from scripts.clean_runner import (
     verify_raw_big,
     verify_vocab,
 )
-from scripts.mk_clean_kernel import render_kernel, write_kernel
+from scripts.mk_clean_kernel import (REQUIRED_SOURCES, render_kernel,
+                                    write_kernel)
 
 
 # ---------------------------------------------------------------------------
@@ -289,6 +290,16 @@ def test_clean_kernel_emitter_bakes_clean_guards(tmp_path):
     assert "= true" not in src and "= false" not in src
     # The emitted kernel only publishes under W, never clones the repo there.
     assert 'cwd=os.path.join(W, "IECNN")' not in src
+
+
+def test_emitted_preflight_sources_exist_in_repo(tmp_path):
+    from scripts.preflight import preflight
+    repo = Path(__file__).resolve().parents[1]
+    work = tmp_path / "work"
+    work.mkdir()
+    preflight(str(repo), required=REQUIRED_SOURCES, working=str(work),
+              max_files=100)
+    assert all(len(entry) == 2 for entry in REQUIRED_SOURCES)
 
 
 def test_render_kernel_rejects_bad_budget_and_leaves_no_placeholders():

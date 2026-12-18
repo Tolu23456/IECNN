@@ -107,6 +107,8 @@ def preflight(repo: str, required=(), working: str = "/kaggle/working",
     commit = commit_id(repo)
     n = require_lean_workdir(working, max_files=max_files)
     for rel, needles in required:
+        if isinstance(needles, str):
+            needles = (needles,)
         require_source(os.path.join(repo, rel), *needles)
     print(f"PREFLIGHT_REPO {repo} commit {commit} working_files {n}",
           flush=True)
