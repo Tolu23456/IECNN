@@ -283,8 +283,10 @@ def test_clean_kernel_emitter_bakes_clean_guards(tmp_path):
     assert "PREP_BUDGET = 1800" in src
     assert "SEED = 0" in src
     assert "CONFIG = \"configs/clean_ubm_single.yaml\"" in src
-    assert "SKIP_ABLATION = false" in src
-    assert "SKIP_CONTROLS = false" in src
+    assert "SKIP_ABLATION = False" in src
+    assert "SKIP_CONTROLS = False" in src
+    # JSON booleans are not Python literals; the emitted script must run.
+    assert "= true" not in src and "= false" not in src
     # The emitted kernel only publishes under W, never clones the repo there.
     assert 'cwd=os.path.join(W, "IECNN")' not in src
 
@@ -303,8 +305,8 @@ def test_render_kernel_rejects_bad_budget_and_leaves_no_placeholders():
     assert "BUDGET = 90" in src
     assert "SEED = 2" in src
     assert 'DIAG_MAX_CHARS = "full"' in src
-    assert "SKIP_ABLATION = true" in src
-    assert "SKIP_CONTROLS = true" in src
+    assert "SKIP_ABLATION = True" in src
+    assert "SKIP_CONTROLS = True" in src
 
 
 def test_write_kernel_creates_expected_layout(tmp_path):

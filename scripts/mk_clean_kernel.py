@@ -206,8 +206,9 @@ def render_kernel(*, tag: str, budget_s, seed: int,
         "@@DIAG_BUDGET@@": json.dumps(_positive_int(diag_budget, "diag_budget")),
         "@@DIAG_MAX_CHARS@@": json.dumps(str(diag_max_chars)),
         "@@MAX_STEPS@@": json.dumps(int(max_steps)),
-        "@@SKIP_ABLATION@@": json.dumps(bool(skip_ablation)),
-        "@@SKIP_CONTROLS@@": json.dumps(bool(skip_controls)),
+        # Python literals, not JSON booleans (json.dumps gives false/true).
+        "@@SKIP_ABLATION@@": repr(bool(skip_ablation)),
+        "@@SKIP_CONTROLS@@": repr(bool(skip_controls)),
     }
     src = TEMPLATE
     for key, val in replacements.items():
