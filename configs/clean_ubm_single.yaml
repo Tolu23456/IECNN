@@ -4,6 +4,7 @@ base: base.yaml
 name: clean_ubm_single
 
 data:
+  corpus: big
   seq_len: 256
 
 ubm:
@@ -28,12 +29,14 @@ model:
   use_cross_region: false
   use_messages: false
   global_read: false
+  cell: lug
   state_carry: true
   carry_chunk: 8
   head_mode: prob
   per_dot_logits: true
-  head_post: 384
-  head_post_layers: 2
+  # head_post is a hidden-mode block; the prob head writes per-dot logits
+  # directly, so keep it off rather than allocate dead parameters.
+  head_post: 0
   in_ln: true
   clean_mode: true
   independent_dots: true

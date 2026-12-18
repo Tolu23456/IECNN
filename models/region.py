@@ -94,6 +94,8 @@ class Region(nn.Module):
                 "reference_dot_math": not bool(m.get("fast_dot_math", True)),
                 "non_soft_read": str(m.get("read_mode", "soft")) != "soft",
                 "multi_read_heads": int(m.get("read_heads", 1)) > 1,
+                "shared_cell": bool(m.get("share_cell", False)),
+                "shared_output_projection": bool(m.get("pool_first", False)),
             }
             active = [name for name, on in forbidden.items() if on]
             if active:
@@ -124,7 +126,23 @@ class Region(nn.Module):
         self.hard_top_m = int(m.get("hard_top_m", 4))
         self.dynamic_query = bool(m.get("dynamic_query", False))
         self.share_pass_params = bool(m.get("share_pass_params", True))
-        self.dot_dropout = float(m.get("dot_dropout", 0.0))
+        # Accept both the internal/arm key (`cell_ln`) and the clean-lane
+        # config spelling (`in_ln`). Conflicting aliases must not silently
+        # pick one.
+        if ("cell_ln" in m and "in_ln" in m
+                and bool(m["cell_ln"]) != bool(m["in_ln"])):
+            raise ValueError(
+                "cell_ln and in_ln specify conflicting values: "
+                f"{m['cell_ln']!r} vs {m['in_ln']!r}")
+        cell_ln = bool(m.get("cell_ln", m.get("in_ln", False)))
+        # The lane configs historically put dot_dropout under `training`,
+        # while the module read only `model.dot_dropout`. Honour the explicit
+        # model key first and fall back to training config, so neither form
+        # is a silent no-op.
+        dropout = m.get("dot_dropout", None)
+        if dropout is None:
+            dropout = config.get("training", {}).get("dot_dropout", 0.0)
+        self.dot_dropout = float(dropout)
         # Rung E11 (Tolu, 2026-11-17: "instead of every dot having its own
         # head they all share one head and only their state differs"):
         # "prob" (default) = the original per-dot vocab heads + consensus
@@ -465,7 +483,7 @@ class Region(nn.Module):
             dist_bias=bool(m.get("dot_dist_bias", False)),
             global_read=self.global_read,
             read_schedule=str(m.get("read_schedule", "mix")),
-            in_ln=bool(m.get("cell_ln", False)),
+            in_ln=cell_ln,
             share_cell=bool(m.get("share_cell", False)),
             carry_state=bool(m.get("state_carry", False)),
             carry_chunk=int(m.get("carry_chunk", 8)),
@@ -577,6 +595,10 @@ class Region(nn.Module):
         # dot READ is much cheaper than attention (~10k vs ~98k MAC/token), so
         # this is where that saving gets reinvested.
         self.head_post = int(m.get("head_post", 0))
+        if self.head_post > 0 and self.head_mode != "hidden":
+            raise ValueError(
+                "head_post is only implemented in head_mode='hidden'; "
+                f"head_mode={self.head_mode!r} would allocate dead post blocks")
         n_post = int(m.get("head_post_layers", 1)) if self.head_post > 0 else 0
         # post_share: how many parameter copies the block stack keeps.
         #   "none" (default) — n_post independent blocks, 384*w + 960 each.
@@ -949,7 +971,9 @@ class Region(nn.Module):
     # ------------------------------------------------------------------
     def _pass_consensus(self, log_pi_c, gamma_c, trust_term_c, trust_prev_c,
                         state_c, err_c, w_prev_c, log_b_prev_c, dot_mask,
-                        p: int, tau_p: float, hard_mode: bool, floor: float):
+                        p: int, tau_p: float, hard_mode: bool, floor: float,
+                        ablate_dot: int = -1,
+                        pool_only_dot: int = -1):
         """One row-chunk of the per-pass consensus (see the chunking note in
         `forward`). Inputs/outputs carry a leading chunk dim instead of
         [B, T]: log_pi_c [c, N, V], gamma/trust_term/trust/w [c, N],
@@ -963,7 +987,8 @@ class Region(nn.Module):
             # them twice cost ~30% of the forward). The _fast variant reuses
             # log_pi for the JS entropy terms (last-bit differences only).
             if (self.compile_consensus and self.n_dots >= 2
-                    and self.pooling == "log_linear" and dot_mask is None):
+                    and self.pooling == "log_linear" and dot_mask is None
+                    and ablate_dot < 0 and pool_only_dot < 0):
                 # fused path (torch.compile): the whole [c, N, V] chain in
                 # one graph. tau/floor as 0-dim tensors so per-step annealed
                 # floats are data, not recompile-triggering guards. Verifier
@@ -1021,6 +1046,18 @@ class Region(nn.Module):
         if dot_mask is not None:      # dot dropout: excluded dot gets 0
             w_c = w_c * dot_mask
             w_c = w_c / w_c.sum(-1, keepdim=True).clamp_min(1e-9)
+        if ablate_dot >= 0:
+            # Diagnostic only (never used in training): drop one dot from
+            # the prob-space pool and renormalise, matching the hidden path.
+            keep = torch.ones_like(w_c)
+            keep[..., ablate_dot] = 0.0
+            w_c = w_c * keep
+            w_c = w_c / w_c.sum(-1, keepdim=True).clamp_min(1e-9)
+        if pool_only_dot >= 0:
+            # Diagnostic only: force the prob-space pool to one-hot so the
+            # dot is judged alone through the trained pool path.
+            w_c = torch.zeros_like(w_c)
+            w_c[..., pool_only_dot] = 1.0
 
         if self.pooling == "mixture":
             b_mix = consensus.pool_mixture(pi, w_c)
@@ -1479,7 +1516,8 @@ class Region(nn.Module):
                                        pool_only_dot=pool_only_dot)
         else:
             out = self._forward_prob(rows, emb_table, tau0, hard_mode,
-                                     floor, training)
+                                     floor, training, ablate_dot=ablate_dot,
+                                     pool_only_dot=pool_only_dot)
         if self.ng_e1 is not None and ids is not None:
             # exact order-1 prior on the head logits; a lookup + one GEMM.
             prior = self.ng_e1[ids].matmul(self.ng_e2.t())      # [B,T,V]
@@ -1596,7 +1634,8 @@ class Region(nn.Module):
 
     def _forward_prob(self, rows: torch.Tensor, emb_table: torch.Tensor,
                       tau0: float, hard_mode: bool, floor: float,
-                      training: bool) -> dict:
+                      training: bool, ablate_dot: int = -1,
+                      pool_only_dot: int = -1) -> dict:
         if self.interleave:
             # only the fast path implements the between-pass re-read; the
             # prob-space path would silently read stale keys (and its
@@ -1713,7 +1752,8 @@ class Region(nn.Module):
                     state_f[sl], err_f[sl],
                     w_prev_f[sl] if w_prev_f is not None else None,
                     log_b_prev[sl] if log_b_prev is not None else None,
-                    dot_mask, p, tau_p, hard_mode, floor)
+                    dot_mask, p, tau_p, hard_mode, floor,
+                    ablate_dot=ablate_dot, pool_only_dot=pool_only_dot)
                 trs.append(tr_c); ws.append(w_c); lbs.append(lb_c)
                 vos.append(v_c); ens.append(en_c)
             if self.use_weights:

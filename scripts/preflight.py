@@ -18,6 +18,7 @@ Torch-free on purpose: it must run on the cheapest box and in a plain test.
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 import sys
 
@@ -63,12 +64,32 @@ def run_bounded(cmd, seconds: float, env=None) -> int:
 
     The 2026-12-09 arm bound lived only inside the trainer, and the arm that
     lacked it ran for 11.8 h. The driver must not trust the arm.
+
+    On POSIX the child gets its own process group and a timeout kills the
+    whole group, so a wrapper (clean_runner eval/diagnose spawn helpers) cannot
+    leave an orphaned GPU worker running after the phase bound fires.
     """
+    timeout = max(1.0, float(seconds))
+    kwargs = {"env": env}
+    if os.name == "posix":
+        kwargs["start_new_session"] = True
+    proc = subprocess.Popen(cmd, **kwargs)
     try:
-        proc = subprocess.run(cmd, env=env, timeout=max(1.0, float(seconds)))
+        return int(proc.wait(timeout=timeout))
     except subprocess.TimeoutExpired:
-        raise SystemExit(f"preflight: arm exceeded {seconds:.0f}s; aborting")
-    return int(proc.returncode)
+        if os.name == "posix":
+            try:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                proc.kill()
+        else:
+            proc.kill()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        raise SystemExit(
+            f"preflight: command exceeded {seconds:.0f}s; aborting")
 
 
 def commit_id(repo: str) -> str:

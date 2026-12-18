@@ -348,6 +348,10 @@ class DotPopulation(nn.Module):
         # and no cumprod blow-up: within-chunk products have <= carry_chunk
         # factors, so the gate products stay in range.
         self.carry_state = bool(carry_state)
+        if self.carry_state and self.cell != "lug":
+            raise ValueError(
+                "state_carry requires cell='lug' (the only cell with an "
+                f"exact carried-state scan); got cell={self.cell!r}")
         self.carry_chunk = int(carry_chunk)
         # gla: replace the global read's STATIC-QUERY prefix-sum with
         # content-addressed LINEAR attention. This is the one thing the
@@ -645,7 +649,7 @@ class DotPopulation(nn.Module):
         if self.global_exact:
             return self._global_ctx_exact(full_k, full_v, round_idx,
                                           q_add=q_add)
-        b, t, _ = full_v.shape
+        b, t = full_v.shape[0], full_v.shape[1]
         n = self.N
         # Keep the whole prefix scan in [B, T, ...] memory order. The obvious
         # [B, N, T] formulation gets there by permuting a contiguous [B,T,N]
@@ -693,7 +697,11 @@ class DotPopulation(nn.Module):
                              ).view(1, t, 1) * torch.log(gam))
             e = e * inv
         cum_e = self._prefix_sum(e)                                  # [B, T, N]
-        ev = e.unsqueeze(-1) * full_v.unsqueeze(2)                   # [B, T, N, d_v]
+        if full_v.dim() == 4:
+            # per-dot values [B,T,N,d_v] (clean independent_dots global read)
+            ev = e.unsqueeze(-1) * full_v                            # [B, T, N, d_v]
+        else:
+            ev = e.unsqueeze(-1) * full_v.unsqueeze(2)               # [B, T, N, d_v]
         cum_ev = self._prefix_sum(ev)                                # [B, T, N, d_v]
         return cum_ev / cum_e.unsqueeze(-1).clamp_min(1e-9)
 
@@ -723,7 +731,10 @@ class DotPopulation(nn.Module):
         e_k = e.unsqueeze(-1) * torch.exp(
             -ar * torch.log(gam.view(1, 1, n, k)))                # [B,T,N,K]
         cum_e = self._prefix_sum(e_k)                             # [B,T,N,K]
-        ev = e_k.unsqueeze(-1) * full_v.unsqueeze(2).unsqueeze(2)
+        if full_v.dim() == 4:
+            ev = e_k.unsqueeze(-1) * full_v.unsqueeze(3)
+        else:
+            ev = e_k.unsqueeze(-1) * full_v.unsqueeze(2).unsqueeze(2)
         num = self._prefix_sum(ev) / cum_e.unsqueeze(-1).clamp_min(1e-9)
         return (num * mix.view(1, 1, n, k, 1)).sum(-2)            # [B,T,N,d_v]
 
