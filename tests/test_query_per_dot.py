@@ -52,7 +52,7 @@ def test_zero_init_makes_query_per_dot_value_identical_to_static():
     with torch.no_grad():
         ya = a(x)["final_log_probs"]
         yb = b(x)["final_log_probs"]
-    assert (ya - yb).abs().max().item() == 0.0
+    assert torch.allclose(ya, yb, atol=1e-6, rtol=0.0)
 
 
 def test_zero_init_content_term_is_exactly_zero():

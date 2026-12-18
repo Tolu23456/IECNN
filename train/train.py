@@ -254,7 +254,7 @@ def train_one(config: dict, seed: int, out_dir: Path, max_steps: int | None = No
     # gn_* are pre-clip gradient norms per component (Tolu, 2026-11-13).
     log = _CSVLog(csv_path, ["step", "lr", "loss", "bpc_val",
                              "bpc_p1", "bpc_p2", "bpc_p3", "bpc_train",
-                             "tau0", "weight_entropy", "L_w", "elapsed_s",
+                             "tau0", "weight_entropy", "L_w", "L_spec", "elapsed_s",
                              "gn_total", "gn_emb", "gn_regions", "gn_chain",
                              "gn_gate", "gn_messages", "gn_other"],
                   append=start_step > 0)
@@ -276,6 +276,7 @@ def train_one(config: dict, seed: int, out_dir: Path, max_steps: int | None = No
         "lambda_w_cut_frac": float(tcfg_all.get("lambda_w_cut_frac", 0.2)),
         "lambda_o": float(tcfg_all.get("lambda_o", 0.0)),   # E6 per-dot oracle
         "lambda_v": float(tcfg_all.get("lambda_v", 0.0)),   # E6 verifier BCE
+        "lambda_s": float(tcfg_all.get("lambda_s", 0.0)),   # clean dot specialization
         "gamma_b": float(tcfg_all.get("gamma_b", 2.0)),
     }
     outvote_weight = float(tcfg_all.get("outvote_weight", 3.0))
@@ -361,6 +362,7 @@ def train_one(config: dict, seed: int, out_dir: Path, max_steps: int | None = No
                 from train.losses import (region_loss, boosted_dot_loss,
                                           decorrelation_penalty, confidence_loss,
                                           weight_entropy_bonus, oracle_dot_loss,
+                                          specialization_loss,
                                           verifier_loss)
                 last_pass = out["per_pass_last_region"][-1]
                 if lambdas["lambda_r"] > 0 and len(out["region_outputs"]) > 1:
@@ -400,6 +402,11 @@ def train_one(config: dict, seed: int, out_dir: Path, max_steps: int | None = No
                                        out["final_log_probs"], yb, outvote_weight)
                     loss = loss + lambdas["lambda_v"] * lv
                     aux_parts["L_verif"] = lv.detach()
+                if lambdas["lambda_s"] > 0:
+                    ls = specialization_loss(last_pass["state"],
+                                             last_pass["weights"])
+                    loss = loss + lambdas["lambda_s"] * ls
+                    aux_parts["L_spec"] = ls.detach()
 
         opt.zero_grad(set_to_none=True)
         if scaler is not None:
@@ -471,6 +478,8 @@ def train_one(config: dict, seed: int, out_dir: Path, max_steps: int | None = No
                      ev["weight_entropy"] if is_iecnn else "",
                      round(float(aux_parts.get("L_w", 0.0)), 5)
                      if "L_w" in aux_parts else "",
+                     round(float(aux_parts.get("L_spec", 0.0)), 5)
+                     if "L_spec" in aux_parts else "",
                      round(elapsed, 1),
                      round(float(gn_total), 4), *gn7])
             if e6_metrics_on:

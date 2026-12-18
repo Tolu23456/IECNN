@@ -1,0 +1,7 @@
+# Matched clean UBM lane: two hierarchical regions.
+base: clean_ubm_single.yaml
+name: clean_ubm_two_region
+model:
+  n_regions: 2
+  spans: [64, 128]
+  use_cross_region: true

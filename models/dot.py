@@ -859,6 +859,7 @@ class DotPopulation(nn.Module):
                            want_e_state: bool = True, full_k=None,
                            full_v=None, q_add=None, ctx_add=None) -> DotOutputs:
         b, t, w = wind_k.shape[0], wind_k.shape[1], wind_k.shape[2]
+        n = self.N
         device = wind_k.device
 
         # ---- queries + reads ---------------------------------------------
@@ -883,13 +884,18 @@ class DotPopulation(nn.Module):
             scores = scores.masked_fill(
                 torch.arange(w, device=scores.device) == w - 1, float("-inf"))
         if self.read_mode == "secluded":
+            if wind_v.dim() == 5:
+                raise ValueError("secluded read is incompatible with independent dot values")
             ctx = self._secluded_ctx(
                 scores.reshape(b * t, self.N, w),
                 wind_v.reshape(b * t, w, self.d_v)).reshape(
                 b, t, self.N, self.d_v)
         else:
             attn = torch.nan_to_num(F.softmax(scores, dim=-1), nan=0.0)    # [B, T, N, w]
-            ctx = torch.matmul(attn.unsqueeze(-2), wind_v.unsqueeze(-3)).squeeze(-2)  # [B, T, N, d_v]
+            if wind_v.dim() == 5:
+                ctx = torch.einsum("btnw,btwnv->btnv", attn, wind_v)
+            else:
+                ctx = torch.matmul(attn.unsqueeze(-2), wind_v.unsqueeze(-3)).squeeze(-2)  # [B, T, N, d_v]
 
         # ---- global causal read (same O(T) prefix-sum as the fast path) ----
         if self.global_read and full_k is not None:
@@ -906,7 +912,10 @@ class DotPopulation(nn.Module):
         if ctx_add is not None:
             ctx = ctx + ctx_add.reshape(b, t, n, self.d_v)
         if self.input_res:
-            ctx = ctx + wind_v[:, :, -1, :].unsqueeze(2)
+            if wind_v.dim() == 5:
+                ctx = ctx + wind_v[:, :, -1, :, :]
+            else:
+                ctx = ctx + wind_v[:, :, -1, :].unsqueeze(2)
 
         # ---- GRU step (all dots at once) ----------------------------------
         parts = [ctx, h_pool, err_feat,
@@ -1010,7 +1019,10 @@ class DotPopulation(nn.Module):
             wk = wind_k.reshape(f, w, n, self.d_q)                       # [f,w,N,d_q]
         else:
             wk = wind_k.reshape(f, w, self.d_q)                          # [f, w, d_q]
-        wv = wind_v.reshape(f, w, self.d_v)                              # [f, 1?, w, d_v]
+        if wind_v.dim() == 5:
+            wv = wind_v.reshape(f, w, n, self.d_v)                       # [f,w,N,d_v]
+        else:
+            wv = wind_v.reshape(f, w, self.d_v)                          # [f,w,d_v]
 
         # ---- queries + reads ---------------------------------------------
         # speed opt 7 (Tolu's "don't compute the same op twice"): with shared
@@ -1097,6 +1109,8 @@ class DotPopulation(nn.Module):
                 scores = scores.masked_fill(
                     torch.arange(w, device=scores.device) == w - 1, float("-inf"))
             if self.read_mode == "secluded":
+                if wv.dim() == 4:
+                    raise ValueError("secluded read is incompatible with independent dot values")
                 ctx = self._secluded_ctx(scores, wv)                    # [f, N, d_v]
             else:
                 attn = torch.nan_to_num(F.softmax(scores, dim=-1), nan=0.0)  # [f, N, w]
@@ -1105,7 +1119,10 @@ class DotPopulation(nn.Module):
                 # broadcast it into f*N separate [1, w] @ [w, d_v] GEMMs
                 # (2048 of them at B=8/T=64/N=4) — measured as the single
                 # largest bmm in the step profile.
-                ctx = torch.bmm(attn, wv)                              # [f, N, d_v]
+                if wv.dim() == 4:
+                    ctx = torch.einsum("fnw,fwnv->fnv", attn, wv)
+                else:
+                    ctx = torch.bmm(attn, wv)                          # [f, N, d_v]
             if cacheable:
                 attn_cache["ctx"] = ctx
 
@@ -1138,7 +1155,10 @@ class DotPopulation(nn.Module):
         if ctx_add is not None:
             ctx = ctx + ctx_add.reshape(f, n, self.d_v)
         if self.input_res:
-            ctx = ctx + wv[:, -1, :].unsqueeze(1)
+            if wv.dim() == 4:
+                ctx = ctx + wv[:, -1, :, :]
+            else:
+                ctx = ctx + wv[:, -1, :].unsqueeze(1)
 
         # ---- GRU step (batched GEMM per dot over merged [B*T]) ------------
         parts = [ctx, h_pool.reshape(f, n, self.d_s), err_feat.reshape(f, n, 3),

@@ -58,6 +58,35 @@ class Region(nn.Module):
         self.d = d; self.d_q = d_q; self.d_v = d_v; self.d_s = d_s
         self.span = int((m.get("spans") or [256])[region_index % len(m.get("spans") or [256])])
         self.n_dots = int(m.get("n_dots", 8))
+        self.clean_mode = bool(m.get("clean_mode", False))
+        self.independent_dots = bool(m.get("independent_dots", False))
+        if self.clean_mode:
+            # The clean lane is deliberately strict: it must learn from UBM
+            # representations and causal learned memory, never from an exact
+            # identity/pointer channel or a hand-built residual shortcut.
+            forbidden = {
+                "suffix_copy": int(m.get("suffix_copy", 0)) > 0,
+                "suffix_copy_global": bool(m.get("suffix_copy_global", False)),
+                "suffix_copy_vote": int(m.get("suffix_copy_vote", 0)) > 0,
+                "suffix_copy_ks": bool(str(m.get("suffix_copy_ks", "")).strip()),
+                "suffix_copy_ext4": bool(m.get("suffix_copy_ext4", False)),
+                "ngram_bias": int(m.get("ngram_bias", 0)) > 0,
+                "id_lags": bool(m.get("id_lags", False)),
+                "k_lag": int(m.get("k_lag", 0)) > 0,
+                "head_skip": bool(m.get("head_skip", False)),
+                "global_exact": bool(m.get("global_exact", False)),
+                "global_linear": bool(m.get("global_linear", False)),
+                "use_messages": bool(m.get("use_messages", False)),
+                "reference_dot_math": not bool(m.get("fast_dot_math", True)),
+                "non_soft_read": str(m.get("read_mode", "soft")) != "soft",
+                "multi_read_heads": int(m.get("read_heads", 1)) > 1,
+            }
+            active = [name for name, on in forbidden.items() if on]
+            if active:
+                raise ValueError(
+                    "clean_mode forbids shortcut/shared-channel flags: "
+                    + ", ".join(active))
+            self.independent_dots = True
         self.n_passes = int(m.get("n_passes", 3))
         self.use_weights = bool(m.get("use_weights", True))
         self.use_messages = bool(m.get("use_messages", False))
@@ -511,8 +540,17 @@ class Region(nn.Module):
             raise ValueError(
                 "cache_attention=True is only valid with share_pass_params; "
                 "unshared pass parameters change the query between passes")
-        self.w_k = nn.Linear(d, d_q, bias=False)
-        self.w_v = nn.Linear(d, d_v, bias=False)
+        if self.independent_dots:
+            # Each dot owns its address space and value basis.  These are
+            # ordinary independently initialized projections, not a shared
+            # trunk plus a low-rank correction.
+            self.w_k = nn.Parameter(torch.empty(self.n_dots, d, d_q))
+            self.w_v = nn.Parameter(torch.empty(self.n_dots, d, d_v))
+            nn.init.xavier_uniform_(self.w_k)
+            nn.init.xavier_uniform_(self.w_v)
+        else:
+            self.w_k = nn.Linear(d, d_q, bias=False)
+            self.w_v = nn.Linear(d, d_v, bias=False)
         # post_mlp (head_post: width, 0 = off): a per-position block AFTER the
         # population is pooled and BEFORE the tied head:
         #     u = LN(h_mix); h = h_mix + W2 gelu(W1 u)
@@ -777,13 +815,14 @@ class Region(nn.Module):
         return h.matmul(emb_table.t())
 
     def _project_keys(self, r: torch.Tensor) -> torch.Tensor:
-        """Shared key projection plus an optional per-dot low-rank residual.
+        """Project rows into shared or fully independent dot key spaces.
 
-        Off: exactly ``self.w_k(r)`` [B, T, d_q] (bit-identical). On:
-        ``[B, T, N, d_q]`` = ``w_k(r)[:, :, None] + U_n (V_n^T r)``. U is
-        zero at init, so the residual is exactly 0 and step 0 matches the
-        shared-key model.
+        The historical path returns [B,T,d_q] and optionally adds a low-rank
+        residual.  The clean path returns [B,T,N,d_q] from N independent
+        projections, giving each dot a genuinely separate address space.
         """
+        if self.independent_dots:
+            return torch.einsum("btd,ndq->btnq", r, self.w_k)
         k = self.w_k(r)                                          # [B, T, d_q]
         if self.k_residual <= 0:
             return k
@@ -804,7 +843,12 @@ class Region(nn.Module):
                                dim=1)
         else:
             rows_k = rows
-        return self._project_keys(rows_k), self.w_v(rows)
+        k_out = self._project_keys(rows_k)
+        if self.independent_dots:
+            v_out = torch.einsum("btd,ndv->btnv", rows, self.w_v)
+        else:
+            v_out = self.w_v(rows)
+        return k_out, v_out
 
     def _window_memory(self, rows: torch.Tensor, device, pass_idx: int = 0,
                        k_all: torch.Tensor | None = None,
@@ -818,7 +862,10 @@ class Region(nn.Module):
         if k_all is None:
             k_all = self._project_keys(rows)         # [B,T,d_q] or [B,T,N,d_q]
         if v_all is None:
-            v_all = self.w_v(rows)                   # [B, T, d_v]
+            if self.independent_dots:
+                v_all = torch.einsum("btd,ndv->btnv", rows, self.w_v)
+            else:
+                v_all = self.w_v(rows)               # [B, T, d_v]
         offs = self._window_offsets(device, pass_idx)
         # Python-level answer to "is this the plain sliding window?" so the
         # gather does not branch on tensor data (see gather_windows).
@@ -835,7 +882,15 @@ class Region(nn.Module):
         wind_k_raw, valid = gather_windows(k_flat, self.span, offs, plain)
         if per_dot:
             wind_k_raw = wind_k_raw.reshape(b_, t_, self.span, nn, dq)
-        wind_v, _ = gather_windows(v_all, self.span, offs, plain)
+        v_per_dot = v_all.dim() == 4
+        if v_per_dot:
+            b_, t_, nn, dv = v_all.shape
+            v_flat = v_all.reshape(b_, t_, nn * dv)
+        else:
+            v_flat = v_all
+        wind_v, _ = gather_windows(v_flat, self.span, offs, plain)
+        if v_per_dot:
+            wind_v = wind_v.reshape(b_, t_, self.span, nn, dv)
         # slot i holds position t + offs[i]; relative distance = -offs[i]
         dist_idx = (-offs).clamp_min(0)
         rel = self.rel_emb(dist_idx)                 # [w, d_q], distance 0 at t
@@ -1191,7 +1246,8 @@ class Region(nn.Module):
                              w_top.unsqueeze(-1).expand(b, t, n, 1)], dim=-1)
 
             per_pass.append({"weights": w, "log_b": log_b,
-                             "gamma": out.gamma, "tau": tau_p,
+                             "gamma": out.gamma, "state": out.state,
+                             "tau": tau_p,
                              "verifier": None})
             w_prev = w
             if self.messages is not None:
@@ -1658,7 +1714,8 @@ class Region(nn.Module):
             w = w_f.reshape(b, t, n)
             log_b = log_b_f.reshape(b, t, -1)
             per_pass.append({"log_pi": out.log_pi, "weights": w,
-                             "log_b": log_b, "gamma": out.gamma, "tau": tau_p,
+                             "log_b": log_b, "gamma": out.gamma,
+                             "state": out.state, "tau": tau_p,
                              "verifier": (v_out.reshape(b, t, n)
                                           if v_out is not None else None)})
             log_b_prev = log_b_f

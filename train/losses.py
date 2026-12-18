@@ -93,6 +93,47 @@ def weight_entropy_bonus(weights: torch.Tensor) -> torch.Tensor:
     return ent.mean()
 
 
+def specialization_loss(states: torch.Tensor, weights: torch.Tensor,
+                        balance: float = 0.25,
+                        routing: float = 0.25) -> torch.Tensor:
+    """Label-free pressure for independent, useful dot specialists.
+
+    ``states`` is ``[B,T,N,D]`` and ``weights`` is ``[B,T,N]``.  The first
+    term penalizes squared cosine similarity between different dots, so dots
+    are encouraged to represent different evidence rather than merely learn
+    different names for the same state.  The second term keeps the *mean*
+    contribution of the dots balanced, preventing the diversity objective
+    from being satisfied by permanently killing one dot.  The third term
+    rewards position-to-position variation in the routing weights, allowing
+    specialization to emerge as different dots become useful on different
+    examples instead of assigning fixed semantic roles.
+
+    This objective contains no target labels and does not prescribe grammar,
+    punctuation, or any other human-defined role.
+    """
+    if states.dim() != 4 or weights.dim() != 3:
+        raise ValueError("states must be [B,T,N,D] and weights [B,T,N]")
+    n = states.shape[-2]
+    if n < 2:
+        return states.new_zeros(())
+
+    z = F.normalize(states, dim=-1, eps=1e-6)
+    gram = torch.einsum("btnd,btmd->btnm", z, z)
+    off = ~torch.eye(n, dtype=torch.bool, device=states.device)
+    orth = gram[..., off].square().mean()
+
+    mean_w = weights.mean(dim=(0, 1))
+    target = weights.new_full((n,), 1.0 / n)
+    usage = (mean_w - target).square().mean()
+
+    # Negative variance is a reward under minimization.  Normalize by the
+    # maximum variance of a categorical distribution so this term is stable
+    # across different dot counts.
+    route_var = weights.var(dim=(0, 1), unbiased=False).mean()
+    route_reward = -route_var / (1.0 / n)
+    return orth + balance * usage + routing * route_reward
+
+
 # ---------------------------------------------------------------------
 # E6 consensus-v2 (Tolu, 2026-11-14): oracle-supervised consensus. The
 # oracle (true next token) is free at training time — today it only

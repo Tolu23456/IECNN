@@ -4,14 +4,16 @@ This repo has three generations of writing in it. Read them in this order:
 
 1. **[`docs/architecture.md`](architecture.md)** — what the model *is* today, as
    implemented (the 835k, N=3 dot frontier). Start here.
-2. **[`docs/protocol.md`](protocol.md)** — how an experiment is run, priced and
+2. **[`docs/clean_lane.md`](clean_lane.md)** — the clean UBM-only lane with
+   independent dot memory and shortcut guards.
+3. **[`docs/protocol.md`](protocol.md)** — how an experiment is run, priced and
    believed. The rules that make the numbers in `DECISIONS.md` comparable.
-3. **[`STATUS.md`](../STATUS.md)** — the live map: what is running now, what
+4. **[`STATUS.md`](../STATUS.md)** — the live map: what is running now, what
    just landed, what is next. Newest entry at the top.
-4. **[`DECISIONS.md`](../DECISIONS.md)** — the append-only ledger: every
+5. **[`DECISIONS.md`](../DECISIONS.md)** — the append-only ledger: every
    measured batch, its numbers, its verdict, and what it falsified.
-5. **[`RUNBOOK.md`](../RUNBOOK.md)** — copy-paste commands.
-6. **[`reports/`](../reports/)** — one long-form report per campaign.
+6. **[`RUNBOOK.md`](../RUNBOOK.md)** — copy-paste commands.
+7. **[`reports/`](../reports/)** — one long-form report per campaign.
 
 ## Which doc is authoritative
 

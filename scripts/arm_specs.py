@@ -25,7 +25,8 @@ def iecnn(cell="gru", lean=False, n_passes=3, n_dots=8, d_s=128, d=128,
           global_decay=False, post_share="none", global_decay_k=1,
           gate_agree=False, reread=0, reread_span=8, reread_spans=(),
           q_shift=0, k_lag=0, input_res=False, no_lag0=False,
-          scan_mode="cumsum", seq_len: int = 64):
+          scan_mode="cumsum", clean_mode=False, independent_dots=False,
+          seq_len: int = 64):
     m = {
         "kind": "iecnn", "d": d, "d_q": d_q, "d_v": d_v, "d_s": d_s,
         "n_dots": n_dots, "n_regions": 1, "n_passes": n_passes,
@@ -82,6 +83,8 @@ def iecnn(cell="gru", lean=False, n_passes=3, n_dots=8, d_s=128, d=128,
         "q_shift": q_shift,
         "k_lag": k_lag,
         "scan_mode": scan_mode,
+        "clean_mode": clean_mode,
+        "independent_dots": independent_dots,
     }
     if window_reach is not None:
         m["window_reach"] = window_reach
