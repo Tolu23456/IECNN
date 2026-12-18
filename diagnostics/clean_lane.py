@@ -652,8 +652,12 @@ def run(checkpoint_path, config_path=None, out_dir=None, *,
                                                 * sf.shape[0])
                         state_count += int(sf.shape[0])
                         normed = sf / norms.unsqueeze(-1).clamp_min(1e-12)
+                        # einsum already sums over the position axis; summing
+                        # dim 0 again would collapse the [N, N] matrix to one
+                        # row and broadcast it (the first run reported four
+                        # identical, non-symmetric rows).
                         gram = torch.einsum("pnd,pme->nm", normed, normed)
-                        state_gram += gram.double().sum(0).cpu()
+                        state_gram += gram.double().cpu()
                         # deterministic evenly-spaced state rows for spectra
                         for gi in range(take):
                             gidx = pos_seen + gi
