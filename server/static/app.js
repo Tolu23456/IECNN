@@ -836,7 +836,7 @@ async function pageRuns(root, preselect) {
     const gn = datasets.filter(d => has(d, "gn_total"));
     if (gn.length) {
       mkBox("Pre-clip gradient norms per component", gn.flatMap((d, i) =>
-        ["gn_emb", "gn_regions", "gn_chain", "gn_gate", "gn_messages", "gn_other"]
+        ["gn_emb", "gn_regions", "gn_chain", "gn_gate", "gn_other"]
           .filter(k => has(d, k)).map(k => ({
             label: `${d.rung} ${k.slice(3)}`, pts: points(d, k),
             color: rungColor(d.rung),
@@ -1071,12 +1071,6 @@ const ARCH_DETAIL = [
     what: "This is the iterative-refinement core: the crowd's pooled answer becomes an input, and each dot sees (crowd mean, own-vs-crowd JS) so it can correct. The diagram's dashed orange arrows are exactly this loop.",
     formula: "pooled = Σₖ wₖ·sₖ;  errₖ = features(πₖ, crowd, JSₖ)",
     knobs: "model.n_passes, pooling=log_linear|mixture" },
-  { key: "messages", t: "Messages between passes",
-    d: "After each pass the region writes a summary of its states; dots read it as extra input on the NEXT pass.",
-    shape: "msg [B, T, ·] written at pass p, read at pass p+1",
-    what: "Lets dots coordinate beyond the pooled opinion — ablatable. At E1 this is OFF (use_messages: false); the diagram shows it as a ghost badge.",
-    formula: "msg_write = M(s^p);  input at p+1 += msg_read",
-    knobs: "model.use_messages; message_dim, message_topology=ring, message_dropout 0.2" },
   { key: "chain", t: "Chain region r → r+1",
     d: "The next region's input rows are built from THIS region's final weighted summary.",
     shape: "rows_{r+1} = LN(W·summary_r) [B, T, d]",
@@ -1170,15 +1164,6 @@ function buildDiagram(cfg, onPick) {
         "pooled + err", "flow"));
     }
   }
-  // messages badge
-  if (m.use_messages) {
-    svg.append(edge(660, regY0 + topPad, 660, regY0 + topPad + passH - 34, "msg ring"));
-    svg.append(svgEl("text", { class: "klabel", x: 872, y: regY0 + 22,
-      "text-anchor": "end" }, "messages ON"));
-  } else {
-    svg.append(svgEl("text", { class: "sub", x: 872, y: regY0 + 22,
-      "text-anchor": "end" }, "messages OFF"));
-  }
   // region output
   svg.append(edge(660, lastConsY, W / 2, yOut - 24));
   nodes.push(gnode(W / 2, yOut, 340, 46, "4 · Region output",
@@ -1245,7 +1230,6 @@ async function pageArchitecture(root) {
     chip("weights", m.use_weights ? "learned" : "uniform");
     chip("τ range", `${fmt(cons.tau_max, 2)}→${fmt(cons.tau_min, 2)} (κ=${fmt(cons.kappa, 2)})`);
     chip("ρ trust", fmt(cons.rho, 2));
-    chip("messages", m.use_messages ? "ON" : "OFF");
     chip("cross-region gate", m.use_cross_region ? "ON" : "OFF");
     ["lambda_r", "lambda_d", "lambda_c", "lambda_k", "lambda_w"].forEach(k => {
       const v = tr[k] ?? 0;

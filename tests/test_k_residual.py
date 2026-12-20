@@ -1,9 +1,8 @@
 """Per-dot low-rank key residual: each dot gets its own address space.
 
-`query_per_dot` varied only *what a dot asks*; all dots still shared `w_k`, so
-a ~1.5-dimensional key space could not support three distinct answers. This
-gives each dot a zero-init rank-r residual on the shared key projection, so a
-dot can differ in *what it looks up*. U is zero at init, so flags-off and step
+All dots share `w_k`, so a narrow key space cannot support three distinct
+answers. This gives each dot a zero-init rank-r residual on the shared key
+projection, so a dot can differ in *what it looks up*. U is zero at init, so flags-off and step
 0 are value-identical; the residual only exists once it is trained.
 """
 import pytest
@@ -14,15 +13,10 @@ torch = pytest.importorskip("torch")
 def _cfg(**kw):
     from scripts.arm_specs import iecnn
     base = dict(seq_len=48, n_passes=1, n_dots=3, d_s=32, d=64, d_q=8,
-                d_v=8, spans=(8,), global_read=True, read_ln=True,
-                head_ln=True, global_decay=True, suffix_copy=0,
+                d_v=8, spans=(8,), read_ln=True, head_ln=True,
                 per_dot_logits=False)
-    # arm_specs pins fast_dot_math; override in the built dict.
-    pin = {k: kw.pop(k) for k in ("fast_dot_math",) if k in kw}
     base.update(kw)
-    cfg = iecnn(**base)
-    cfg["model"].update(pin)
-    return cfg
+    return iecnn(**base)
 
 
 def _build(cfg):
@@ -106,5 +100,7 @@ def test_reference_and_incompatible_reads_are_refused():
         _build(_cfg(k_residual=8, fast_dot_math=False))
     with pytest.raises(ValueError, match="read_heads"):
         _build(_cfg(k_residual=8, read_heads=2))
-    with pytest.raises(ValueError, match="dynamic_query"):
-        _build(_cfg(k_residual=8, dynamic_query=True))
+    bad = _cfg(k_residual=8)
+    bad["model"]["dynamic_query"] = True
+    with pytest.raises(ValueError, match="removed IECNN mechanisms"):
+        _build(bad)

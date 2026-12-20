@@ -15,7 +15,6 @@ def test_bits_per_char_known_value():
 def test_rung_inheritance_chain():
     cfg = load_config(CONFIGS / "e4_decorrelation.yaml")
     assert cfg["model"]["n_regions"] == 4
-    assert cfg["model"]["use_messages"] is True
     assert cfg["training"]["lambda_c"] == 0.01
     assert cfg["training"]["lambda_r"] == 0.3
 
@@ -24,7 +23,8 @@ def test_e0_is_plain_ensemble():
     cfg = load_config(CONFIGS / "e0_plain_ensemble.yaml")
     m = cfg["model"]
     assert m["n_passes"] == 1 and m["n_regions"] == 1
-    assert m["use_weights"] is False and m["use_messages"] is False
+    assert m["use_weights"] is False
+    assert "use_messages" not in m
     assert cfg["training"]["lambda_c"] == 0.0
 
 

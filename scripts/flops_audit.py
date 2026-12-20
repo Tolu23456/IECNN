@@ -47,29 +47,29 @@ CONFIGS = {
     # rr2-c: the arm that made reread pay
     "x3-rr2": dict(kind="ie", d=128, d_s=96, d_q=16, d_v=32, N=3, P=1, w=8,
                    V=256, cell="lug", lean=True, nologit=True,
-                   reread=2, global_read=True, head_post=512,
-                   head_post_layers=3),
+                   reread=2, head_post=512, head_post_layers=3),
     # x5+rr2-c: the frontier (head capacity paid 0.046)
     "x5-rr2": dict(kind="ie", d=128, d_s=96, d_q=16, d_v=32, N=3, P=1, w=8,
                    V=256, cell="lug", lean=True, nologit=True,
-                   reread=2, global_read=True, head_post=512,
-                   head_post_layers=5),
+                   reread=2, head_post=512, head_post_layers=5),
+    # SwiGLU at 2/3 width: 3*128*341 = 130,944 vs 2*128*512 = 131,072 MACs
+    # per block, i.e. iso-MAC/iso-param with x5-rr2 without the flag.
+    "x5-rr2-glu": dict(kind="ie", d=128, d_s=96, d_q=16, d_v=32, N=3, P=1,
+                       w=8, V=256, cell="lug", lean=True, nologit=True,
+                       reread=2, head_post=341, head_post_layers=5, post_glu=True),
     # the staged width arms, to price the second doubling BEFORE paying for it.
     # Both trade depth for width at ~x5's compute: the width result (w256->w512
     # = 0.074) is much stronger than the depth result (x5->x7 = 0.0075).
     "x5w768l4-rr2": dict(kind="ie", d=128, d_s=96, d_q=16, d_v=32, N=3, P=1, w=8,
                          V=256, cell="lug", lean=True, nologit=True,
-                         reread=2, global_read=True, head_post=768,
-                         head_post_layers=4),
+                         reread=2, head_post=768, head_post_layers=4),
     "x5w1024l3-rr2": dict(kind="ie", d=128, d_s=96, d_q=16, d_v=32, N=3, P=1, w=8,
                           V=256, cell="lug", lean=True, nologit=True,
-                          reread=2, global_read=True, head_post=1024,
-                          head_post_layers=3),
+                          reread=2, head_post=1024, head_post_layers=3),
     # what NOT to buy: same width, keeping the depth
     "x5w1024l5-rr2": dict(kind="ie", d=128, d_s=96, d_q=16, d_v=32, N=3, P=1, w=8,
                           V=256, cell="lug", lean=True, nologit=True,
-                          reread=2, global_read=True, head_post=1024,
-                          head_post_layers=5),
+                          reread=2, head_post=1024, head_post_layers=5),
     # NOTE: no w16/w32/w64 arms here. Longer CONTIGUOUS windows are measured
     # closed at 180 s (span8 2.0564, span12 2.0392, span16 2.0577, seed noise
     # 0.024) and the far dot's read entropy saturates (2.53 of 2.77 nats at
@@ -116,15 +116,15 @@ def mac_ie(c: dict) -> dict:
     # per-dot logits: last pass only, and only when an auxiliary loss needs
     # them (the toy/lean arms train on plain CE -> 0)
     log_pi = 0 if c.get("nologit") else N * d * V
-    # global decayed read: one elementwise cumsum over d_v per dot per token
-    # (prefix-sum amortises to O(1) per position) plus the decay multiply
-    glob = N * d_v * 2 if c.get("global_read") else 0
     # head_post blocks: u = LN(h); h = h + W2 gelu(W1 u), i.e. 2*d*width each.
-    # This is the per-position half of a transformer block and, at the widths
-    # the frontier arms use, it dominates the whole model -- which is exactly
-    # why it has to be in the audit before pricing another doubling.
+    # post_glu swaps GELU for SwiGLU (silu(W1 u) * W3 u), i.e. 3*d*width; at
+    # 2/3 width (341 vs 512) that is iso-parameter and iso-MAC with the plain
+    # block. This is the per-position half of a transformer block and, at the
+    # widths the frontier arms use, it dominates the whole model -- which is
+    # exactly why it has to be in the audit before pricing another doubling.
     n_post = c.get("head_post_layers", 0) if c.get("head_post") else 0
-    post = n_post * 2 * d * c.get("head_post", 0)
+    post_mul = 3 if c.get("post_glu") else 2
+    post = n_post * post_mul * d * c.get("head_post", 0)
     # reread sites: q,k,v,o projections on d, then an s-slot score+mix. The
     # params are shared across sites but the compute is not.
     rr_q = c.get("reread_dq", 16)
@@ -133,7 +133,7 @@ def mac_ie(c: dict) -> dict:
     reread = c.get("reread", 0) * (3 * d * rr_q + d * rr_v
                                    + rr_span * (rr_q + rr_v))
     parts = {"wkv": wkv, "read": read, "cell": cell_tot, "scalars": scal,
-             "e_state": e_state, "global": glob, "post": post,
+             "e_state": e_state, "post": post,
              "reread": reread, "head": head, "per_dot_logits": log_pi}
     parts["total"] = sum(parts.values())
     return parts

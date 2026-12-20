@@ -1,0 +1,30 @@
+# Fast CPU overlay for the multi-timescale prototype A/B run on GitHub
+# Actions. It keeps the clean-mode research-capacity floors (d>=128,
+# d_q>=32, d_v>=64, d_s>=128) but uses the small v0 corpus, shorter
+# sequences, and a small batch so the baseline and state_banks=4 arms can
+# each train 20 steps on a hosted runner. Not a clean-lane training config:
+# `data.corpus` is v0 here (clean_runner requires corpus: big).
+data:
+  corpus: v0
+  seq_len: 64
+
+model:
+  d: 128
+  d_q: 32
+  d_v: 64
+  d_s: 128
+  n_dots: 4
+  n_regions: 1
+  spans: [64]
+  n_passes: 3
+
+training:
+  steps: 20
+  batch_size: 4
+  warmup_steps: 5
+  eval_every: 100
+  eval_chars: 2000
+  checkpoint_every: 20
+  torch_threads: 2
+  cpu_threads: 2
+  device: cpu

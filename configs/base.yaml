@@ -20,15 +20,9 @@ model:
   n_passes: 3
   spans: [32, 64, 128, 256]   # first n_regions entries are used
   share_pass_params: true
-  dynamic_query: false
   pooling: log_linear    # log_linear | mixture
   use_weights: true      # false = uniform weights
   use_cross_region: true
-  use_messages: false
-  message_dim: 16
-  message_topology: ring
-  ring_radius: 2
-  message_dropout: 0.2
   halting: none          # none | dispersion
   hard_top_m: 4
 consensus:

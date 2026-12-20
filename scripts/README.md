@@ -22,8 +22,7 @@ first group.
 
 `kaggle_runner90.py` (canonical older 90/5 runner), `eval_checkpoint.py`,
 `diagnose_all.py`, `dot_report.py`, `export_viz.py`, `generate.py`,
-`build_copy_index.py`, `flops_audit.py`, `mac_table.py`, `throughput.py`,
-`measure_ubm_hybrid.py`.
+`flops_audit.py`, `mac_table.py`, `throughput.py`.
 
 ## Probes (one-off; kept for reproducibility)
 
@@ -31,26 +30,34 @@ first group.
 spectrum/PR probe that the read-axis question was originally measured with.
 
 The rest answer one question each and are cited from `DECISIONS.md`/reports:
-`probe_copy_*`, `probe_gcopy_channels.py`, `probe_gate_channels.py`,
-`probe_global_copy.py`, `probe_history.py`, `probe_pointer_rules.py`,
-`probe_selection_trained.py`, `probe_slope_ablation.py`,
-`probe_suffix_copy.py`, `probe_error_by_distance.py`, `probe_entropy.py`,
-`probe_frontier.py`, `probe_generation*.py`, `probe_idea_a1/a2/a3.py`,
-`probe_ts_*.py`, `sample_*.py`, `*_toy.py`, `binding_probe.py`,
-`flavour_probe.py`, `bench.py`, `mc_bench.py`.
+`probe_copy_prime.py`, `probe_copy_teacher.py`, `probe_history.py`,
+`probe_pointer_rules.py`, `probe_error_by_distance.py`, `probe_entropy.py`,
+`probe_frontier.py`, `probe_generation*.py`, `probe_ts_*.py`, `sample_*.py`,
+`*_toy.py`, `flavour_probe.py`, `bench.py`, `mc_bench.py`.
 
 ## Older generation — read for history, do not start from these
 
 Superseded by `mk_kernel.py` + `ab_small.py`:
 
 - `kaggle_gpu.py`, `kaggle_audit.py`, `kaggle_diag.py`, `kaggle_runner_ts.py`
-- `compile_diag.py`, `compile_repro.py`, `compile_trace.py`
+- `compile_diag.py`, `compile_trace.py`
 - `prof_step.py`, `probe_one.py`, `stepcost.py`
 - `consensus_ablation.py` (→ `diagnostics/ablation.py`)
 - `dot_audit.py` (→ `dot_report.py`)
-- `finetune_ts_bases.py` (→ `finetune_ts_names.py` / `finetune_ts_copyname.py`)
 
-## Removed (2026-12-10 cleanup)
+## Removed
 
-- `make_paste_back.py`, `run_ladder.py` — two-line `raise SystemExit("TODO")`
-  stubs, zero references, unchanged since 2026-11-01.
+- **2026-12-18:** shortcut-mechanism probes and helpers: `binding_probe.py`,
+  `build_copy_index.py`, `compile_repro.py`, `probe_copy_ceiling.py`,
+  `probe_copy_gate.py`, `probe_copy_k.py`, `probe_copy_multik.py`,
+  `probe_copy_vote.py`, `probe_gate_channels.py`, `probe_gcopy_channels.py`,
+  `probe_global_copy.py`, `probe_selection_trained.py`,
+  `probe_slope_ablation.py`, `probe_suffix_copy.py`, `probe_idea_a1.py`,
+  `probe_idea_a2.py`, `probe_idea_a3.py`. Their target mechanisms were removed
+  from IECNN.
+- **2026-12-18:** the dormant UBM token-in/byte-out hybrid prototype:
+  `finetune_ts_bases.py`, `sample_hybrid.py`, `measure_ubm_hybrid.py`, its
+  model modules and its tests.
+- **2026-12-10:** `make_paste_back.py`, `run_ladder.py` — two-line
+  `raise SystemExit("TODO")` stubs, zero references, unchanged since
+  2026-11-01.

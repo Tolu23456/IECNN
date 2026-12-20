@@ -101,7 +101,7 @@ def main() -> None:  # noqa: C901 (diagnostic script)
                             pi_prev, consensus.leave_one_out_mean(pi_prev))
                     o = timed(f"r{r}.p{p}.dots_forward",
                               region.dots, wind_k, wind_v, valid, h_pool, err,
-                              round_idx=p - 1, msg_in=None, state=state,
+                              round_idx=p - 1, state=state,
                               emb_table=emb_table)
                     state_prev, pi_prev = o.state, o.log_pi.exp()
                     if region.use_weights:

@@ -25,18 +25,19 @@ cd /home/t85491005/IECNN
 python3 -m py_compile models/*.py scripts/*.py tests/*.py
 
 python3 -m pytest \
-  tests/test_preflight.py tests/test_repo_hygiene.py tests/test_base_levels.py \
-  tests/test_utils_and_config.py tests/test_ubm.py tests/test_ubm_hybrid.py \
-  tests/test_stream_tokenizer.py tests/test_name_weights.py \
+  tests/test_preflight.py tests/test_repo_hygiene.py \
+  tests/test_utils_and_config.py tests/test_ubm.py \
+  tests/test_name_weights.py \
   tests/test_data_and_ubm_basics.py tests/test_server.py \
-  tests/test_k_residual.py tests/test_query_per_dot.py tests/test_flag_guards.py \
-  tests/test_key_geometry.py -q
+  tests/test_k_residual.py tests/test_flag_guards.py \
+  tests/test_key_geometry.py tests/test_clean_diagnostics_pure.py \
+  tests/test_clean_runner_pure.py \
+  tests/test_ubm_rust.py tests/test_ubm_backend.py -q
 ```
 
-Expect `109 passed, 13 skipped`. The torch tests **error at collection** here
-(`ModuleNotFoundError: torch`) — that is expected, not a regression. `pytest
-tests/ -v` is the full suite and only works on a torch host (2026-12-10: 20
-passed, 1 skipped on the last full CPU run).
+Expect the torch-free subset to pass. The torch tests **error at collection**
+here (`ModuleNotFoundError: torch`) — that is expected, not a regression.
+`pytest tests/ -v` is the full suite and only works on a torch host.
 
 ## 2. Add and register an arm
 

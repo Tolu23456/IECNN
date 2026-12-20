@@ -6,16 +6,15 @@ read memory, answer, and are pooled into one distribution. The current work is
 a single-region, 3-dot, 835k-parameter model trained on enwik8 against matched
 transformer anchors.
 
-> **Status (2026-12-10): one mechanism is genuinely ahead, the rest of the
-> architecture is behind.** The dot model *plus its suffix index* beats the
-> in-session transformer anchor on enwik8 (1.6786 / 1.6781 vs **1.7958**, seeds
-> 0/1, 900 s/arm, 262.05M common tokens). But the index is unbounded causal
-> exact-match retrieval that the `T=256` anchor does not get, so it is a
-> capability change and is always reported as such. **Without** the index the
-> dot model is behind (**~1.83** vs 1.7958 at 900 s). The read mechanisms are
-> affordable but nearly inert: per-dot content queries and a wider dot cell both
-> lost, and the effective population is ~2.93 of 3 dots. The post-pool block
-> (the `x5` stack) is the only lever that has repeatedly paid.
+> **Status (2026-12-18): shortcut mechanisms removed; block work continues.**
+> The suffix-copy/global-copy channels, n-gram bias, id/key lags, content
+> queries, global/prefix reads, alternate windows, slots and messages were
+> physically removed from IECNN, not just gated off in clean mode. Old configs
+> that actively request them fail loudly at construction. Historical results
+> remain in [`DECISIONS.md`](DECISIONS.md) and [`reports/`](reports/). The live
+> dot model is still behind the transformer anchor on enwik8; the post-pool
+> block (the `x5` stack and its SwiGLU variant) is the lever that has repeatedly
+> paid.
 >
 > Every number, including every negative result, is in [`STATUS.md`](STATUS.md)
 > (live map) and [`DECISIONS.md`](DECISIONS.md) (append-only ledger). Do not
@@ -40,16 +39,14 @@ transformer anchors.
 
 - `N=3` dots share one parameter set. Each has its own query, its own recurrent
   state, and a confidence. They do not own separate attention matrices.
-- All dots read the **same** gathered window (`span=8`) and the **same** causal
-  global prefix scan; they differ in what they ask and what they already believe.
+- All dots read the **same** contiguous causal window (`span=8`); they differ
+  in what they ask and what they already believe.
 - After each pass the dots' distributions are pooled with learned weights into a
   single answer. Effective population is ~2.93/3 — the committee is nearly
   redundant, which is the central open question.
 - The pooled summary then goes through the **post-pool block** (5 layers at
   width 512, two re-read passes). This block is where most of the parameters and
   most of the measured gains live.
-- The **suffix index** offers an exact causal match of the current suffix as a
-  copy candidate, gated into the output. It is the headline capability win.
 
 See [`docs/architecture.md`](docs/architecture.md) for the real data path and
 file references.
@@ -58,18 +55,19 @@ file references.
 
 Measured losses or non-movers, each with a ledger row:
 
-- **Per-dot content query** (`query_per_dot`): worse in 2 seeds at equal wall
-  clock *and* equal tokens, and collapses all dots onto ~`t-1`.
+- **Per-dot content query** (`query_per_dot`): removed from the code after
+  losing in 2 seeds at equal wall clock *and* equal tokens.
 - **Per-dot key residual** (`k_residual`): worse at both comparison points, at
-  +6% step time; the learned residual does not separate the key spaces
-  (PR 1.61 → 1.67 of 16).
+  +6% step time; retained off by default and rejected by clean mode.
 - **Wider dot cell** (`ds128`): flat-to-worse — cell capacity is not the
   constraint. **All three read-side axes are now closed.**
 - **Heavy cell** (78% of MACs), **regions >1**, **messages**, **UBM at this
   scale**, **uniform `k_lag`**, **extra read heads**, **`gate_agree`**,
   **global-exact attention**, **linear-attention global read**, **spans 12/16**,
   **ngram bias**, **id lags**, **`head_rank48`**, **`head_skip`**, **`q_shift=1`**,
-  **`dynamic_query`**, **geometric/quadratic bands**, **seclusion**.
+  **`dynamic_query`**, **geometric/quadratic bands**, **seclusion**,
+  **suffix/global copy**. The shortcut implementations are gone; old configs
+  requesting them fail loudly.
 
 The live do-not-reopen list is in [`DECISIONS.md`](DECISIONS.md); treat it as
 the source of truth.
@@ -84,12 +82,14 @@ The useful local checks are syntax and the torch-free tests:
 cd /home/t85491005/IECNN
 python3 -m py_compile models/*.py scripts/*.py tests/*.py
 python3 -m pytest \
-  tests/test_preflight.py tests/test_repo_hygiene.py tests/test_base_levels.py \
-  tests/test_utils_and_config.py tests/test_ubm.py tests/test_ubm_hybrid.py \
-  tests/test_stream_tokenizer.py tests/test_name_weights.py \
+  tests/test_preflight.py tests/test_repo_hygiene.py \
+  tests/test_utils_and_config.py tests/test_ubm.py \
+  tests/test_name_weights.py \
   tests/test_data_and_ubm_basics.py tests/test_server.py \
-  tests/test_k_residual.py tests/test_query_per_dot.py tests/test_flag_guards.py \
-  tests/test_key_geometry.py -q
+  tests/test_k_residual.py tests/test_flag_guards.py \
+  tests/test_key_geometry.py tests/test_clean_diagnostics_pure.py \
+  tests/test_clean_runner_pure.py \
+  tests/test_ubm_rust.py tests/test_ubm_backend.py -q
 ```
 
 The torch-dependent tests (and `tests/test_chaining.py`, which imports
@@ -141,7 +141,6 @@ IECNN/
 | `bpc@eqtok` | bpc interpolated to the token count every arm reached |
 | `data_fp` | Fingerprint of the exact train/val byte ranges |
 | Effective dots | 1 / Σw² of the consensus weights; ~2.93/3 here |
-| Suffix index | Exact causal match retrieval offered as a copy candidate |
 | `DRY n/n` | Kernel pre-flight: every arm built, trained one step, evaluated |
 
 ## License and citation

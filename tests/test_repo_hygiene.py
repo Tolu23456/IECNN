@@ -1,9 +1,9 @@
 """Guard against a source file being silently swallowed by .gitignore.
 
 `*_token*` in `.gitignore` (intended for credential/tokenizer artefacts) once
-ignored `models/stream_tokenizer.py` and its test.  They existed locally, the
-tests passed, and the module was missing on the remote kernel -- a failure that
-only shows up at run time.  This test makes it show up at commit time instead.
+ignored a model source file and its test.  They existed locally, the tests
+passed, and the module was missing on the remote kernel -- a failure that only
+shows up at run time.  This test makes it show up at commit time instead.
 """
 from __future__ import annotations
 

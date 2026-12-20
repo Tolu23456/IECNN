@@ -14,6 +14,7 @@ from diagnostics.clean_lane import _parse_max_chars, _resolve_text
 from scripts.clean_runner import (
     CLEAN_BIG_SPLIT,
     artifact_inventory,
+    build_parser,
     prepare_big_corpus_checked,
     validate_clean_config,
     verify_big_split,
@@ -210,6 +211,39 @@ def test_prepare_big_corpus_checked_dispatches_prepare_all(
     assert Path(seen["data_dir"]) == tmp_path / "data"
     assert out["raw_big"]["books"] == 2
     assert out["split"]["parts"]["val"]["chars"] == len("oz\n")
+
+
+def test_prepare_big_corpus_checked_warms_token_caches_when_requested(
+        tmp_path, monkeypatch):
+    import data.prepare as prepare
+    import scripts.clean_runner as runner
+
+    cfg, digest, parts, split = _write_prepared(tmp_path)
+    monkeypatch.setattr(prepare, "BOOKS", [(1, "one"), (2, "two")])
+    raw = tmp_path / "data" / "raw_big"
+    raw.mkdir()
+    for pg in (1, 2):
+        (raw / f"pg{pg}.txt").write_text("x", encoding="utf-8")
+    info = json.loads((tmp_path / "data" / "split_info.json").read_text())
+    monkeypatch.setattr(prepare, "prepare_all", lambda c: info)
+    calls = {}
+
+    def fake_warm(prepared, root, backend):
+        calls["backend"] = backend
+        calls["prepared_keys"] = set(prepared)
+        return {"backend_used": backend, "parts": {}}
+
+    monkeypatch.setattr(runner, "warm_token_caches", fake_warm)
+    out = prepare_big_corpus_checked(
+        tmp_path, cfg, expected_vocab_sha=digest,
+        expected_parts=parts, expected_split=split, expected_n_books=4,
+        tokenizer_backend="rust")
+    assert calls["backend"] == "rust"
+    assert "split" in calls["prepared_keys"]
+    assert out["tokens"]["backend_used"] == "rust"
+
+    args = build_parser().parse_args(["prepare", "--backend", "auto"])
+    assert args.backend == "auto"
 
 
 def test_prepare_all_big_dispatches_to_big_builder(monkeypatch):

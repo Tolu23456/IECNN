@@ -1,0 +1,13 @@
+# Prototype: label-free balanced consensus routing.
+# Identical to clean_ubm_single except the consensus logits receive a
+# detached per-pass/dot usage-correction bias (see models/region.py).
+# The baseline clean_ubm_single path and checkpoints are unchanged.
+base: clean_ubm_single.yaml
+name: clean_ubm_balanced
+
+model:
+  balanced_consensus: true
+
+consensus:
+  balance_rate: 0.001
+  balance_clip: 5.0

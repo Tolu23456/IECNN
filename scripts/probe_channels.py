@@ -219,15 +219,20 @@ def collect_vectors(model, val: torch.Tensor, windows: int, device) -> dict:
             i = w * T * VALSTRIDE
             x = val[i:i + T].unsqueeze(0).to(device)
             rows = region1_rows(model.embed(x))
-            k_all = r.w_k(rows)
-            v_all = r.w_v(rows)
-            wind_k, wind_v, valid = r._window_memory(
-                rows, device, 0, k_all=k_all, v_all=v_all)
+            if getattr(r, "independent_dots", False):
+                k_all = torch.einsum("bfd,ndq->bfnq", rows, r.w_k)
+                v_all = torch.einsum("bfd,ndv->bfnv", rows, r.w_v)
+            else:
+                k_all = r.w_k(rows)
+                v_all = r.w_v(rows)
+            wind_k, wind_v, valid = r._window_memory(rows, device)
             # Same read as DotPopulation.forward, reused here so the ctx
-            # spectrum is the vector the cell actually receives (window read
-            # only: the global read is a separate, already O(T) path).
+            # spectrum is the vector the cell actually receives.
             q = r.dots._sel(0, r.dots.q)
-            sc = torch.einsum("bfwj,nj->bfnw", wind_k, q) / math.sqrt(r.d_q)
+            if wind_k.dim() == 5:
+                sc = torch.einsum("bfwnj,nj->bfnw", wind_k, q) / math.sqrt(r.d_q)
+            else:
+                sc = torch.einsum("bfwj,nj->bfnw", wind_k, q) / math.sqrt(r.d_q)
             # valid is [T, span] (see gather_windows), so the mask is
             # [1, T, 1, span] against scores [B, T, N, span].
             sc = sc.masked_fill(~valid[None, :, None, :], float("-inf"))

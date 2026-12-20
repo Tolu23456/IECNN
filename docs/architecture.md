@@ -4,19 +4,17 @@ This is the **as-built** description of the model that is being trained on
 enwik8, not the original design spec. For intent, see `papers/`; for why parts
 of it were removed, see `docs/why_behind.md` and `docs/lean_iecnn.md`.
 
-The current frontier arm is:
+The live mechanism arms are the hidden-head block frontier and its SwiGLU
+variant:
 
 ```
-iecnn-n3-x5-p1-ln-decay-d128-w512-rr2-c-sc3g4
-  835,378 params   ~0.0275 s/step (T4)   enwik8 1.6786 / 1.6781 (seeds 0/1)
+iecnn-n3-x5-p1-ln-decay-d128-w512-rr2-c
+iecnn-n3-x5-p1-ln-decay-d128-w341-rr2-c-glu
 ```
 
-and the matched control used for mechanism A/B is the same arm without the
-suffix index:
-
-```
-iecnn-n3-x5-p1-ln-decay-d128-w512-rr2-c     ~1.83 bpc at 900 s
-```
+The suffix-index and other shortcut arms from earlier campaigns were physically
+removed on 2026-12-18; configs that still actively request those mechanisms fail
+loudly at construction. Historical numbers remain in the ledgers.
 
 Arm names are generated, not hand-written: the string is a readable encoding of
 `n_dots` / `n_passes` / cell / dimensions / block / extra mechanisms. The
@@ -25,7 +23,7 @@ registry is `scripts/ab_small.py` (`ARMS` dict); the config builder is
 
 ## Data path
 
-Byte-level, vocab 256 (`models/base_embed.py` → `models/base_out.py`). enwik8,
+Byte-level, vocab 256 (the tied `nn.Embedding` in `models/iecnn.py`). enwik8,
 canonical split: train = bytes `[0, 90 MB)`, val = `[90 MB, 95 MB)`, last 5 MB
 never touched. Context `T=256`, batch `B=32` (harness constants, identical for
 every arm).
@@ -42,32 +40,23 @@ region weighting, and owns the final output. Every current arm is `n_regions=1`.
 `N=3` dots share one parameter set. Per pass `p`, each dot `n` has:
 
 - a **query** `q[p, n] ∈ R^{d_q}` (`self.q`), orthogonally initialised;
-- a **state update** `u_q` (`self.u_q`) that maps the dot's own hidden state into
-  query space, so a dot can ask a question that depends on what it already
-  concluded (`_forward_fast`, `_forward_reference`);
 - a scalar **confidence / weight** that the consensus uses.
 
 A dot does not own an attention matrix. All dots read the *same* gathered
-window (next section) and differ only in the query they score it with, plus
-their state.
+window (next section) and differ in the query they score it with, plus their
+state.
 
 ### How a pass reads memory
 
-Two structurally different reads:
+The live read is a local contiguous causal window. The last `span=8` positions
+are gathered once (`models/memory.py:gather_windows`) into `[B, T, w, d_q]`, a
+single relative distance embedding is added, and every dot scores that tensor
+with its own query: `scores[b,t,n,w] = <k[b,t,w], q[n]>`. This is one GEMM over
+the whole population — the read is a small fraction of MACs (see
+`lean_iecnn.md`), and this is deliberate. The old global prefix read, content
+query, and alternate window geometries were removed on 2026-12-18.
 
-1. **Window read (local).** The last `span=8` positions are gathered once
-   (`models/memory.py:gather_windows`) into `[B, T, w, d_q]`, a single relative
-   distance embedding is added, and every dot scores that tensor with its own
-   query: `scores[b,t,n,w] = <k[b,t,w], q[n]>`. This is one GEMM over the whole
-   population — the read is a small fraction of MACs (see `lean_iecnn.md`), and
-   this is deliberate.
-2. **Global prefix read (unbounded).** `_global_ctx` computes, for each dot, a
-   score against every earlier position and a causal prefix scan over them
-   (`cumsum`; `scan_mode="hillis"` is the alternative). Cost is `O(T)` per dot
-   rather than `O(T²)` because the scan replaces the `[B,T,T]` matrix. This is
-   where the long-range capability comes from.
-
-The gathered keys and the prefix keys both come from one place:
+The gathered keys come from one place:
 
 ```
 _project_keys(rows)  # models/region.py
@@ -75,15 +64,40 @@ _project_keys(rows)  # models/region.py
     + U_n (V_n^T rows)   if k_residual > 0   # per-dot rank-r key residual
 ```
 
+Opt-in fused read (`model.fused_read: true`, `model.window_read_backend:
+python|rust|auto`): `Region._compact_memory` keeps the compact projected rows,
+and `models/memory.py:window_read` turns the relative embedding into a
+per-slot score bias, runs the causal softmax on the small `[B,T,N,w]` score
+tensor, and contracts values slot-by-slot from the padded row stream. This
+avoids materializing `[B,T,w,D]` key/value windows. The default `fused_read:
+false` keeps the gathered path bit-identical. The Rust backend is the
+dependency-free `memory_rs/` cdylib (CPU fp32 C ABI, forward+backward);
+`python` is the canonical reference and `auto` falls back to it when the
+library is unavailable. Fused read rejects incompatible flags (`interleave`,
+`read_heads>1`, non-soft read, `no_lag0`, reference dot math).
+
+Opt-in balanced consensus (`model.balanced_consensus: true`, prob head only):
+each pass has a detached `[P,N]` logit bias added after temperature scaling
+in `consensus.compute_weights`. During training, after each non-diagnostic
+forward, the bias moves opposite to the pass's mean dot usage
+(`consensus.balance_rate`, clipped by `consensus.balance_clip`), promoting
+underused dots without labels or fixed roles. It starts at zero, is not
+updated in eval, and adds no state_dict entries when off.
+
+Matched full clean A/B (2026-12-20, seed 0, 25,000 s): the baseline scored
+1.62361 full-val bpc with effective_dots 1.55; balanced consensus scored
+1.64629 with effective_dots 1.00 and weights collapsed onto dot 3. The
+detached bias saturated at its ±5 clip while the learned trust scores adapted
+past it, so this prototype is a documented negative result and stays
+default-off.
+
 `k_residual` is a **tested and rejected** mechanism (2026-12-10,
 `-kres8`/`-kres4` arms). It is zero-initialised in `U`, so step 0 is
-value-identical to the shared-key model. Its purpose was to test whether dots
-can differ in *what they look up*, not only in *what they ask*: `query_per_dot`
-varied only the query while all dots shared `w_k`, and it also lost. Both lost:
-`kres` by +0.0050/+0.0078 bpc at +6% step time, and a weight-space probe showed
-the residual learned but the key participation ratio stayed 1.61 → 1.67 of 16
-(`reports/kres_900s0.md`). The read axis is closed; the mechanism remains in the
-code as a flag-gated, off-by-default experiment.
+value-identical to the shared-key model. It lost by +0.0050/+0.0078 bpc at +6%
+step time, and a weight-space probe showed the residual learned but the key
+participation ratio stayed 1.61 → 1.67 of 16 (`reports/kres_900s0.md`). The
+mechanism remains in the code as a flag-gated, off-by-default experiment; clean
+mode rejects it.
 
 ## The block (post-pool)
 
@@ -94,7 +108,9 @@ parameter and compute lever:
 - `head_post=512`, `head_post_layers=5` — a 5-layer residual MLP-ish stack at
   width 512 (`x5`);
 - `read_ln`, `head_ln` — LayerNorm before the read and on the head;
-- `global_decay` — a learned per-slot decay on the global read;
+- `post_glu` — optional SwiGLU (`w2(silu(w1 u) * w3 u)`) in the post-pool
+  block, flag-gated off by default; at `head_post=341` it is iso-param/iso-MAC
+  with the 512-wide GELU block and is the live block-side experiment;
 - `reread=2` (`rr2`) — two extra re-read passes after pooling, with their own
   small QKV (`rr_q/rr_k/rr_v`) and spans;
 - the head is **tied** by default; `per_dot_logits=False` means dots emit
@@ -103,22 +119,14 @@ parameter and compute lever:
 The block is the only lever that has repeatedly moved bpc at this scale. The
 read mechanisms are affordable but, so far, nearly inert.
 
-## Suffix index (`sc3g4`, the headline mechanism)
+## Removed shortcuts
 
-An exact causal match index over the raw byte stream. At each position it looks
-up the longest previously-seen suffix match and offers that as a **copy
-candidate**, mixed into the output by a learned gate:
-
-- `suffix_copy=4` — max match length tracked;
-- `suffix_copy_slope` — a learned score sloping by match length;
-- `suffix_copy_global` — the pointer is available to the global read too.
-
-This is a **capability change**, not an efficiency win: the dot model gets
-unbounded causal exact-match retrieval while the transformer anchor sees only
-`T=256` bytes. It must always be disclosed as such (see the 2026-12-04 entry in
-`DECISIONS.md`, including the fact that ~98% of eval pointers land inside val's
-own prefix — strictly causal, but not the same information budget as the
-anchor).
+The suffix-copy/global-copy channels, n-gram bias, id/key lags, content-query
+paths, global/prefix reads, alternate windows, slot tables, messages and other
+shortcut mechanisms were physically removed from IECNN on 2026-12-18. They are
+not merely disabled in clean mode: old configs that actively request them raise
+`ValueError` at model construction. Historical measurements remain in
+`DECISIONS.md` and `reports/`.
 
 ## Consensus and pruning (`models/consensus.py`)
 
@@ -134,18 +142,19 @@ These were measured and lost. They are also in the do-not-reopen list in
 `DECISIONS.md`; keep that list as the source of truth.
 
 - **Heavy cell (78% of MACs).** Replaced by the lean GRU (`lug`) cell.
-- **Per-dot content query (`query_per_dot`).** Worse in two seeds at equal wall
-  clock *and* equal tokens, and collapses all dots onto ~`t-1`.
+- **Per-dot content query (`query_per_dot`)** and the other read shortcuts:
+  removed from the code entirely.
 - **Per-dot key residual (`k_residual`).** Worse at equal wall clock and equal
   tokens, at +6% step time; the learned residual does not separate the key
-  spaces (PR 1.61 → 1.67 of 16). The last read-side lever.
+  spaces (PR 1.61 → 1.67 of 16). The last read-side lever; retained off by
+  default and rejected by clean mode.
 - **Wider dot cell (`ds128`).** Flat-to-worse: cell capacity is not the
   constraint. Together with the two rows above, **every read-side axis is
   closed**.
-- **Regions >1, messages, UBM at this scale.** Never paid at 835k.
-- **Uniform `k_lag`, extra read heads, `gate_agree`, global-exact attention,
-  linear-attention global read, span 12/16, ngram bias, id lags.** All measured
-  losses or non-movers.
+- **Regions >1, UBM at this scale.** Never paid at 835k.
+- **Messages, global/prefix reads, suffix/global copy, content queries,
+  alternate windows, slots, ngram bias, id/key lags, head skip/rank.** Removed
+  from the code; old configs requesting them fail loudly.
 
 ## Where to look in code
 
@@ -153,7 +162,7 @@ These were measured and lost. They are also in the do-not-reopen list in
 |---|---|
 | dot population, reads, per-pass recurrence | `models/dot.py` |
 | window gather, region rows | `models/memory.py` |
-| keys/values, block, head, suffix index | `models/region.py` |
+| keys/values, block, head, removed-key guards | `models/region.py` |
 | top-level assembly | `models/iecnn.py` |
 | consensus / weights | `models/consensus.py` |
 | arm registry + training loop + audits | `scripts/ab_small.py` |

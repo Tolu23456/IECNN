@@ -36,7 +36,6 @@ def main() -> None:
         model = build_transformer_baseline(cfg, V)
     else:
         cfg = iecnn_cfg()
-        cfg["model"]["read_schedule"] = "split"
         model = build_iecnn(cfg, V)
     opt = torch.optim.AdamW(model.parameters(), lr=2e-3, betas=(0.9, 0.95),
                             weight_decay=0.01)

@@ -12,9 +12,9 @@ tracked the arm that wins on bpc. These are diagnostics: markup well-formedness,
 sentence-final rate, exact repetition, and within-sample self-bpc drift.
 
 One prompt is deliberately an ECHO: a 48-byte val segment concatenated with
-itself, so a long exact match exists in the context. If the copy channel is a
-real induction circuit it should keep writing that segment; if the channel is
-off it should not. That is the generation-side induction test on natural text.
+itself, so a long exact match exists in the context. It measures whether the
+model can continue that in-context repeat at all; the removed copy channel is
+not part of this probe.
 
 Usage:
   PYTHONPATH=. python3 scripts/sample_long.py ckpt.pt [...]
@@ -132,19 +132,13 @@ def main() -> None:
     for path in args.ckpts:
         model, ck = load_model(path, device)
         name = os.path.basename(path).replace(".pt", "")
-        is_dot = getattr(model, "regions", None) is not None
-        r = model.regions[0] if is_dot else None
-        has_copy = is_dot and getattr(r, "sc_gate", None) is not None
         print(f"\n===== {name}  (bpc_final "
               f"{ck.get('row', {}).get('bpc_final')})", flush=True)
 
-        conds = ["full", "off"] if has_copy else ["full"]
-        saved = r.sc_gate.detach().clone() if has_copy else None
+        conds = ["full"]
         cond_texts = {}
         for cond in conds:
             print(f"\n--- {name} [{cond}] ---", flush=True)
-            if cond == "off":
-                r.sc_gate.data.fill_(-60.0)
             cond_texts[cond] = []
             for label, pr in prompts:
                 p = torch.tensor(pr, dtype=torch.long)[None]
@@ -185,8 +179,6 @@ def main() -> None:
             print(f"\n  [{cond}] pairwise longest common substring over "
                   f"{len(ts)} prompts: mean {sum(lcs) / len(lcs):.1f}B, "
                   f"max {max(lcs)}B of {N_BYTES}B", flush=True)
-            if cond == "off":
-                r.sc_gate.data.copy_(saved)
 
 
 if __name__ == "__main__":

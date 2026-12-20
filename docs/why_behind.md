@@ -1,5 +1,7 @@
 # Why the IECNN is behind a plain transformer — full mechanism comparison
 
+> **Removal note (2026-12-18):** the shortcut mechanisms discussed here were subsequently removed from IECNN; old configs requesting them fail loudly at construction. This file remains a historical analysis.
+
 > **Historical analysis (2026-11-18).** The numbers are from the old
 > 1.7M `e11b` lane and are **not** comparable with the current 90/5 split.
 > The mechanism diagnosis still holds and is why the current model is lean.
