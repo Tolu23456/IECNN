@@ -2,8 +2,8 @@
 
 The free-running probe says the missing skill is INITIATION: with 0 bytes of the
 name in the prompt the model answers 0/20, with 1 byte 3/20, with 2 bytes 17/20.
-At 2 bytes `suffix_copy` locks on.  The first two bytes therefore need a direct
-training signal, and the labels are free: each generated name repeats 3-6 times
+From 2 prompt bytes on the model starts continuing the name.  The first two
+bytes therefore need a direct training signal, and the labels are free: each generated name repeats 3-6 times
 inside its own story.
 
 `mark_name_weights` returns one byte per corpus byte (1 = normal, W = a

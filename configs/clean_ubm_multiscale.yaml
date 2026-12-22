@@ -1,0 +1,9 @@
+# Prototype Design 1: multi-timescale recurrent dots.
+# Identical to clean_ubm_single except each dot's carried LUG state is split
+# into four learned-timescale banks (fast -> slow), initialized from distinct
+# decay-logit priors. The baseline clean_ubm_single path is unchanged.
+base: clean_ubm_single.yaml
+name: clean_ubm_multiscale
+
+model:
+  state_banks: 4

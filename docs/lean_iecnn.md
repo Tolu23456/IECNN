@@ -1,5 +1,7 @@
 # IECNN-Lite: where the compute went, and what replaced it
 
+> **Removal note (2026-12-18):** several flags discussed here (alternate windows, content queries, shortcut channels) were subsequently removed from IECNN; old configs requesting them fail loudly at construction. This file remains a historical analysis.
+
 > **Historical analysis (2026-11-18).** The compute accounting is still the
 > reason the current work targets the block, but the toy arm names/numbers are
 > from the old lane. Current architecture: [`architecture.md`](architecture.md).

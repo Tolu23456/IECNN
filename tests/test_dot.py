@@ -65,7 +65,7 @@ def test_fast_math_matches_reference_and_is_default():
 
     g = torch.Generator().manual_seed(5)
     common = dict(n_dots=5, d=24, d_q=12, d_v=20, d_s=18, vocab_size=64,
-                  message_dim=0, n_passes=3, share_pass_params=True)
+                  n_passes=3, share_pass_params=True)
 
     fast = DotPopulation(seed=3, fast_math=True, **common)
     ref = DotPopulation(seed=3, fast_math=False, **common)
@@ -84,22 +84,12 @@ def test_fast_math_matches_reference_and_is_default():
     state = torch.randn(b, t, 5, 18)
 
     with torch.no_grad():
-        of, orf = (fast(wind_k, wind_v, valid, h_pool, err, 1, None, state, emb),
-                   ref(wind_k, wind_v, valid, h_pool, err, 1, None, state, emb))
+        of, orf = (fast(wind_k, wind_v, valid, h_pool, err, 1, state, emb),
+                   ref(wind_k, wind_v, valid, h_pool, err, 1, state, emb))
     for a, b_ in ((of.log_pi, orf.log_pi), (of.state, orf.state),
                   (of.gamma, orf.gamma), (of.trust_term, orf.trust_term)):
         assert torch.allclose(a, b_, atol=1e-5, rtol=1e-5), \
             (a - b_).abs().max().item()
-
-    # dynamic-query variant must match through both paths as well
-    fast_dq = DotPopulation(seed=4, fast_math=True, dynamic_query=True, **common)
-    ref_dq = DotPopulation(seed=4, fast_math=False, dynamic_query=True, **common)
-    ref_dq.load_state_dict(fast_dq.state_dict())
-    fast_dq.eval(); ref_dq.eval()
-    with torch.no_grad():
-        a = fast_dq(wind_k, wind_v, valid, h_pool, err, 2, None, state, emb)
-        r = ref_dq(wind_k, wind_v, valid, h_pool, err, 2, None, state, emb)
-    assert torch.allclose(a.log_pi, r.log_pi, atol=1e-5, rtol=1e-5)
 
     # the fast path is the default everywhere the ladder trains
     assert fast.fast_math and DotPopulation(seed=0, **common).fast_math
@@ -156,7 +146,7 @@ def test_head_layouts_agree_and_default_is_shared_gemm():
 
     g = torch.Generator().manual_seed(7)
     common = dict(n_dots=4, d=20, d_q=10, d_v=16, d_s=14, vocab_size=48,
-                  message_dim=0, n_passes=2, share_pass_params=True)
+                  n_passes=2, share_pass_params=True)
 
     new = DotPopulation(seed=9, fast_math=True, **common)
     old = DotPopulation(seed=9, fast_math=True, **common)
@@ -173,8 +163,8 @@ def test_head_layouts_agree_and_default_is_shared_gemm():
     state = torch.randn(b, t, 4, 14, generator=g)
     emb = torch.randn(48, 20, generator=g)
 
-    o_new = new(wind_k, wind_v, valid, h_pool, err, 0, None, state, emb)
-    o_old = old(wind_k, wind_v, valid, h_pool, err, 0, None, state, emb)
+    o_new = new(wind_k, wind_v, valid, h_pool, err, 0, state, emb)
+    o_old = old(wind_k, wind_v, valid, h_pool, err, 0, state, emb)
     assert new.head_layout == "shared_gemm"
     for a, b_ in ((o_new.log_pi, o_old.log_pi),
                   (o_new.gamma, o_old.gamma),

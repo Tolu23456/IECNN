@@ -34,10 +34,15 @@ REQUIRED_SOURCES = [
     ("scripts/clean_runner.py", "def cmd_prepare"),
     ("scripts/clean_runner.py", "def verify_prepared"),
     ("scripts/clean_runner.py", "def prepare_big_corpus_checked"),
+    ("scripts/clean_runner.py", "def warm_token_caches"),
     ("diagnostics/clean_lane.py", "def run("),
     ("diagnostics/clean_metrics.py", "def routing_summary_from_moments"),
     ("data/prepare.py", "def prepare_all"),
     ("data/prepare.py", "def prepare_big_corpus"),
+    ("data/dataset.py", "def tokenize_corpus_batch"),
+    ("UBM/fingerprint.py", "def tokenizer_fingerprint"),
+    ("UBM/unicode_profile.py", "def unicode_profile"),
+    ("UBM/backend.py", "class UBMBackend"),
     ("models/region.py", "clean_mode"),
     ("configs/clean_ubm_single.yaml", "clean_mode: true"),
 ]
@@ -71,6 +76,7 @@ TAG = @@TAG@@
 BUDGET = @@BUDGET@@
 SEED = @@SEED@@
 CONFIG = @@CONFIG@@
+UBM_BACKEND = @@UBM_BACKEND@@
 PREP_BUDGET = @@PREP_BUDGET@@
 DRY_BUDGET = @@DRY_BUDGET@@
 EVAL_BUDGET = @@EVAL_BUDGET@@
@@ -121,6 +127,8 @@ def main():
     env["CLEAN_WORK"] = W
     env["CLEAN_TAG"] = TAG
     env["CLEAN_SEED"] = str(SEED)
+    if UBM_BACKEND:
+        env["CLEAN_UBM_BACKEND"] = UBM_BACKEND
     if "CLEAN_DEVICE" not in env:
         env["CLEAN_DEVICE"] = "cuda"
     if DIAG_MAX_CHARS is not None:
@@ -190,6 +198,7 @@ def _positive_int(value, name: str) -> int:
 
 def render_kernel(*, tag: str, budget_s, seed: int,
                   config: str = "configs/clean_ubm_single.yaml",
+                  backend: str = "python",
                   prep_budget: int = 1800,
                   dry_budget: int = 900,
                   eval_budget: int = 1800,
@@ -199,12 +208,17 @@ def render_kernel(*, tag: str, budget_s, seed: int,
                   skip_ablation: bool = False,
                   skip_controls: bool = False) -> str:
     """Render the emitted kernel source (kept pure for torch-free tests)."""
+    backend = str(backend).strip().lower()
+    if backend not in ("python", "rust", "auto"):
+        raise ValueError(
+            f"backend must be python, rust or auto; got {backend!r}")
     replacements = {
         "@@REQUIRED@@": repr([tuple(x) for x in REQUIRED_SOURCES]),
         "@@TAG@@": json.dumps(str(tag)),
         "@@BUDGET@@": json.dumps(_number_arg(str(budget_s))),
         "@@SEED@@": json.dumps(int(seed)),
         "@@CONFIG@@": json.dumps(str(config)),
+        "@@UBM_BACKEND@@": json.dumps(backend),
         "@@PREP_BUDGET@@": json.dumps(_positive_int(prep_budget, "prep_budget")),
         "@@DRY_BUDGET@@": json.dumps(_positive_int(dry_budget, "dry_budget")),
         "@@EVAL_BUDGET@@": json.dumps(_positive_int(eval_budget, "eval_budget")),
@@ -260,6 +274,8 @@ def main(argv=None) -> None:
         budget_s=args.budget_s,
         seed=args.seed,
         config=os.environ.get("CLEAN_CONFIG", "configs/clean_ubm_single.yaml"),
+        backend=os.environ.get("CLEAN_UBM_BACKEND",
+                               os.environ.get("UBM_BACKEND", "python")),
         prep_budget=int(os.environ.get("CLEAN_PREP_BUDGET", "1800")),
         dry_budget=int(os.environ.get("CLEAN_DRY_BUDGET", "900")),
         eval_budget=int(os.environ.get("CLEAN_EVAL_BUDGET", "1800")),

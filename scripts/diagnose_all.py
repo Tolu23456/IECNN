@@ -21,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 MODULES = ["ablation", "calibration", "dispersion", "error_correlation",
-           "message_influence", "mode_gap", "region_weights", "win_map"]
+           "mode_gap", "region_weights", "win_map"]
 
 
 def main() -> None:

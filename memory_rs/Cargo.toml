@@ -1,0 +1,13 @@
+[package]
+name = "memory-rs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "memory_rs"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+# Standard-library-only fused window-read kernel (no crate dependencies).
+[dependencies]

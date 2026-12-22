@@ -111,12 +111,12 @@ sh(["git", "log", "--oneline", "-1"])
 sys.path.insert(0, REPO_DIR)
 from scripts.preflight import preflight, run_bounded
 _need = [("scripts/preflight.py", "def run_bounded")]
-if any("qpd" in a for a in ARMS.split(",")):
-    _need += [("scripts/ab_small.py", "query_per_dot"),
-              ("models/region.py", "query_per_dot")]
 if any("kres" in a for a in ARMS.split(",")):
     _need += [("scripts/ab_small.py", "k_residual"),
               ("models/region.py", "_project_keys")]
+if any("glu" in a for a in ARMS.split(",")):
+    _need += [("scripts/ab_small.py", "post_glu"),
+              ("models/region.py", "post_glu")]
 preflight(REPO_DIR, required=_need, working=W, max_files=100)
 
 sh([sys.executable, "-c",
@@ -169,7 +169,6 @@ env.update({{
     "ARM_GEN": GEN,
     "ARM_GEN_N": "240",
     "ARM_COMPILE": "0",
-    "ARM_BREAK_SCAN": "1",
     "ARM_SEED": SEED,
     "ARM_SAVE": os.path.join(W, "ckpt"),
     # abort the session at the first heartbeat if the host is throttled

@@ -204,12 +204,73 @@ def _data_dir(root, config) -> Path:
     return _resolve(config.get("data_dir", data_cfg.get("dir", "data")), root)
 
 
+def warm_token_caches(prepared: dict, root=REPO_ROOT,
+                      backend: str = "python") -> dict:
+    """Pre-tokenize prepared train/val/test splits into fingerprint-keyed caches.
+
+    Uses one backend process for all cache misses (Rust framed batch when
+    selected) and records the tokenizer fingerprint plus per-split token counts
+    in the prepare manifest.
+    """
+    from data.dataset import tokenize_corpus_batch
+    from UBM.fingerprint import tokenizer_fingerprint
+
+    vocab_path = prepared["vocab"]["path"]
+    data_dir = Path(prepared["data_dir"])
+    fp = tokenizer_fingerprint(vocab_path)
+    vocab_size = int(fp["vocab_bases"])
+    names = ("train", "val", "test")
+    texts = []
+    sources = {}
+    for name in names:
+        entry = (prepared["split"]["parts"] or {}).get(name)
+        if not entry or not entry.get("file"):
+            raise ValueError(f"prepared split {name!r} has no file path")
+        path = Path(entry["file"])
+        if not path.is_absolute():
+            path = Path(root) / path
+        texts.append(path.read_text(encoding="utf-8"))
+        sources[name] = str(path)
+
+    batch = tokenize_corpus_batch(
+        texts, vocab_size=vocab_size, cache_dir=str(data_dir),
+        vocab_file=vocab_path, backend=backend)
+    backend_info = batch["backend_info"]
+    if backend_info is None and backend in ("rust", "auto"):
+        # An all-cache-hit prepare with an explicit Rust request still proves
+        # the requested backend matches the current runtime.
+        from UBM.backend import UBMBackend
+
+        backend_info = UBMBackend(vocab_path, backend=backend).describe()
+
+    parts = {}
+    for idx, name in enumerate(names):
+        parts[name] = {
+            "source_file": sources[name],
+            "cache_file": batch["cache_files"][idx],
+            "cache_hit": bool(batch["cache_hits"][idx]),
+            "tokens": int(len(batch["arrays"][idx])),
+        }
+    return {
+        "backend_requested": backend,
+        "backend_used": (backend_info or {}).get("backend", "cache"),
+        "backend_info": backend_info,
+        "fingerprint": fp,
+        "parts": parts,
+    }
+
+
 def prepare_big_corpus_checked(root=REPO_ROOT, config=None, *,
                                expected_vocab_sha=CLEAN_VOCAB_SHA256,
                                expected_parts=None,
                                expected_split=None,
-                               expected_n_books=CLEAN_BIG_BOOKS) -> dict:
-    """Prepare and verify the pinned whole-book UBM corpus via prepare_all."""
+                               expected_n_books=CLEAN_BIG_BOOKS,
+                               tokenizer_backend: str | None = None) -> dict:
+    """Prepare and verify the pinned whole-book UBM corpus via prepare_all.
+
+    If ``tokenizer_backend`` is given (python, rust or auto), also warm the
+    fingerprint-keyed token caches for train/val/test before training starts.
+    """
     if config is None:
         raise ValueError("config is required")
     validate_clean_config(config)
@@ -231,8 +292,12 @@ def prepare_big_corpus_checked(root=REPO_ROOT, config=None, *,
     split = verify_big_split(
         info, root, expected_parts=expected_parts,
         expected_split=expected_split, expected_n_books=expected_n_books)
-    return {"vocab": vocab, "raw_big": raw, "split": split,
-            "split_info": info, "data_dir": str(data_dir)}
+    prepared = {"vocab": vocab, "raw_big": raw, "split": split,
+                "split_info": info, "data_dir": str(data_dir)}
+    if tokenizer_backend is not None:
+        prepared["tokens"] = warm_token_caches(
+            prepared, root, backend=tokenizer_backend)
+    return prepared
 
 
 def verify_prepared(root=REPO_ROOT, config=None, *,
@@ -294,7 +359,10 @@ def _resolve_device(arg: str) -> str:
 def cmd_prepare(args) -> None:
     root = Path(args.repo_root).resolve()
     config, cfg_path = _load_config(root, args.config)
-    prepared = prepare_big_corpus_checked(root, config)
+    backend = getattr(args, "backend", None) or os.environ.get(
+        "CLEAN_UBM_BACKEND", os.environ.get("UBM_BACKEND", "python"))
+    prepared = prepare_big_corpus_checked(
+        root, config, tokenizer_backend=backend)
     manifest = {
         "phase": "prepare",
         "config": args.config,
@@ -304,6 +372,7 @@ def cmd_prepare(args) -> None:
         "vocab": prepared["vocab"],
         "raw_big": prepared["raw_big"],
         "split": prepared["split"],
+        "tokens": prepared.get("tokens"),
         "data_dir": prepared["data_dir"],
     }
     work = Path(args.work).resolve()
@@ -312,6 +381,13 @@ def cmd_prepare(args) -> None:
         "vocab_sha256": prepared["vocab"]["sha256"],
         "raw_big_books": prepared["raw_big"]["books"],
         "parts": {k: v["chars"] for k, v in prepared["split"]["parts"].items()},
+        "tokenizer_backend": (prepared.get("tokens") or {}).get("backend_used"),
+        "tokenizer_fingerprint": (
+            (prepared.get("tokens") or {}).get("fingerprint") or {}).get("sha256"),
+        "tokens": {
+            k: v["tokens"]
+            for k, v in ((prepared.get("tokens") or {}).get("parts") or {}).items()
+        },
     }), flush=True)
 
 
@@ -571,6 +647,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("prepare")
     common(p)
+    p.add_argument(
+        "--backend", default=os.environ.get(
+            "CLEAN_UBM_BACKEND", os.environ.get("UBM_BACKEND", "python")),
+        choices=("python", "rust", "auto"),
+        help="tokenizer backend for cache warming (default: python/fallback)")
     p.set_defaults(func=cmd_prepare)
 
     p = sub.add_parser("dry-run")

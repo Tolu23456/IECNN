@@ -3,8 +3,8 @@
 Motivation: three measurements now point the same way --
 
   * every session has one dot parked on distance 0 (`frac_end` 0.97-1.00),
-  * `input_res` removes that dot and all three become the SAME distance-1
-    reader (`distinct_per_pos` 2.97 -> 1.0),
+  * forcing all dots onto the same distance-1 slot collapses them into the
+    same reader (`distinct_per_pos` 2.97 -> 1.0),
   * head capacity (x5) pays 0.046 while adding dots never has.
 
 so the question is no longer "are the dots specialised" but the harder one:
@@ -41,7 +41,6 @@ import torch
 import torch.nn.functional as F
 
 from models.baselines import build_transformer_baseline
-from models.dot import _q_add_bcast
 from models.iecnn import build_iecnn
 from models.memory import region1_rows
 
@@ -150,27 +149,14 @@ def main() -> None:
             wsum += w.sum(0).cpu()
             wsq += (w ** 2).sum(0).cpu()
             rows = region1_rows(model.embed(x))
-            # Replicate the read the model ACTUALLY makes: read_ln'd rows for
-            # both projection and query (global arms), and the content term
-            # when the arm has one. The pre-2026-12-10 audit used raw rows and
-            # the static query, so it could not see `query_per_dot` at all.
-            r_in = (reg.read_ln(rows) if getattr(reg, "read_ln", None)
-                    is not None else rows)
-            ka = va = None
-            if getattr(reg, "global_read", False):
-                ka, va = reg._full_kv(r_in)
-            wk, _wv, valid = reg._window_memory(rows, x.device, 0, ka, va)
+            # Replicate the read the model actually makes: read_ln'd rows in
+            # hidden mode when the arm has it, then the static-query window.
+            r_in = (reg.read_ln(rows)
+                    if getattr(reg, "head_mode", None) == "hidden"
+                    and getattr(reg, "read_ln", None) is not None else rows)
+            wk, _wv, valid = reg._window_memory(r_in, x.device)
             q0 = dots._sel(0, dots.q)
-            qa = reg._query_add(r_in)
-            if qa is not None:
-                b_, t_ = x.shape
-                qv = q0.view(1, 1, n, dots.d_q) + _q_add_bcast(
-                    qa, b_, t_, n, dots.d_q)
-                if wk.dim() == 5:                   # per-dot keys (k_residual)
-                    sc = torch.einsum("bfwnj,bfnj->bfnw", wk, qv)
-                else:
-                    sc = torch.einsum("bfwj,bfnj->bfnw", wk, qv)
-            elif wk.dim() == 5:
+            if wk.dim() == 5:                       # per-dot keys (k_residual)
                 sc = torch.einsum("bfwnj,nj->bfnw", wk, q0)
             else:
                 sc = torch.einsum("bfwj,nj->bfnw", wk, q0)
@@ -183,7 +169,7 @@ def main() -> None:
             p = torch.nan_to_num(sc.softmax(-1), nan=0.0)
             p = p.reshape(-1, n, p.shape[-1])
             r_ent += (-(p.clamp_min(1e-12).log() * p).sum(-1)).sum(0).cpu()
-            offs = reg._window_offsets(x.device, 0)
+            offs = reg._window_offsets(x.device)
             idx = p.argmax(-1)
             r_dist += (-offs)[idx].clamp_min(0).sum(0).float().cpu()
             r_end += (idx == p.shape[-1] - 1).sum(0).float().cpu()

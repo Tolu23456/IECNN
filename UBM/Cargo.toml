@@ -1,0 +1,17 @@
+[package]
+name = "ubm-rs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "ubm_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ubm-rs"
+path = "src/main.rs"
+
+# No dependencies: the tokenizer, JSON reader, base64 decoder and Unicode NFC
+# implementation all use only the Rust standard library.
+[dependencies]

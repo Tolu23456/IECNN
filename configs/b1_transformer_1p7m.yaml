@@ -37,4 +37,3 @@ training:
     wall_hours: 0.0
   weight_decay: 0.01
   dot_dropout: 0.0
-  message_dropout: 0.2

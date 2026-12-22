@@ -50,15 +50,31 @@ def test_mk_kernel_emits_a_bounded_outside_clone(tmp_path) -> None:
     out = tmp_path / "kernel"
     subprocess.run(
         [sys.executable, os.path.join(repo, "scripts/mk_kernel.py"),
-         "t", "60", "iecnn-x-qpd,armB", "0", "100", "50", "10", "0", "0",
+         "t", "60", "iecnn-x-kres8,armB", "0", "100", "50", "10", "0", "0",
          str(out)],
         check=True, cwd=repo)
     src = (out / "iecnn_gpu.py").read_text()
     assert 'REPO_DIR = "/tmp/iecnn"' in src          # clone outside /kaggle
     assert "hard = int(float(BUDGET)) * len(names) + 1200" in src
     assert "run_bounded(" in src                      # driver-side bound
-    assert "query_per_dot" in src                     # refuses a stale checkout
-    assert 'any("qpd" in a for a in ARMS.split(","))' in src  # conditional
+    assert 'any("kres" in a for a in ARMS.split(","))' in src  # conditional
+    assert "ARM_BREAK_SCAN" not in src                # removed mechanism
+
+
+def test_mk_kernel_requires_post_glu_for_glu_arms(tmp_path) -> None:
+    """A stale checkout would silently build a narrow GELU block instead of
+    SwiGLU when head_post=341; the emitter must refuse it."""
+    import subprocess
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = tmp_path / "kernel-glu"
+    subprocess.run(
+        [sys.executable, os.path.join(repo, "scripts/mk_kernel.py"),
+         "t", "60", "iecnn-n3-x5-p1-ln-decay-d128-w341-rr2-c-glu", "0",
+         "100", "50", "10", "0", "0", str(out)],
+        check=True, cwd=repo)
+    src = (out / "iecnn_gpu.py").read_text()
+    assert 'any("glu" in a for a in ARMS.split(","))' in src
+    assert '("models/region.py", "post_glu")' in src
 
 
 def test_legacy_runner_carries_the_same_guards() -> None:

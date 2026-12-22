@@ -147,13 +147,16 @@ def main():
             rows_r = A.region1_rows(model.embed(x))
             wk, _wv, valid = reg._window_memory(rows_r, x.device)
             q = dots._sel(0, dots.q)
-            sc = torch.einsum("bfwj,nj->bfnw", wk, q) / math.sqrt(dots.d_q)
+            if wk.dim() == 5:
+                sc = torch.einsum("bfwnj,nj->bfnw", wk, q) / math.sqrt(dots.d_q)
+            else:
+                sc = torch.einsum("bfwj,nj->bfnw", wk, q) / math.sqrt(dots.d_q)
             sc = sc.masked_fill(~valid[None, :, None, :], float("-inf"))
             p = torch.nan_to_num(sc.softmax(-1), nan=0.0)
             p = p.reshape(-1, n, p.shape[-1])                # [T,N,w]
             ent = -(p.clamp_min(1e-12).log() * p).sum(-1)     # [T,N]
             read_ent += ent.sum(0).cpu()
-            offs = reg._window_offsets(x.device, 0)
+            offs = reg._window_offsets(x.device)
             idx = p.argmax(-1)                                # [T,N]
             dist_back += (-offs)[idx].clamp_min(0).sum(0).cpu()
             frac_end += (idx == p.shape[-1] - 1).sum(0).cpu()

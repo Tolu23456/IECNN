@@ -5,9 +5,9 @@ summary builds region 2's memory -> ... -> region weights omega pool the
 regions' consensus distributions into the final next-token distribution.
 
 Config switches honored: n_regions, n_passes, use_weights, use_cross_region,
-use_messages, pooling, share_pass_params, dynamic_query, halting (none in
-v0.1), spans, hard_top_m. Rung E0 (n_regions=1, n_passes=1, use_weights=false)
-must be exactly a plain uniform ensemble — checked by a test.
+pooling, share_pass_params, halting (none in v0.1), spans, hard_top_m.
+Rung E0 (n_regions=1, n_passes=1, use_weights=false) must be exactly a plain
+uniform ensemble — checked by a test.
 """
 from __future__ import annotations
 
@@ -58,28 +58,21 @@ class IECNN(nn.Module):
     # ------------------------------------------------------------------
     def forward(self, input_ids: torch.Tensor, tau0: float = 1.0,
                 hard_mode: bool = False, floor: float = 0.0,
-                ablate_dot: int = -1, pool_only_dot: int = -1,
-                copy: tuple | None = None, rows: torch.Tensor | None = None):
+                ablate_dot: int = -1, pool_only_dot: int = -1):
         """input_ids [B, T] -> dict with final_log_probs [B, T, V] and details.
 
         `floor` is the per-dot weight floor eps (0.1/N in training; 0 late).
         Region temperature floor is 0.5, higher than the dot floor (spec 03).
-        `copy` is the (byte, ext) pair for the global copy channel; every other
-        arm ignores it.
-        `rows` (token-in / byte-out hybrid only): precomputed [B, T, d] input
-        rows, e.g. compositional base embeddings.  None = the byte path,
-        bit-identical to before; the tied output table stays `embed.weight`.
         """
         tau_region = max(tau0, 0.5)
         emb_table = self.embed.weight
-        if rows is None:
-            rows = region1_rows(self.embed(input_ids))     # [B, T, d]
+        rows = region1_rows(self.embed(input_ids))         # [B, T, d]
 
         region_outputs = []
         for r, region in enumerate(self.regions):
             out = region(rows, emb_table, tau0=tau0, hard_mode=hard_mode,
-                         floor=floor, ids=input_ids, ablate_dot=ablate_dot,
-                         pool_only_dot=pool_only_dot, copy=copy)
+                         floor=floor, ablate_dot=ablate_dot,
+                         pool_only_dot=pool_only_dot)
             region_outputs.append(out)
             if r + 1 < self.R:
                 rows = next_region_rows(

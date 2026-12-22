@@ -1,5 +1,7 @@
 # Experiment protocol
 
+> **Removal note (2026-12-18):** historical experiments cited below may name shortcut mechanisms that have since been removed from IECNN. Current build guidance is in [`architecture.md`](architecture.md); old configs requesting removed keys fail loudly.
+
 The point of this file is that **a number is only a result if it was produced
 under these rules**. The ledgers (`STATUS.md`, `DECISIONS.md`) are only
 comparable because every campaign followed them.

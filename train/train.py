@@ -63,13 +63,12 @@ def _ema(loss: float, prev: float | None, beta: float = 0.9) -> float:
 def _grad_bucket(name: str) -> str:
     """Parameter-name bucket for per-component gradient norms (Tolu's
     request). Same bucket names work for every rung: emb (tied embeddings),
-    regions (dots + consensus inside a region), messages (inter-region),
-    chain (region r-1 -> r chaining), gate (cross-region competition),
-    other (baselines' modules)."""
+    regions (dots + consensus inside a region), chain (region r-1 -> r
+    chaining), gate (cross-region competition), other (baselines' modules)."""
     if name.startswith("embed"):
         return "emb"
     if name.startswith("regions."):
-        return "messages" if ".messages." in name else "regions"
+        return "regions"
     if name.startswith(("chain_proj", "chain_ln")):
         return "chain"
     if name.startswith(("region_gate", "alpha_region")):
@@ -256,7 +255,7 @@ def train_one(config: dict, seed: int, out_dir: Path, max_steps: int | None = No
                              "bpc_p1", "bpc_p2", "bpc_p3", "bpc_train",
                              "tau0", "weight_entropy", "L_w", "L_spec", "elapsed_s",
                              "gn_total", "gn_emb", "gn_regions", "gn_chain",
-                             "gn_gate", "gn_messages", "gn_other"],
+                             "gn_gate", "gn_other"],
                   append=start_step > 0)
     # encode the eval texts ONCE (full val + a fixed training slice); evals
     # reuse the prepared (ids, expand_len) pairs instead of re-encoding.
@@ -420,7 +419,7 @@ def train_one(config: dict, seed: int, out_dir: Path, max_steps: int | None = No
             gn = grad_norms_by_component(model)
         else:
             gn = {"emb": 0.0, "regions": 0.0, "chain": 0.0, "gate": 0.0,
-                  "messages": 0.0, "other": 0.0}
+                  "other": 0.0}
         gn_total = torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
         if scaler is not None:
             scaler.step(opt)
@@ -469,8 +468,8 @@ def train_one(config: dict, seed: int, out_dir: Path, max_steps: int | None = No
             model.train(was_training)
             elapsed = time.perf_counter() - t0
             p3 = (ev["passes"] + [""] * 3)[:3]
-            gn7 = [round(gn.get(b, 0.0), 4) for b in
-                   ("emb", "regions", "chain", "gate", "messages", "other")]
+            gn6 = [round(gn.get(b, 0.0), 4) for b in
+                   ("emb", "regions", "chain", "gate", "other")]
             smooth = _ema(float(aux_parts["main"]), smooth)
             log.row([step, lr, round(smooth, 5), round(bpc, 5),
                      p3[0], p3[1], p3[2], round(bpc_tr, 5),
@@ -481,7 +480,7 @@ def train_one(config: dict, seed: int, out_dir: Path, max_steps: int | None = No
                      round(float(aux_parts.get("L_spec", 0.0)), 5)
                      if "L_spec" in aux_parts else "",
                      round(elapsed, 1),
-                     round(float(gn_total), 4), *gn7])
+                     round(float(gn_total), 4), *gn6])
             if e6_metrics_on:
                 from train.evaluate import evaluate_consensus_metrics
                 e6m = evaluate_consensus_metrics(

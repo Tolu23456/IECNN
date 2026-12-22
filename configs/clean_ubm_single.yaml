@@ -27,8 +27,6 @@ model:
   use_weights: true
   pooling: log_linear
   use_cross_region: false
-  use_messages: false
-  global_read: false
   cell: lug
   state_carry: true
   carry_chunk: 8
@@ -40,17 +38,6 @@ model:
   in_ln: true
   clean_mode: true
   independent_dots: true
-  suffix_copy: 0
-  suffix_copy_global: false
-  suffix_copy_vote: 0
-  suffix_copy_ks: ""
-  suffix_copy_ext4: false
-  ngram_bias: 0
-  id_lags: false
-  k_lag: 0
-  global_exact: false
-  global_linear: false
-  head_skip: false
 
 training:
   batch_size: 16

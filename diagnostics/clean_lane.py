@@ -9,8 +9,7 @@ accounting as `train.evaluate.evaluate_bpc*`, and reports:
   * pairwise dot-state cosine similarity and state covariance spectra
     (participation ratio / rank), per dot and over the concatenated state;
   * per-dot read distance entropy, expected/argmax distance and pairwise
-    read JS divergence (handles independent per-dot keys/queries, window
-    modes/bands, and standard/exact global reads);
+    read JS divergence for the fixed contiguous static-query window read;
   * drop-one, alone-through-pool, per-position oracle and routing headroom;
   * uniform, time-shuffled and dot-shuffled pool-weight controls.
 
@@ -127,188 +126,55 @@ def _read_geometry_issues(region) -> list[str]:
 
 
 def _read_window_scores(reg, rows, pass_idx: int):
-    """Mirror Region/Dot read for one pass; returns (probs, offsets, meta).
+    """Mirror Region/Dot static contiguous-window softmax read for one pass.
 
-    `probs` is the window-slot attention [B, T, N, w].  `rows` are the rows
-    entering the region.  Projection/query inputs mirror the actual model:
-    `_forward_prob` has no read_ln; `_forward_hidden` applies read_ln to the
-    global projections and the content-query term, while its window-only path
-    still builds windows from the unnormalised input rows.
+    Returns (probs [B,T,N,w], offsets [w], meta).
     """
     import math as _m
     import torch
     import torch.nn.functional as F
-    from models.dot import _q_add_bcast
 
     dots = reg.dots
     device = rows.device
-    r_q = rows
-    if getattr(reg, "read_ln", None) is not None:
-        r_q = reg.read_ln(rows)
-    k_all = v_all = None
-    if getattr(reg, "global_read", False):
-        k_all, v_all = reg._full_kv(r_q)
-        r_win = r_q
-    else:
-        # Mirror _forward_hidden/_forward_prob: when global_read is off the
-        # window memory is projected from the rows passed to the region (the
-        # hidden path's read_ln only feeds global projections and q_add).
-        r_win = rows
-    wind_k, _wind_v, valid = reg._window_memory(r_win, device, pass_idx,
-                                                k_all, v_all)
+    r_win = reg.read_ln(rows) if getattr(reg, "read_ln", None) is not None else rows
+    wind_k, _wind_v, valid = reg._window_memory(r_win, device)
     b, t, w = wind_k.shape[0], wind_k.shape[1], wind_k.shape[2]
     n = dots.N
     q0 = dots._sel(pass_idx, dots.q)                         # [N, d_q]
-    qa = reg._query_add(r_q)
-    if dots.dynamic_query:
-        # Region forwards pass the same initial state to every pass.
-        state = dots.initial_state((b, t))
-        q_dyn = (q0.view(1, 1, n, dots.d_q)
-                 + torch.einsum("btnd,ndj->btnj", state,
-                                dots._sel(pass_idx, dots.u_q)))
-        if wind_k.dim() == 5:
-            scores = torch.einsum("btwnj,btnj->btnw", wind_k, q_dyn)
-        else:
-            scores = torch.einsum("btwj,btnj->btnw", wind_k, q_dyn)
-    elif qa is not None:
-        qv = q0.view(1, 1, n, dots.d_q) + _q_add_bcast(
-            qa, b, t, n, dots.d_q)
-        if wind_k.dim() == 5:
-            scores = torch.einsum("btwnj,btnj->btnw", wind_k, qv)
-        else:
-            scores = torch.einsum("btwj,btnj->btnw", wind_k, qv)
-    elif wind_k.dim() == 5:
+    if wind_k.dim() == 5:
         scores = torch.einsum("btwnj,nj->btnw", wind_k, q0)
     else:
         scores = torch.einsum("btwj,nj->btnw", wind_k, q0)
     scores = scores / _m.sqrt(dots.d_q)
-    if getattr(dots, "d_bias", None) is not None:
-        scores = scores + dots._sel(pass_idx, dots.d_bias).view(1, 1, n, w)
     if valid is not None:
         scores = scores.masked_fill(~valid[None, :, None, :], float("-inf"))
     if getattr(dots, "no_lag0", False) and w > 1:
         scores = scores.masked_fill(
             torch.arange(w, device=device) == w - 1, float("-inf"))
     probs = torch.nan_to_num(F.softmax(scores, dim=-1), nan=0.0)
-    offs = reg._window_offsets(device, pass_idx)
-    meta = {"k_all": k_all, "q0": q0, "qa": qa, "r": rows, "dots": dots}
+    offs = reg._window_offsets(device)
+    meta = {"q0": q0, "dots": dots}
     return probs, offs, meta
 
 
 def _read_distance_probs(reg, rows, pass_idx: int):
-    """Distance-binned read distributions [B, T, N, D] for one pass.
-
-    The window read is always included.  A causal global read (the ordinary
-    prefix read, or global_exact) is mixed in with the learned sigmoid gate
-    and mapped onto the same distance axis.  Experimental global kernels
-    (`global_linear`, decayed global reads) are not silently approximated:
-    their window branch is reported and `global_read_included` is False.
-    """
+    """Distance-binned window-read distributions [B,T,N,D] for one pass."""
     import torch
-    import torch.nn.functional as F
 
-    dots = reg.dots
-    device = rows.device
     p_win, offs, meta = _read_window_scores(reg, rows, pass_idx)
     b, t, n, w = p_win.shape
-    # window slots live at these distances; invalid slots already have p=0
     dist = (-offs).clamp_min(0).long()
     max_dist = int(dist.max().item()) if w else 0
     D = max(t, max_dist + 1, 1)
     dprobs = torch.zeros(b, t, n, D, device=p_win.device, dtype=p_win.dtype)
     dprobs.scatter_add_(
         -1, dist.view(1, 1, 1, w).expand(b, t, n, w), p_win)
-
-    meta_out = {
-        "window_mode": getattr(reg, "window_mode", "contiguous"),
-        "global_read": bool(getattr(reg, "global_read", False)),
-        "global_read_included": False,
-        "global_read_kind": None,
-        "global_read_issue": None,
-        "global_mix": None,
-    }
-    if not getattr(reg, "global_read", False):
-        return dprobs, meta_out
-
-    g_row = (dots.g_glob[pass_idx]
-             if getattr(dots, "read_schedule", "mix") == "split"
-             else dots._sel(pass_idx, dots.g_glob))
-    mix = torch.sigmoid(g_row).view(1, 1, n, 1)             # [1,1,N,1]
-    meta_out["global_mix"] = mix.view(-1).detach().float().cpu().tolist()
-    # Only the standard prefix softmax and exact causal softmax map cleanly
-    # onto a per-position distance distribution here. Linear-attention and
-    # decayed/mixed global kernels are flagged instead of mislabelled.
-    if getattr(dots, "gla", False):
-        meta_out["global_read_issue"] = (
-            "gla=True: content-addressed linear attention is not a per-"
-            "distance softmax; window branch only")
-        return dprobs, meta_out
-    if getattr(dots, "g_decay", None) is not None:
-        meta_out["global_read_issue"] = (
-            "global decay/mix is not a static distance distribution; "
-            "window branch only")
-        return dprobs, meta_out
-
-    k_all = meta["k_all"]
-    if k_all is None:
-        meta_out["global_read_issue"] = "global keys missing"
-        return dprobs, meta_out
-    q0 = meta["q0"]
-    qa = meta["qa"]
-    b, t = dprobs.shape[0], dprobs.shape[1]
-    idx = torch.arange(t, device=device)
-    causal = idx[None, :] <= idx[:, None]                    # [T, S]
-    exact = bool(getattr(dots, "global_exact", False))
-    if exact:
-        # _global_ctx_exact supports shared keys only and uses q0 + q_add.
-        if k_all.dim() != 3:
-            meta_out["global_read_issue"] = (
-                "global_exact with per-dot keys is unsupported by the model; "
-                "window branch only")
-            return dprobs, meta_out
-        if qa is not None:
-            from models.dot import _q_add_bcast
-            qv = (q0.view(1, 1, n, dots.d_q)
-                  + _q_add_bcast(qa, b, t, n, dots.d_q))
-        else:
-            qv = q0.view(1, 1, n, dots.d_q).expand(b, t, n, dots.d_q)
-        sc = torch.einsum("btnd,bsd->btns", qv, k_all)
-        sc = sc / math.sqrt(dots.d_q)
-        sc = sc.masked_fill(~causal[None, :, None, :], float("-inf"))
-        gprobs = torch.nan_to_num(F.softmax(sc, dim=-1), nan=0.0)
-        meta_out["global_read_kind"] = "exact"
-    else:
-        # The ordinary prefix-sum read ignores q_add (static query q0).
-        # Per-dot keys score [B,S,N] against each dot's static query; shared
-        # keys score [B,S,N] via full_k @ q0.T.  Causal softmax over s gives
-        # exactly the prefix-normalised cumsum read.
-        if k_all.dim() == 4:
-            sc = torch.einsum("bsnd,nd->bsn", k_all, q0)
-        elif k_all.dim() == 3:
-            sc = torch.matmul(k_all, q0.t())                 # [B,S,N]
-        else:
-            meta_out["global_read_issue"] = (
-                f"unexpected global key rank {k_all.dim()}; window branch only")
-            return dprobs, meta_out
-        sc = sc / math.sqrt(dots.d_q)
-        sc = sc.permute(0, 2, 1).unsqueeze(1)                # [B,1,N,S]
-        sc = sc.expand(b, t, n, sc.shape[-1])
-        sc = sc.masked_fill(~causal[None, :, None, :], float("-inf"))
-        gprobs = torch.nan_to_num(F.softmax(sc, dim=-1), nan=0.0)
-        meta_out["global_read_kind"] = "prefix"
-    # Map global source s to distance d = t - s, one t at a time.  This
-    # path only runs for global-read configs; clean baselines use windows.
-    for ti in range(t):
-        gp = gprobs[:, ti, :, :ti + 1].flip(-1)              # d=0..ti
-        m_ = mix.view(1, n, 1)
-        dprobs[:, ti, :, :ti + 1] = (
-            (1.0 - m_) * dprobs[:, ti, :, :ti + 1] + m_ * gp)
-    meta_out["global_read_included"] = True
+    meta_out = {"read_window": "contiguous"}
     return dprobs, meta_out
 
 
 def _pairwise_js_batch(p, eps: float = 1e-12):
-    """Per-position pairwise JS divergence for probs [P, N, w]."""
+    """Summed per-position pairwise JS divergence for probs [P, N, w]."""
     import torch
 
     n = p.shape[1]
@@ -325,8 +191,8 @@ def _pairwise_js_batch(p, eps: float = 1e-12):
             logm = m.clamp_min(eps).log()
             js = (0.5 * (pa * (la - logm)).sum(-1)
                   + 0.5 * (pb * (lb - logm)).sum(-1))
-            mean = js.clamp_min(0.0).mean()
-            out[a, b] = out[b, a] = mean
+            total = js.clamp_min(0.0).sum()
+            out[a, b] = out[b, a] = total
     return out
 
 
@@ -656,7 +522,11 @@ def run(checkpoint_path, config_path=None, out_dir=None, *,
                         # dim 0 again would collapse the [N, N] matrix to one
                         # row and broadcast it (the first run reported four
                         # identical, non-symmetric rows).
-                        gram = torch.einsum("pnd,pme->nm", normed, normed)
+                        # Contract the state dimension (d) and sum over
+                        # positions; using two different dummy labels here
+                        # would multiply per-position sums instead of taking
+                        # the cosine (diagonal != 1, values easily > 1).
+                        gram = torch.einsum("pnd,pmd->nm", normed, normed)
                         state_gram += gram.double().cpu()
                         # deterministic evenly-spaced state rows for spectra
                         for gi in range(take):
@@ -739,20 +609,11 @@ def run(checkpoint_path, config_path=None, out_dir=None, *,
             "dot_argmax_dist_back": (acc["argmax_dist"] / cnt).tolist(),
             "dot_frac_distance0": (acc["frac_d0"] / cnt).tolist(),
             "pairwise_js": (acc["js"] / cnt).tolist(),
-            "global_mix": meta.get("global_mix"),
-            "global_read_kind": meta.get("global_read_kind"),
-            "global_read_included": bool(meta.get("global_read_included")),
-            "global_read_issue": meta.get("global_read_issue"),
         })
     read_issues = list(read_geometry_issues)
-    for entry in by_pass:
-        issue = entry.get("global_read_issue")
-        if issue and issue not in read_issues:
-            read_issues.append(issue)
     read_summary = {
         "region_index": len(model.regions) - 1,
-        "window_mode": getattr(last_region, "window_mode", "contiguous"),
-        "global_read": bool(getattr(last_region, "global_read", False)),
+        "read_window": "contiguous",
         "supported": not read_issues,
         "geometry_issues": list(read_geometry_issues),
         "issues": read_issues,
@@ -766,8 +627,6 @@ def run(checkpoint_path, config_path=None, out_dir=None, *,
             "dot_read_entropy": [], "dot_read_entropy_normalized": [],
             "dot_dist_back": [], "dot_argmax_dist_back": [],
             "dot_frac_distance0": [], "pairwise_js": [],
-            "global_mix": None, "global_read_kind": None,
-            "global_read_included": False, "global_read_issue": None,
         })
 
     bpc = {

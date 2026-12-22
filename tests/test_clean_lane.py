@@ -32,6 +32,24 @@ def test_clean_baseline_has_explicit_research_capacity():
     assert cfg["data"]["corpus"] == "big"
 
 
+def test_clean_multiscale_state_banks_prototype_builds():
+    torch = pytest.importorskip("torch")
+    from models.iecnn import build_iecnn
+
+    cfg = load_config("configs/clean_ubm_multiscale.yaml")
+    assert cfg["model"]["clean_mode"] is True
+    assert cfg["model"]["state_banks"] == 4
+    model = build_iecnn(cfg, 512)
+    reg, dots = model.regions[0], model.regions[0].dots
+    assert dots.state_banks == 4
+    assert dots.state_decay_logit.shape == (1, 4, 4)
+    assert (dots.state_decay_logit[0, 0].diff() > 0).all()
+    x = torch.randint(0, 512, (1, 16))
+    out = model(x)
+    assert out["final_log_probs"].shape == (1, 16, 512)
+    assert torch.isfinite(out["final_log_probs"]).all()
+
+
 def test_clean_baseline_wires_carry_ln_and_dropout():
     pytest.importorskip("torch")
     from models.iecnn import build_iecnn
@@ -40,6 +58,7 @@ def test_clean_baseline_wires_carry_ln_and_dropout():
     model = build_iecnn(cfg, 512)
     reg, dots = model.regions[0], model.regions[0].dots
     assert dots.cell == "lug" and dots.carry_state is True
+    assert dots.state_banks == 1 and dots.state_decay_logit is None
     assert dots.in_ln is not None
     assert reg.dot_dropout == pytest.approx(0.10)
     assert reg.w_k.shape == (4, 192, 48)
@@ -67,7 +86,7 @@ def test_conflicting_cell_ln_aliases_raise():
 
 
 def test_clean_prob_head_dropout_ablation_and_pool_only_are_wired():
-    pytest.importorskip("torch")
+    torch = pytest.importorskip("torch")
     from models.iecnn import build_iecnn
 
     cfg = load_config("configs/clean_ubm_single.yaml")
@@ -103,18 +122,21 @@ def test_clean_mode_rejects_capacity_starvation():
         build_iecnn(cfg, 512)
 
 
-def test_clean_independent_dots_global_read_handles_per_dot_values():
+@pytest.mark.parametrize("key,value", [
+    ("global_read", True),
+    ("dynamic_query", True),
+    ("suffix_copy", 3),
+    ("use_messages", True),
+    ("window_mode", "quad"),
+])
+def test_removed_mechanisms_fail_loudly_at_construction(key, value):
     pytest.importorskip("torch")
     from models.iecnn import build_iecnn
 
     cfg = load_config("configs/clean_ubm_single.yaml")
-    cfg["model"]["global_read"] = True
-    model = build_iecnn(cfg, 512).eval()
-    x = torch.randint(0, 512, (1, 8))
-    with torch.no_grad():
-        logp = model(x)["final_log_probs"]
-    assert logp.shape == (1, 8, 512)
-    assert torch.isfinite(logp).all()
+    cfg["model"][key] = value
+    with pytest.raises(ValueError, match="removed IECNN mechanisms"):
+        build_iecnn(cfg, 512)
 
 
 def test_prob_head_rejects_dead_hidden_post_blocks():
@@ -122,6 +144,28 @@ def test_prob_head_rejects_dead_hidden_post_blocks():
     from models.iecnn import build_iecnn
 
     cfg = load_config("configs/clean_ubm_single.yaml")
+    cfg["model"]["clean_mode"] = False
     cfg["model"]["head_post"] = 384
     with pytest.raises(ValueError, match="dead post blocks"):
+        build_iecnn(cfg, 512)
+
+
+@pytest.mark.parametrize("key,value", [
+    ("no_lag0", True),
+    ("head_post", 32),
+    ("post_glu", True),
+    ("reread", 1),
+    ("k_residual", 4),
+    ("read_ln", True),
+    ("head_last_only", True),
+    ("interleave", True),
+    ("gate_agree", True),
+])
+def test_clean_mode_rejects_legacy_non_shortcut_branches(key, value):
+    pytest.importorskip("torch")
+    from models.iecnn import build_iecnn
+
+    cfg = load_config("configs/clean_ubm_single.yaml")
+    cfg["model"][key] = value
+    with pytest.raises(ValueError):
         build_iecnn(cfg, 512)

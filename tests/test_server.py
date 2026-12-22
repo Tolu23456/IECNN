@@ -297,7 +297,8 @@ def test_arch_resolves_config_inheritance_chain():
         assert m["d"] == 128 and m["d_s"] == 128
         assert m["spans"][0] == 32
         assert m["pooling"] == "log_linear" and m["use_weights"] is True
-        assert m["use_messages"] is False and m["use_cross_region"] is False
+        assert m["use_cross_region"] is False
+        assert "use_messages" not in m
         assert (tr["lambda_d"], tr["lambda_k"], tr["lambda_w"]) == (0.1, 0.05, 0.05)
         assert tr["lambda_r"] == 0.0 and tr["lambda_c"] == 0.0
         assert tr["steps"] == 2880 and tr["eval_every"] == 60
@@ -328,11 +329,11 @@ def test_arch_query_switches_config():
 # -------------------------------------------------- stdlib YAML subset -----
 def test_yaml_subset_parser():
     load = server_mod._load_yaml_text
-    d = load("name: e1\nmodel:\n  d: 128\n  use_messages: false\n"
+    d = load("name: e1\nmodel:\n  d: 128\n  pooling: log_linear\n"
              "  spans: [32, 64, 128, 256]\n  note: keep this # trailing comment\n"
              "training:\n  lr: 1.0e-3\n  steps: 2880\n")
     assert d["name"] == "e1"
-    assert d["model"]["d"] == 128 and d["model"]["use_messages"] is False
+    assert d["model"]["d"] == 128 and d["model"]["pooling"] == "log_linear"
     assert d["model"]["spans"] == [32, 64, 128, 256]
     assert d["model"]["note"] == "keep this"
     assert d["training"]["lr"] == 1.0e-3 and d["training"]["steps"] == 2880

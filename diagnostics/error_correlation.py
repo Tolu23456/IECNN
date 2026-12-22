@@ -2,7 +2,8 @@
 
 Weighted correlation of dot errors e_k(t) = -log pi_k(y_t), weighted by how
 wrong the consensus was (nu_t). Healthy sign: falls during training, stays
-low; a rise when messages are on means the channel is encouraging copying.
+low; a rise when the dots are correlated means the committee is collapsing
+onto one reader rather than specializing.
 """
 from __future__ import annotations
 

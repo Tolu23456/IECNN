@@ -1,46 +1,140 @@
 """Packing tokenized text into fixed-length sequences (spec 06, section 1).
 
-All splits are cached as `.npy` int32 arrays in `data/` keyed by vocabulary
-version, so repeated runs tokenize once. Sequences are packed without overlap;
-block boundaries lose full context on a few positions, standard practice, and
-the same for every model (noted in the phase report).
+All splits are cached as `.npy` int32 arrays in `data/` keyed by the source
+text hash, vocabulary hash, tokenizer fingerprint (normalization +
+pre-tokenizer + Unicode profile) and vocabulary size, so repeated runs tokenize
+once and a stale cache can never be served across vocabularies/backends.
+Sequences are packed without overlap; block boundaries lose full context on a
+few positions, standard practice, and the same for every model (noted in the
+phase report).
 """
 from __future__ import annotations
 
 import hashlib
+import json
+import os
 from pathlib import Path
 
 import numpy as np
 
 
-def tokenize_corpus(text: str, vocab_size: int = 512, cache_dir: str = "data",
-                    vocab_file: str = "UBM/vocab_v0.json") -> np.ndarray:
-    """Encode text with the given UBM vocabulary, caching ids as npy.
-
-    `vocab_file` MUST match the vocab the model is built with (train.py passes
-    config's ubm.vocab_file). The cache key includes the vocab file name so a
-    v0-tokenized stream can never be served for a v1 model (or vice versa) —
-    the ids are only meaningful under ONE merge set. Returns an int32 array of
-    token ids (no specials inserted).
-    """
-    from UBM import UBM
-
-    vname = Path(vocab_file).stem
-    cache = (Path(cache_dir) /
-             f"tokens_{vname}_v{vocab_size}_{_text_hash(text)[:10]}.npy")
-    if cache.exists():
-        return np.load(cache)
-    ubm = UBM.load(vocab_file)
-    ids = ubm.encode(text)
-    arr = np.asarray(ids, dtype=np.int32)
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    np.save(cache, arr)
-    return arr
-
-
 def _text_hash(text: str) -> str:
     """sha256 of utf-8 bytes of the text (cache key)."""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def token_cache_path(text: str, vocab_size: int = 512, cache_dir: str = "data",
+                     vocab_file: str = "UBM/vocab_v0.json",
+                     fingerprint: dict | None = None):
+    """Return ``(npy_path, key_metadata)`` for a tokenized-text cache entry.
+
+    The filename key includes the source content hash, vocabulary file hash and
+    the complete tokenizer fingerprint (which itself covers normalization, the
+    pre-tokenizer pattern, Unicode tables and the vocabulary).
+    """
+    from UBM.fingerprint import tokenizer_fingerprint
+
+    fp = tokenizer_fingerprint(vocab_file) if fingerprint is None else fingerprint
+    content_sha = _text_hash(text)
+    key_doc = {
+        "content_sha256": content_sha,
+        "vocab_sha256": fp["vocab_sha256"],
+        "tokenizer_fingerprint": fp["sha256"],
+        "vocab_size": int(vocab_size),
+    }
+    canonical = json.dumps(
+        key_doc, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    cache_key = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    vname = Path(vocab_file).stem
+    cache = (Path(cache_dir) /
+             f"tokens_{vname}_v{vocab_size}_{cache_key[:24]}.npy")
+    return cache, {
+        "cache_key": cache_key,
+        "content_sha256": content_sha,
+        "vocab_sha256": fp["vocab_sha256"],
+        "tokenizer_fingerprint": fp["sha256"],
+        "vocab_size": int(vocab_size),
+        "vocab_file": str(vocab_file),
+    }
+
+
+def _save_npy_atomic(path: Path, arr: np.ndarray) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + f".tmp{os.getpid()}")
+    try:
+        with open(tmp, "wb") as f:
+            np.save(f, arr)
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def tokenize_corpus_batch(texts: list[str], vocab_size: int = 512,
+                          cache_dir: str = "data",
+                          vocab_file: str = "UBM/vocab_v0.json",
+                          backend: str | None = None) -> dict:
+    """Tokenize/cache several texts, loading the backend at most once.
+
+    Cache hits never instantiate a tokenizer. On misses, one backend process
+    encodes all missing texts via the Rust framed batch protocol when selected.
+    Returns arrays, cache paths and the backend/fingerprint metadata used.
+    """
+    from UBM.fingerprint import tokenizer_fingerprint
+
+    fp = tokenizer_fingerprint(vocab_file)
+    paths: list[Path] = []
+    infos: list[dict] = []
+    arrays: list[np.ndarray | None] = [None] * len(texts)
+    missing: list[int] = []
+
+    for idx, text in enumerate(texts):
+        path, info = token_cache_path(
+            text, vocab_size=vocab_size, cache_dir=cache_dir,
+            vocab_file=vocab_file, fingerprint=fp)
+        paths.append(path)
+        infos.append(info)
+        if path.is_file():
+            arrays[idx] = np.load(path)
+        else:
+            missing.append(idx)
+
+    backend_info = None
+    if missing:
+        from UBM.backend import UBMBackend
+
+        backend_obj = UBMBackend(vocab_file, backend=backend)
+        encoded = backend_obj.encode_many([texts[i] for i in missing])
+        for idx, ids in zip(missing, encoded):
+            arr = np.asarray(ids, dtype=np.int32)
+            _save_npy_atomic(paths[idx], arr)
+            arrays[idx] = arr
+        backend_info = backend_obj.describe()
+
+    return {
+        "arrays": arrays,
+        "cache_files": [str(p) for p in paths],
+        "cache_hits": [i not in missing for i in range(len(texts))],
+        "cache_keys": [info["cache_key"] for info in infos],
+        "fingerprint": fp,
+        "backend_info": backend_info,
+    }
+
+
+def tokenize_corpus(text: str, vocab_size: int = 512, cache_dir: str = "data",
+                    vocab_file: str = "UBM/vocab_v0.json",
+                    backend: str | None = None) -> np.ndarray:
+    """Encode text with the given UBM vocabulary, caching ids as npy.
+
+    `vocab_file` MUST match the vocab the model is built with (train.py passes
+    config's ubm.vocab_file). The cache key includes source content hash,
+    vocabulary hash, tokenizer fingerprint and vocab size so a stale stream can
+    never be served across vocabularies, tokenizer behavior or backends.
+    Returns an int32 array of token ids (no specials inserted).
+    """
+    return tokenize_corpus_batch(
+        [text], vocab_size=vocab_size, cache_dir=cache_dir,
+        vocab_file=vocab_file, backend=backend)["arrays"][0]
 
 
 def pack_sequences(ids: np.ndarray, seq_len: int):

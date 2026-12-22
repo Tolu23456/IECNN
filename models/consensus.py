@@ -139,13 +139,21 @@ def update_trust(prev_trust: torch.Tensor | None, scores: torch.Tensor, rho: flo
     return rho * prev_trust + scores
 
 
-def compute_weights(trust: torch.Tensor, tau: float | torch.Tensor, floor: float = 0.0) -> torch.Tensor:
-    """softmax(trust / tau) over dots, optional floor then renormalize.
+def compute_weights(trust: torch.Tensor, tau: float | torch.Tensor,
+                    floor: float = 0.0,
+                    bias: torch.Tensor | None = None) -> torch.Tensor:
+    """softmax(trust / tau + bias) over dots, optional floor then renormalize.
 
     Scores are clamped to [-20, 20] before softmax (spec 04, section 9).
+    `bias` is an optional per-dot logit offset applied *after* temperature
+    scaling. It is used by the opt-in balanced-consensus mechanism, where a
+    detached usage controller keeps one dot from absorbing the whole region.
     """
     t = trust.clamp(-20.0, 20.0)
-    w = F.softmax(t / max(float(tau), _EPS), dim=-1)
+    logits = t / max(float(tau), _EPS)
+    if bias is not None:
+        logits = logits + bias
+    w = F.softmax(logits, dim=-1)
     if floor > 0.0:
         w = w.clamp_min(floor)
         w = w / w.sum(-1, keepdim=True)

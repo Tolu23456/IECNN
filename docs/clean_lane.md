@@ -11,10 +11,11 @@ specialists without exact-copy or token-identity shortcuts.
   vocabulary configured by `ubm.vocab_file`.
 - Every dot has its own key projection and value projection. The dot recurrent
   cell, state, query, confidence, and output projection are also dot-specific.
-- Dots do not communicate through the message channel.
-- Exact suffix-copy, global-copy, n-gram bias, ID-lag, key-lag, global-exact,
-  global-linear, and input/head identity shortcuts are rejected at model
-  construction time.
+- Inter-region message passing is not part of the model.
+- Exact-copy, global-read, n-gram bias, ID-lag, key-lag, content-query,
+  input/head identity and alternate-window shortcuts have been physically
+  removed from IECNN; old configs that actively request any of them fail loudly
+  at model construction time.
 - Dot state can carry across positions with `state_carry: true`, giving every
   dot an actual learned recurrent memory rather than only a per-position cell.
 - No dot is assigned a human role. Specialization is encouraged only through
@@ -27,9 +28,8 @@ specialists without exact-copy or token-identity shortcuts.
   conservative floor `128/32/64/128` (`d/d_q/d_v/d_s`) so a future experiment
   cannot accidentally make the dots too small to model temporal patterns.
 - Each dot has its own input-to-state and state-to-state recurrent weights,
-  state initialization, key/value projections, output projection, query,
-  confidence gate, and memory-slot parameters when slots are enabled. The
-  tokenizer and UBM vocabulary remain shared, as intended.
+  state initialization, key/value projections, output projection, query and
+  confidence gate. The tokenizer and UBM vocabulary remain shared, as intended.
 
 ## Specialization loss
 
@@ -68,12 +68,26 @@ show finite `L_spec`, nonzero gradients for every dot, decreasing or bounded
 state similarity, non-collapsed average usage, and routing variance that does
 not come solely from numerical noise.
 
-The historical frontier and its shortcut arms remain in the repository for
-reproducibility, but they cannot be silently reused as clean results.
+Historical frontier results and shortcut-arm measurements remain in the
+ledgers for reproducibility, but the shortcut implementations are no longer in
+the model and cannot be silently reused as clean results.
 
 ## Configurations
 
 - `configs/clean_ubm_single.yaml`: one region.
+- `configs/clean_ubm_multiscale.yaml`: single-region prototype of the
+  multi-timescale recurrent dots (`model.state_banks: 4`); the four dot state
+  banks start with distinct fast-to-slow decay priors and a learned per-bank
+  decay-logit parameter.
+- `configs/clean_ubm_balanced.yaml`: single-region prototype of label-free
+  balanced consensus routing (`model.balanced_consensus: true`); a detached
+  per-pass/dot logit bias counters routing collapse without hard-coded dot
+  roles. A matched full clean A/B (seed 0, 25,000 s) was worse: 1.64629 vs
+  1.62361 full-val bpc, with usage collapsing to one dot; keep default-off as
+  a negative-result prototype.
+- `configs/proto_small.yaml`: small v0-corpus CPU overlay for GitHub Actions
+  prototype A/B runs (keeps the clean-mode dimension floors; not a standalone
+  clean-lane config because `data.corpus` is v0).
 - `configs/clean_ubm_two_region.yaml`: two hierarchical regions.
 - `configs/clean_ubm_three_region.yaml`: three hierarchical regions.
 
