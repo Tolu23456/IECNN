@@ -964,6 +964,14 @@ class TestTorchModel(unittest.TestCase):
             for sample in samples["samples"]:
                 self.assertEqual(sample["generated_tokens"], 4)
                 self.assertIn("prompt", sample)
+            best_metrics = rec["best_metrics"]
+            self.assertIn("dot_specialisation", best_metrics)
+            spec = best_metrics["dot_specialisation"]
+            self.assertEqual(spec["num_dots"], 2)
+            self.assertEqual(spec["num_spots"], 2)
+            self.assertEqual(len(best_metrics["dot_spot_claim_accuracy"]), 2)
+            self.assertEqual(len(best_metrics["dot_spot_claim_accuracy"][0]), 2)
+            self.assertIn("mean_spot_purity", spec)
 
 
 if __name__ == "__main__":

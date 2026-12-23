@@ -42,6 +42,7 @@ from .losses import (
     iecnn_loss,
     skill_quality,
 )
+from .specialisation import summarise_dot_specialisation
 from .torch_model import IECNN, IECNNConfig
 from .ubm import PAD_ID, UBM
 
@@ -111,7 +112,7 @@ def evaluate(
     batch_size: int = 8,
     max_blocks: int | None = None,
     device: torch.device | str = "cpu",
-) -> dict[str, float]:
+) -> dict[str, Any]:
     model.eval()
     device = ensure_device(device)
     if not isinstance(tokens, torch.Tensor):
@@ -144,6 +145,9 @@ def evaluate(
     claim_counts = torch.zeros(N, device=device)
     claim_correct = torch.zeros(N, device=device)
     claim_calib = torch.zeros(N, device=device)
+    claim_counts_spot = torch.zeros((N, cfg.block_size), device=device)
+    claim_correct_spot = torch.zeros((N, cfg.block_size), device=device)
+    claim_calib_spot = torch.zeros((N, cfg.block_size), device=device)
     n_starts = int(starts.numel())
     for i in range(0, n_starts, batch_size):
         batch_starts = starts[i : i + batch_size]
@@ -190,6 +194,9 @@ def evaluate(
             claim_counts += write.sum(dim=(0, 2))
             claim_correct += (write * correct).sum(dim=(0, 2))
             claim_calib += (write * (conf - quality) ** 2).sum(dim=(0, 2))
+            claim_counts_spot += write.sum(dim=0)
+            claim_correct_spot += (write * correct).sum(dim=0)
+            claim_calib_spot += (write * (conf - quality) ** 2).sum(dim=0)
         total_bytes += byte_lengths[targets_dev].sum()
         if is_xla(device):
             # Execute each eval batch before extending the XLA graph further.
@@ -216,6 +223,12 @@ def evaluate(
     belief_entropy_spot_f = (
         belief_entropy_spot.to(torch.float64).cpu() / max(1, spot_count)
     ).tolist()
+    spot_counts_list = claim_counts_spot.to(torch.float64).cpu().tolist()
+    spot_correct_list = claim_correct_spot.to(torch.float64).cpu().tolist()
+    spot_calib_list = claim_calib_spot.to(torch.float64).cpu().tolist()
+    dot_specialisation = summarise_dot_specialisation(
+        spot_counts_list, spot_correct_list, spot_calib_list
+    )
     return {
         "bpb": bpb,
         "unary_bpb": unary_nll_f / LOG2 / max(1, bytes_f),
@@ -227,6 +240,16 @@ def evaluate(
         "claims_per_block_per_dot": (claim_counts / blocks_t).tolist(),
         "claim_accuracy_by_dot": (claim_correct / counts_safe).tolist(),
         "claim_calibration_mse_by_dot": (claim_calib / counts_safe).tolist(),
+        "claims_per_block_by_dot_spot": [
+            [c / blocks_t for c in row] for row in spot_counts_list
+        ],
+        "dot_spot_claim_accuracy": dot_specialisation[
+            "dot_spot_claim_accuracy"
+        ],
+        "dot_spot_claim_calibration_mse": dot_specialisation[
+            "dot_spot_claim_calibration_mse"
+        ],
+        "dot_specialisation": dot_specialisation,
         "per_spot_nll": spot_nll_f.tolist(),
         "per_spot_unary_nll": spot_unary_f.tolist(),
         "per_spot_bpb": spot_bpb,
