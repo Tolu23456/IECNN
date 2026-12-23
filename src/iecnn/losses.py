@@ -7,6 +7,8 @@ from typing import Any
 
 import torch
 
+from .attn_blocks import chain_attn_next_logits, chain_attn_teacher_logits
+
 
 def skill_quality(ce: torch.Tensor, vocab_size: int) -> torch.Tensor:
     """Bounded quality in [0,1]: fraction of uniform CE removed by the claim.
@@ -69,6 +71,8 @@ def block_argmax(outputs: dict[str, Any]) -> torch.Tensor:
     chain_lags = int(P.shape[1]) if P is not None else 0
     rec_state = chain_recurrence_init(joint)
     prefix_step = bool(joint.get("chain_prefix_step", False))
+    attn_on = bool(joint.get("attn_chain", False))
+    attn_gate = joint.get("attn_gate")
     preds: list[torch.Tensor] = []
     for s in range(U.shape[1]):
         logits = U[:, s, :].clone()
@@ -90,6 +94,12 @@ def block_argmax(outputs: dict[str, Any]) -> torch.Tensor:
                     "be,er->br", E[preds[s - lag]], P[s - 1, lag - 1]
                 )
                 logits = logits + torch.einsum("br,vr->bv", left, E)
+        if attn_on:
+            prev = torch.stack(preds, dim=1) if preds else None
+            res = chain_attn_next_logits(joint, prev)
+            if attn_gate is not None:
+                res = res * attn_gate
+            logits = logits + res
         preds.append(logits.argmax(dim=-1))
     return torch.stack(preds, dim=1)
 
@@ -103,7 +113,12 @@ def _chain_spot_logprob(joint: dict[str, Any], tgt: torch.Tensor) -> torch.Tenso
     chain_lags = int(P.shape[1]) if P is not None else 0
     rec_state = chain_recurrence_init(joint)
     prefix_step = bool(joint.get("chain_prefix_step", False))
-    logits0 = U[:, 0, :]
+    attn_on = bool(joint.get("attn_chain", False))
+    attn_res = chain_attn_teacher_logits(joint, tgt) if attn_on else None
+    attn_gate = joint.get("attn_gate")
+    if attn_res is not None and attn_gate is not None:
+        attn_res = attn_res * attn_gate
+    logits0 = U[:, 0, :] if attn_res is None else U[:, 0, :] + attn_res[:, 0, :]
     if rec_state is not None and prefix_step:
         rec_state, rec0 = chain_recurrence_step(
             joint, rec_state, joint["chain_last_prefix"]
@@ -115,7 +130,7 @@ def _chain_spot_logprob(joint: dict[str, Any], tgt: torch.Tensor) -> torch.Tenso
         ).squeeze(-1)
     ]
     for s in range(1, K):
-        logits = U[:, s, :]
+        logits = U[:, s, :] if attn_res is None else U[:, s, :] + attn_res[:, s, :]
         if rec_state is not None:
             # Causal recurrent residual conditioned on y_{s-1} and prefix.
             rec_state, rec = chain_recurrence_step(

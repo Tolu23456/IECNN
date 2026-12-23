@@ -1,0 +1,176 @@
+{
+  "config_path": "/tmp/iecnn_work/iecnn/configs/ablations/plain_average.json",
+  "model_config": {
+    "num_dots": 4,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 1,
+    "embed_dim": 12,
+    "hidden_dim": 36,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "merge_mode": "plain_average",
+    "seed": 0
+  },
+  "loss_config": {
+    "claim": 1.0,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 30,
+    "steps_completed": 30,
+    "stop_reason": "steps",
+    "max_seconds": null,
+    "batch_size": 4,
+    "lr": 0.003,
+    "warmup": 4,
+    "seed": 0,
+    "device": "cpu",
+    "device_type": "cpu",
+    "eval_every": 10,
+    "eval_blocks": 16
+  },
+  "vocab_size": 266,
+  "ubm_fingerprint": "8b8cfdc6e1f22efc3b325101257e84eb267500f9d165c09fcafa2853b3f99c0f",
+  "params": 51032,
+  "best_bpb": 4.117456938259304,
+  "best_step": 30,
+  "best_metrics": {
+    "bpb": 4.117456938259304,
+    "unary_bpb": 4.117456938259304,
+    "bits_per_token": 4.117456938259304,
+    "unary_bits_per_token": 4.117456938259304,
+    "accuracy": 0.265625,
+    "settle_rate": 0.078125,
+    "mean_rounds": 4.0,
+    "claims_per_block_per_dot": [
+      4.0,
+      4.0,
+      4.0,
+      4.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.28125,
+      0.015625,
+      0.234375,
+      0.15625
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.010313515551388264,
+      0.14110656082630157,
+      0.06447355449199677,
+      0.06863246113061905
+    ],
+    "per_spot_nll": [
+      3.1766152381896973,
+      2.889636993408203,
+      2.518812656402588,
+      2.830949544906616
+    ],
+    "per_spot_unary_nll": [
+      3.1766152381896973,
+      2.889636993408203,
+      2.518812656402588,
+      2.830949544906616
+    ],
+    "per_spot_bpb": [
+      4.58288705094859,
+      4.168864960359309,
+      3.6338785283203703,
+      4.084196869443643
+    ],
+    "per_spot_unary_bpb": [
+      4.58288705094859,
+      4.168864960359309,
+      3.6338785283203703,
+      4.084196869443643
+    ],
+    "mean_belief_entropy": 3.592109203338623,
+    "mean_belief_maxprob": 0.23154208064079285,
+    "per_spot_belief_entropy": [
+      3.9943249225616455,
+      3.5569777488708496,
+      2.42569637298584,
+      4.391437530517578
+    ],
+    "uniform_entropy": 5.583496308781699,
+    "blocks": 16,
+    "bytes": 64
+  },
+  "last_metrics": {
+    "bpb": 4.117456938259304,
+    "unary_bpb": 4.117456938259304,
+    "bits_per_token": 4.117456938259304,
+    "unary_bits_per_token": 4.117456938259304,
+    "accuracy": 0.265625,
+    "settle_rate": 0.078125,
+    "mean_rounds": 4.0,
+    "claims_per_block_per_dot": [
+      4.0,
+      4.0,
+      4.0,
+      4.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.28125,
+      0.015625,
+      0.234375,
+      0.15625
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.010313515551388264,
+      0.14110656082630157,
+      0.06447355449199677,
+      0.06863246113061905
+    ],
+    "per_spot_nll": [
+      3.1766152381896973,
+      2.889636993408203,
+      2.518812656402588,
+      2.830949544906616
+    ],
+    "per_spot_unary_nll": [
+      3.1766152381896973,
+      2.889636993408203,
+      2.518812656402588,
+      2.830949544906616
+    ],
+    "per_spot_bpb": [
+      4.58288705094859,
+      4.168864960359309,
+      3.6338785283203703,
+      4.084196869443643
+    ],
+    "per_spot_unary_bpb": [
+      4.58288705094859,
+      4.168864960359309,
+      3.6338785283203703,
+      4.084196869443643
+    ],
+    "mean_belief_entropy": 3.592109203338623,
+    "mean_belief_maxprob": 0.23154208064079285,
+    "per_spot_belief_entropy": [
+      3.9943249225616455,
+      3.5569777488708496,
+      2.42569637298584,
+      4.391437530517578
+    ],
+    "uniform_entropy": 5.583496308781699,
+    "blocks": 16,
+    "bytes": 64
+  },
+  "train_elapsed_sec": 0.8135406970977783,
+  "steps_per_sec": 36.87584420425662,
+  "elapsed_sec": 0.8139548301696777,
+  "checkpoint": "runs/stage1/copy/runs/plain_average.pt",
+  "best_checkpoint": "runs/stage1/copy/runs/plain_average.best.pt",
+  "samples_path": null
+}

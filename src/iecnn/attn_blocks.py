@@ -1,0 +1,335 @@
+"""Unconstrained causal attention blocks for dot-based IECNN hybrids.
+
+This module lives only on unconstrained experiment branches.  It supplies
+RMSNorm, RoPE and a causal pre-norm Transformer block used as a residual
+causal-chain readout on top of the dots' workspace beliefs.  The core IECNN
+dots, workspace, write coverage, settlement/freezing and prefix/chain factors
+remain in ``torch_model.py``; the attention readout conditions on already
+observed previous targets only (never future targets).
+"""
+from __future__ import annotations
+
+import math
+from typing import Optional
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class RMSNorm(nn.Module):
+    def __init__(self, dim: int, eps: float = 1e-6) -> None:
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(dim))
+        self.eps = float(eps)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        rms = torch.rsqrt(x.pow(2).mean(dim=-1, keepdim=True) + self.eps)
+        return x * rms * self.weight
+
+
+def _init_linear(
+    in_features: int,
+    out_features: int,
+    *,
+    bias: bool,
+    generator: Optional[torch.Generator] = None,
+) -> nn.Linear:
+    lin = nn.Linear(in_features, out_features, bias=bias)
+    with torch.no_grad():
+        scale = 1.0 / math.sqrt(float(in_features))
+        if generator is None:
+            lin.weight.normal_(0.0, scale)
+        else:
+            lin.weight.copy_(
+                torch.randn(out_features, in_features, generator=generator) * scale
+            )
+        if lin.bias is not None:
+            lin.bias.zero_()
+    return lin
+
+
+def _rope_tables(
+    max_len: int, head_dim: int, theta: float = 10000.0
+) -> tuple[torch.Tensor, torch.Tensor]:
+    inv_freq = 1.0 / (
+        float(theta)
+        ** (torch.arange(0, head_dim, 2, dtype=torch.float32) / float(head_dim))
+    )
+    pos = torch.arange(max_len, dtype=torch.float32)
+    freqs = torch.outer(pos, inv_freq)
+    return torch.cos(freqs), torch.sin(freqs)
+
+
+def _apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    """Apply half-split RoPE to ``x`` shaped [B, H, L, Dh]."""
+    half = x.shape[-1] // 2
+    x1, x2 = x[..., :half], x[..., half:]
+    c = cos.unsqueeze(0).unsqueeze(0)  # [1,1,L,half]
+    s = sin.unsqueeze(0).unsqueeze(0)
+    return torch.cat([x1 * c - x2 * s, x1 * s + x2 * c], dim=-1)
+
+
+class CausalAttnBlock(nn.Module):
+    """Pre-norm causal self-attention + GELU FFN with RMSNorm and RoPE."""
+
+    def __init__(
+        self,
+        dim: int,
+        num_heads: int,
+        ff_dim: int,
+        max_len: int,
+        *,
+        bias: bool = True,
+        generator: Optional[torch.Generator] = None,
+    ) -> None:
+        super().__init__()
+        if dim % num_heads != 0:
+            raise ValueError("dim must be divisible by num_heads")
+        head_dim = dim // num_heads
+        if head_dim % 2 != 0:
+            raise ValueError("RoPE requires even head_dim")
+        self.dim = int(dim)
+        self.num_heads = int(num_heads)
+        self.head_dim = int(head_dim)
+        self.ff_dim = int(ff_dim)
+        self.scale = 1.0 / math.sqrt(float(head_dim))
+        self.norm1 = RMSNorm(dim)
+        self.qkv = _init_linear(dim, 3 * dim, bias=bias, generator=generator)
+        self.out = _init_linear(dim, dim, bias=bias, generator=generator)
+        self.norm2 = RMSNorm(dim)
+        self.fc1 = _init_linear(dim, ff_dim, bias=bias, generator=generator)
+        self.fc2 = _init_linear(ff_dim, dim, bias=bias, generator=generator)
+        cos, sin = _rope_tables(max_len, head_dim)
+        self.register_buffer("_rope_cos", cos, persistent=False)
+        self.register_buffer("_rope_sin", sin, persistent=False)
+
+    def forward(self, x: torch.Tensor, allowed: torch.Tensor) -> torch.Tensor:
+        B, L, d = x.shape
+        y = self.norm1(x)
+        qkv = self.qkv(y).reshape(B, L, 3, self.num_heads, self.head_dim)
+        qkv = qkv.permute(2, 0, 3, 1, 4)  # [3,B,H,L,Dh]
+        q, k, v = qkv[0], qkv[1], qkv[2]
+        q = _apply_rope(q, self._rope_cos[:L], self._rope_sin[:L])
+        k = _apply_rope(k, self._rope_cos[:L], self._rope_sin[:L])
+        scores = torch.matmul(q, k.transpose(-2, -1)) * self.scale
+        if allowed.dim() == 3:
+            allowed = allowed.unsqueeze(1)
+        scores = scores.masked_fill(~allowed, torch.finfo(scores.dtype).min)
+        att = torch.softmax(scores, dim=-1)
+        h = torch.matmul(att, v).permute(0, 2, 1, 3).reshape(B, L, d)
+        x = x + self.out(h)
+        x = x + self.fc2(F.gelu(self.fc1(self.norm2(x))))
+        return x
+
+
+class CausalChainAttention(nn.Module):
+    """Shared causal attention readout over prefix tokens + previous targets.
+
+    Token embeddings and the tied output head are supplied by the dot
+    embedding matrix, so this module only owns RMSNorm/RoPE/attention/FFN
+    parameters.  It never runs in ``IECNN.forward``; it is evaluated in the
+    losses/decoding only with targets/previous predictions as causal context.
+    """
+
+    def __init__(
+        self,
+        *,
+        dim: int,
+        num_heads: int,
+        num_layers: int,
+        ff_dim: int,
+        max_len: int,
+        bias: bool = True,
+        generator: Optional[torch.Generator] = None,
+    ) -> None:
+        super().__init__()
+        self.dim = int(dim)
+        self.max_len = int(max_len)
+        self.blocks = nn.ModuleList(
+            [
+                CausalAttnBlock(
+                    dim, num_heads, ff_dim, max_len, bias=bias, generator=generator
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.final_norm = RMSNorm(dim)
+
+    def forward(
+        self,
+        token_ids: torch.Tensor,
+        valid_mask: torch.Tensor,
+        token_emb: torch.Tensor,
+    ) -> torch.Tensor:
+        """Return causal logits [B,L,V] for token sequence ``token_ids``."""
+        if token_ids.dim() != 2:
+            raise ValueError("token_ids must have shape [B,L]")
+        B, L = token_ids.shape
+        if L > self.max_len:
+            raise ValueError(f"sequence length {L} exceeds max_len {self.max_len}")
+        if valid_mask.shape != token_ids.shape:
+            raise ValueError("valid_mask must match token_ids shape")
+        x = token_emb[token_ids.long()]
+        valid = valid_mask.bool()
+        idx = torch.arange(L, device=token_ids.device)
+        causal = idx.unsqueeze(0) <= idx.unsqueeze(1)  # query i, key j: j <= i
+        eye = torch.eye(L, device=token_ids.device, dtype=torch.bool)
+        # Invalid keys are masked for every query; the diagonal exception keeps
+        # a fully padded row finite without leaking any invalid key content.
+        allowed = causal.unsqueeze(0) & (valid.unsqueeze(1) | eye.unsqueeze(0))
+        for block in self.blocks:
+            x = block(x, allowed)
+        x = self.final_norm(x)
+        return torch.matmul(x, token_emb.transpose(0, 1))
+
+    def teacher_logits(
+        self,
+        joint: dict,
+        targets: torch.Tensor,
+        prefix_len: int,
+        block_size: int,
+    ) -> torch.Tensor:
+        """Residual logits [B,K,V] at the K scored next-token positions."""
+        prefix = joint["attn_prefix_ids"]
+        mask = joint["attn_prefix_mask"].bool()
+        if block_size > 1:
+            seq = torch.cat([prefix, targets[:, :-1]], dim=1)
+            valid = torch.cat(
+                [mask, torch.ones_like(targets[:, :-1], dtype=torch.bool)], dim=1
+            )
+        else:
+            seq, valid = prefix, mask
+        logits = self.forward(seq, valid, joint["attn_token_emb"])
+        return logits[:, prefix_len - 1 : prefix_len - 1 + block_size, :]
+
+    def next_logits(
+        self,
+        joint: dict,
+        prev_tokens: Optional[torch.Tensor],
+    ) -> torch.Tensor:
+        """Residual logits [B,V] for the next spot given previous targets."""
+        prefix = joint["attn_prefix_ids"]
+        mask = joint["attn_prefix_mask"].bool()
+        if prev_tokens is not None and prev_tokens.shape[1] > 0:
+            seq = torch.cat([prefix, prev_tokens.long()], dim=1)
+            valid = torch.cat(
+                [
+                    mask,
+                    torch.ones_like(prev_tokens, dtype=torch.bool),
+                ],
+                dim=1,
+            )
+        else:
+            seq, valid = prefix, mask
+        logits = self.forward(seq, valid, joint["attn_token_emb"])
+        return logits[:, -1, :]
+
+
+def chain_attn_teacher_logits(joint: dict, targets: torch.Tensor) -> torch.Tensor:
+    return joint["attn_module"].teacher_logits(
+        joint, targets, int(joint["attn_prefix_ids"].shape[1]), int(targets.shape[1])
+    )
+
+
+def chain_attn_next_logits(
+    joint: dict, prev_tokens: Optional[torch.Tensor]
+) -> torch.Tensor:
+    return joint["attn_module"].next_logits(joint, prev_tokens)
+
+
+class PrefixLowRankAttention(nn.Module):
+    """Per-dot low-rank prefix token mixer (RMSNorm + RoPE + softmax attention).
+
+    Applies one attention layer with residual around each dot's tagged prefix
+    tokens.  Output projection is zero-initialized so enabling it initially
+    matches the strict prefix summary while still receiving gradients.
+    """
+
+    def __init__(
+        self,
+        *,
+        num_param_groups: int,
+        dim: int,
+        rank: int,
+        num_heads: int,
+        max_len: int,
+        bidirectional: bool = False,
+        generator: Optional[torch.Generator] = None,
+    ) -> None:
+        super().__init__()
+        if rank < 1 or rank % num_heads != 0:
+            raise ValueError("prefix_attn_rank must be divisible by prefix_attn_heads")
+        head_dim = rank // num_heads
+        if head_dim % 2 != 0:
+            raise ValueError("prefix attention requires even head_dim for RoPE")
+        self.num_param_groups = int(num_param_groups)
+        self.dim = int(dim)
+        self.rank = int(rank)
+        self.num_heads = int(num_heads)
+        self.head_dim = int(head_dim)
+        self.bidirectional = bool(bidirectional)
+        self.scale = 1.0 / math.sqrt(float(head_dim))
+        gen = generator
+        p = self.num_param_groups
+        with torch.no_grad():
+            self.norm = nn.Parameter(torch.ones(p, dim))
+            scale = 1.0 / math.sqrt(float(dim))
+            def proj(shape):
+                if gen is None:
+                    return nn.Parameter(torch.randn(*shape) * scale)
+                return nn.Parameter(torch.randn(*shape, generator=gen) * scale)
+            self.Wq = proj((p, dim, rank))
+            self.Wk = proj((p, dim, rank))
+            self.Wv = proj((p, dim, rank))
+            self.Wo = nn.Parameter(torch.zeros(p, rank, dim))
+        cos, sin = _rope_tables(max_len, head_dim)
+        self.register_buffer("_rope_cos", cos, persistent=False)
+        self.register_buffer("_rope_sin", sin, persistent=False)
+
+    def forward(self, x: torch.Tensor, valid: torch.Tensor) -> torch.Tensor:
+        """Mix token states ``x`` shaped [B,N,L,e] within each dot."""
+        B, N, L, e = x.shape
+        if L > self._rope_cos.shape[0]:
+            raise ValueError("prefix length exceeds prefix_attn max_len")
+        if valid.shape != (B, L):
+            raise ValueError("valid mask must have shape [B,L]")
+        def pick(w: torch.Tensor) -> torch.Tensor:
+            return w.expand(N, -1, -1) if w.shape[0] != N else w
+        norm = pick(self.norm)
+        rms = torch.rsqrt(x.pow(2).mean(dim=-1, keepdim=True) + 1e-6)
+        xn = x * rms * norm.view(1, N, 1, e)
+        q = torch.einsum("bnle,ner->bnlr", xn, pick(self.Wq))
+        k = torch.einsum("bnle,ner->bnlr", xn, pick(self.Wk))
+        v = torch.einsum("bnle,ner->bnlr", xn, pick(self.Wv))
+        H = self.num_heads
+        Dh = self.head_dim
+        q = q.reshape(B, N, L, H, Dh).permute(0, 1, 3, 2, 4)  # [B,N,H,L,Dh]
+        k = k.reshape(B, N, L, H, Dh).permute(0, 1, 3, 2, 4)
+        v = v.reshape(B, N, L, H, Dh).permute(0, 1, 3, 2, 4)
+        cos = self._rope_cos[:L].unsqueeze(0).unsqueeze(0).unsqueeze(0)
+        sin = self._rope_sin[:L].unsqueeze(0).unsqueeze(0).unsqueeze(0)
+        def rope(t: torch.Tensor) -> torch.Tensor:
+            half = Dh // 2
+            a, b = t[..., :half], t[..., half:]
+            return torch.cat([a * cos - b * sin, a * sin + b * cos], dim=-1)
+        q = rope(q)
+        k = rope(k)
+        scores = torch.matmul(q, k.transpose(-2, -1)) * self.scale  # [B,N,H,L,L]
+        idx = torch.arange(L, device=x.device)
+        if self.bidirectional:
+            allowed = torch.ones((L, L), device=x.device, dtype=torch.bool)
+        else:
+            allowed = idx.unsqueeze(0) <= idx.unsqueeze(1)
+        valid_b = valid.bool()
+        # Invalid keys are masked; diagonal exception prevents NaN rows.
+        eye = torch.eye(L, device=x.device, dtype=torch.bool)
+        allowed = allowed.unsqueeze(0) & (valid_b.unsqueeze(1) | eye.unsqueeze(0))
+        scores = scores.masked_fill(~allowed[:, None, None, :, :],
+                                    torch.finfo(scores.dtype).min)
+        att = torch.softmax(scores, dim=-1)
+        ctx = torch.matmul(att, v)  # [B,N,H,L,Dh]
+        ctx = ctx.permute(0, 1, 3, 2, 4).reshape(B, N, L, self.rank)
+        out = torch.einsum("bnlr,nre->bnle", ctx, pick(self.Wo))
+        y = x + out
+        return y * valid_b[:, None, :, None].to(x.dtype)

@@ -723,6 +723,193 @@ class TestTorchModel(unittest.TestCase):
         stopped = model.generate(prompt, 4, eos_ids=(ids[0],), temperature=0.0)
         self.assertEqual(stopped, [ids[0]])
 
+    def test_chain_attention_residual_causality_decode_and_gradients(self) -> None:
+        from iecnn.torch_model import IECNN, IECNNConfig
+        from iecnn.losses import (
+            LossWeights,
+            block_argmax,
+            block_logprob,
+            block_spot_logprob,
+            iecnn_loss,
+        )
+        V, K = 5, 3
+        cfg = IECNNConfig(
+            vocab_size=V, num_dots=1, block_size=K, prefix_window=5,
+            max_rounds=2, writes_per_dot=K, embed_dim=4, hidden_dim=4,
+            joint_mode="chain", chain_lags=0, chain_attn=True,
+            chain_attn_layers=1, chain_attn_heads=1, chain_attn_ff=8, seed=7,
+        )
+        model = IECNN(cfg)
+        prefix = torch.tensor([[0, 1, 2, 3, 4]])
+        mask = torch.tensor([[0, 1, 1, 1, 1]], dtype=torch.float)
+        out = model(prefix, mask)
+        self.assertTrue(out["joint"].get("attn_chain"))
+        self.assertIsNotNone(model.chain_attn_gate)
+        # Exact normalization of the causal chain conditional over all blocks.
+        all_tgts = torch.tensor(
+            [[a, b, c] for a in range(V) for b in range(V) for c in range(V)]
+        )
+        big = model(prefix.expand(len(all_tgts), -1), mask.expand(len(all_tgts), -1))
+        logp = block_logprob(big, all_tgts)
+        self.assertAlmostEqual(
+            float(torch.logsumexp(logp.detach(), dim=0)), 0.0, places=4
+        )
+        spot = block_spot_logprob(out, torch.tensor([[1, 2, 3]]))
+        self.assertTrue(
+            torch.allclose(spot.sum(dim=1), block_logprob(out, torch.tensor([[1, 2, 3]])))
+        )
+        # Causal target conditioning: spot s cannot see targets t >= s.
+        # Keep the scored target fixed at each position while changing later
+        # target tokens; earlier spot log-probs and gradients must be identical.
+        t0 = torch.tensor([[1, 2, 3]])
+        t_last = torch.tensor([[1, 2, 4]])
+        t_mid = torch.tensor([[1, 4, 3]])
+        s0 = block_spot_logprob(out, t0)
+        s_last = block_spot_logprob(out, t_last)
+        s_mid = block_spot_logprob(out, t_mid)
+        self.assertTrue(torch.allclose(s0[:, :2], s_last[:, :2]))
+        self.assertTrue(torch.allclose(s0[:, 0], s_mid[:, 0]))
+        # Later spot conditions on earlier observed target tokens.
+        self.assertFalse(torch.allclose(s0[:, 2], s_mid[:, 2]))
+        loss, parts = iecnn_loss(out, t0, LossWeights())
+        loss.backward()
+        attn_grads = [
+            p.grad for name, p in model.named_parameters()
+            if name.startswith("chain_attn_module") and p.grad is not None
+        ]
+        self.assertGreater(len(attn_grads), 0)
+        self.assertTrue(all(torch.isfinite(g).all() for g in attn_grads))
+        self.assertGreater(sum(float(g.abs().sum()) for g in attn_grads), 0.0)
+        # Greedy generate, block_argmax and sequential decoding agree.
+        model.eval()
+        with torch.no_grad():
+            pred = block_argmax(out)
+            gen = model.generate([1, 2, 3, 4], K, eos_ids=(), temperature=0.0)
+        self.assertEqual(len(gen), K)
+        self.assertEqual(tuple(pred[0].tolist()), tuple(gen))
+        # Config validation rejects bad attendance dimensions/modes.
+        with self.assertRaises(ValueError):
+            IECNN(IECNNConfig(
+                vocab_size=V, num_dots=1, block_size=2, prefix_window=4,
+                writes_per_dot=2, embed_dim=4, hidden_dim=4,
+                joint_mode="factorized", chain_attn=True,
+            ))
+        with self.assertRaises(ValueError):
+            IECNN(IECNNConfig(
+                vocab_size=V, num_dots=1, block_size=2, prefix_window=4,
+                writes_per_dot=2, embed_dim=5, hidden_dim=4,
+                joint_mode="chain", chain_lags=0, chain_attn=True,
+                chain_attn_heads=1,
+            ))
+
+    def test_prefix_low_rank_attention_parity_padding_causality_and_gradients(self) -> None:
+        from iecnn.attn_blocks import PrefixLowRankAttention
+        from iecnn.torch_model import IECNN, IECNNConfig
+        from iecnn.losses import LossWeights, iecnn_loss
+        V, K, W = 7, 2, 4
+        base = dict(
+            vocab_size=V, num_dots=2, block_size=K, prefix_window=W,
+            max_rounds=2, writes_per_dot=2, embed_dim=4, hidden_dim=4,
+            focus_dim=0, seed=11,
+        )
+        off = IECNN(IECNNConfig(**base))
+        on = IECNN(IECNNConfig(**base, prefix_attn=True, prefix_attn_rank=4,
+                                prefix_attn_heads=2, prefix_attn_bidir=True))
+        self.assertIsNone(off.prefix_attn_module)
+        self.assertIsNotNone(on.prefix_attn_module)
+        off_params = sum(p.numel() for p in off.parameters())
+        on_params = sum(p.numel() for p in on.parameters())
+        # P=2 private dots, norm + q/k/v/o low-rank parameters.
+        self.assertEqual(on_params - off_params, 2 * (4 * 4 * 4 + 4))
+        # Zero-init output projection matches strict prefix behavior exactly.
+        ids = torch.tensor([[0, 3, 4, 5], [0, 0, 1, 2]])
+        mask = torch.tensor([[0, 1, 1, 1], [0, 0, 1, 1]], dtype=torch.float)
+        with torch.no_grad():
+            strict_out = off(ids, mask)
+            init_out = on(ids, mask)
+        self.assertTrue(torch.allclose(
+            strict_out["final_beliefs"], init_out["final_beliefs"], atol=1e-6
+        ))
+        gen_test = torch.Generator().manual_seed(17)
+        with torch.no_grad():
+            on.prefix_attn_module.Wo.normal_(0.0, 0.3, generator=gen_test)
+            attn_out = on(ids, mask)
+        self.assertFalse(torch.allclose(
+            attn_out["final_beliefs"], strict_out["final_beliefs"]
+        ))
+        # Wrongly labelled padding IDs must never affect valid prefix tokens.
+        corrupt = ids.clone()
+        corrupt[mask == 0] = (corrupt[mask == 0] + 1) % V
+        with torch.no_grad():
+            corrupt_out = on(corrupt, mask)
+        self.assertTrue(torch.allclose(
+            corrupt_out["final_beliefs"], attn_out["final_beliefs"], atol=1e-6
+        ))
+        # Fully masked prefix stays finite and normalizes over vocabulary.
+        zeros = torch.zeros((2, W), dtype=torch.float)
+        with torch.no_grad():
+            masked_out = on(ids, zeros)
+        tgt = torch.tensor([[1, 2], [3, 4]])
+        from iecnn.losses import block_logprob
+        masked_logp = block_logprob(masked_out, tgt)
+        self.assertTrue(torch.isfinite(masked_logp).all())
+        self.assertTrue(torch.isfinite(masked_out["final_beliefs"]).all())
+        # Direct causal vs bidirectional prefix-mixing check with nonzero output.
+        gen = torch.Generator().manual_seed(3)
+        for bidir in (False, True):
+            blk = PrefixLowRankAttention(
+                num_param_groups=1, dim=4, rank=4, num_heads=2, max_len=4,
+                bidirectional=bidir, generator=gen,
+            )
+            with torch.no_grad():
+                blk.Wo.normal_(0.0, 0.2, generator=gen)
+            x = torch.randn((1, 1, 4, 4), generator=gen)
+            valid = torch.ones((1, 4))
+            y0 = blk(x, valid)
+            x2 = x.clone()
+            x2[:, :, -1, :] += 1.0
+            y1 = blk(x2, valid)
+            if bidir:
+                self.assertFalse(torch.allclose(y0[:, :, 0], y1[:, :, 0]))
+            else:
+                self.assertTrue(torch.allclose(y0[:, :, :3], y1[:, :, :3]))
+                self.assertFalse(torch.allclose(y0[:, :, -1], y1[:, :, -1]))
+        # Gradient flow through attention parameters after output projection is nonzero.
+        with torch.no_grad():
+            on.prefix_attn_module.Wo.normal_(0.0, 0.1, generator=gen_test)
+        out = on(ids, mask)
+        loss, _ = iecnn_loss(out, tgt, LossWeights())
+        loss.backward()
+        grads = {
+            name: p.grad for name, p in on.named_parameters()
+            if name.startswith("prefix_attn_module") and p.grad is not None
+        }
+        self.assertGreater(len(grads), 0)
+        self.assertTrue(all(torch.isfinite(g).all() for g in grads.values()))
+        self.assertGreater(sum(float(g.abs().sum()) for g in grads.values()), 0.0)
+        # Shared-dot ablation shares the prefix-attention parameters across dots.
+        shared = IECNN(IECNNConfig(
+            **base, prefix_attn=True, prefix_attn_rank=4, prefix_attn_heads=2,
+            share_dot_weights=True,
+        ))
+        shared_off = IECNN(IECNNConfig(**base, share_dot_weights=True))
+        self.assertEqual(
+            sum(p.numel() for p in shared.parameters())
+            - sum(p.numel() for p in shared_off.parameters()),
+            4 * 4 * 4 + 4,
+        )
+        # Validation rejects invalid mode/rank/heads combinations.
+        bad_cfgs = [
+            dict(prefix_attn=True, prefix_mode="sum"),
+            dict(prefix_attn=True, prefix_attn_rank=0),
+            dict(prefix_attn=True, prefix_attn_heads=0),
+            dict(prefix_attn=True, prefix_attn_rank=5, prefix_attn_heads=2),
+            dict(prefix_attn=True, prefix_attn_rank=6, prefix_attn_heads=2),
+        ]
+        for extra in bad_cfgs:
+            with self.subTest(bad=extra), self.assertRaises(ValueError):
+                IECNN(IECNNConfig(**base, **extra))
+
     def test_train_time_cap_and_prompt_samples(self) -> None:
         import argparse
         import json

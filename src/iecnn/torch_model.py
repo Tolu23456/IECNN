@@ -16,6 +16,11 @@ import torch.nn.functional as F
 
 from .devices import is_xla
 from .ubm import END_ID, PAD_ID
+from .attn_blocks import (
+    CausalChainAttention,
+    PrefixLowRankAttention,
+    chain_attn_next_logits,
+)
 
 
 def _batched_write_mask(
@@ -108,8 +113,22 @@ class IECNNConfig:
     prefix_recurrent: bool = False     # causal bounded scan over prefix token embeddings
     prefix_scan_hidden: int = 0        # prefix scan state width (0 = embed_dim)
     prefix_scan_init_scale: float = 0.5  # init gain for prefix scan recurrence matrix
+    # Unconstrained experiment only: low-rank per-dot attention over the known
+    # prefix tokens before the documented tagged summary pools them.
+    prefix_attn: bool = False
+    prefix_attn_rank: int = 16
+    prefix_attn_heads: int = 2
+    prefix_attn_bidir: bool = True
     chain_rec_init_scale: float = 0.5  # init gain for chain recurrence matrix
     chain_prefix_step: bool = False    # advance chain state with last prefix token before spot 0
+    # Unconstrained hybrid experiment only: causal attention residual over
+    # prefix tokens + already-observed targets, sharing the dots' embedding.
+    chain_attn: bool = False
+    chain_attn_layers: int = 2
+    chain_attn_heads: int = 1
+    chain_attn_ff: int = 64
+    chain_attn_bias: bool = True
+    chain_attn_gate_init: float = 1.0
 
     @property
     def prefix_dim(self) -> int:
@@ -161,8 +180,8 @@ class IECNNConfig:
             raise ValueError("joint_mode must be 'factorized' or 'chain'")
         if self.chain_lags < 0:
             raise ValueError("chain_lags must be >= 0")
-        if self.chain_lags == 0 and not self.chain_recurrent:
-            raise ValueError("chain_lags=0 requires chain_recurrent")
+        if self.chain_lags == 0 and not self.chain_recurrent and not self.chain_attn:
+            raise ValueError("chain_lags=0 requires chain_recurrent or chain_attn")
         if (self.joint_mode == "chain" and self.block_size > 1
                 and self.chain_lags >= self.block_size):
             raise ValueError("chain_lags must be < block_size in chain mode")
@@ -184,8 +203,32 @@ class IECNNConfig:
         if (not math.isfinite(float(self.chain_rec_init_scale))
                 or self.chain_rec_init_scale < 0.0):
             raise ValueError("chain_rec_init_scale must be finite and >= 0")
+        if self.prefix_attn:
+            if self.prefix_mode != "tagged":
+                raise ValueError("prefix_attn requires prefix_mode='tagged'")
+            if self.prefix_attn_rank < 1 or self.prefix_attn_heads < 1:
+                raise ValueError("prefix_attn_rank and prefix_attn_heads must be >= 1")
+            if self.prefix_attn_rank % self.prefix_attn_heads != 0:
+                raise ValueError(
+                    "prefix_attn_rank must be divisible by prefix_attn_heads"
+                )
+            if (self.prefix_attn_rank // self.prefix_attn_heads) % 2 != 0:
+                raise ValueError("prefix_attn requires even head_dim for RoPE")
         if self.chain_prefix_step and not self.chain_recurrent:
             raise ValueError("chain_prefix_step requires chain_recurrent=True")
+        if self.chain_attn:
+            if self.joint_mode != "chain":
+                raise ValueError("chain_attn requires joint_mode='chain'")
+            for name in ("chain_attn_layers", "chain_attn_heads", "chain_attn_ff"):
+                if int(getattr(self, name)) < 1:
+                    raise ValueError(f"{name} must be >= 1")
+            if self.embed_dim % self.chain_attn_heads != 0:
+                raise ValueError("embed_dim must be divisible by chain_attn_heads")
+            head_dim = self.embed_dim // self.chain_attn_heads
+            if head_dim % 2 != 0:
+                raise ValueError("chain_attn requires even head_dim for RoPE")
+        if not math.isfinite(float(self.chain_attn_gate_init)):
+            raise ValueError("chain_attn_gate_init must be finite")
 
 
 class IECNN(nn.Module):
@@ -274,6 +317,34 @@ class IECNN(nn.Module):
             self.chain_C = None
             self.chain_b = None
             self.chain_ctx = None
+        if cfg.chain_attn:
+            self.chain_attn_module = CausalChainAttention(
+                dim=e,
+                num_heads=cfg.chain_attn_heads,
+                num_layers=cfg.chain_attn_layers,
+                ff_dim=cfg.chain_attn_ff,
+                max_len=W + K - 1,
+                bias=cfg.chain_attn_bias,
+                generator=gen,
+            )
+            self.chain_attn_gate = nn.Parameter(
+                torch.tensor(float(cfg.chain_attn_gate_init))
+            )
+        else:
+            self.chain_attn_module = None
+            self.chain_attn_gate = None
+        if cfg.prefix_attn:
+            self.prefix_attn_module = PrefixLowRankAttention(
+                num_param_groups=P,
+                dim=e,
+                rank=cfg.prefix_attn_rank,
+                num_heads=cfg.prefix_attn_heads,
+                max_len=W,
+                bidirectional=cfg.prefix_attn_bidir,
+                generator=gen,
+            )
+        else:
+            self.prefix_attn_module = None
 
     def forward(
         self,
@@ -346,6 +417,8 @@ class IECNN(nn.Module):
 
         # ---- order-aware prefix summary per dot [B,N,prefix_dim]
         tok_emb = E[:, ids].permute(1, 0, 2, 3)  # [B,N,W,e]
+        if self.prefix_attn_module is not None:
+            tok_emb = self.prefix_attn_module(tok_emb, mask)
         denom = mask.sum(dim=1).clamp(min=1.0).sqrt().view(B, 1, 1)
         if cfg.prefix_mode == "tagged":
             # Per-position nonlinear tagged features preserve order when pooled.
@@ -575,6 +648,18 @@ class IECNN(nn.Module):
                 last_pos = (valid_long * pos).max(dim=1).values
                 last_tok = torch.gather(ids, 1, last_pos.unsqueeze(1)).squeeze(1)
                 joint["chain_last_prefix"] = last_tok
+            if cfg.chain_attn:
+                # The attention residual is evaluated only in loss/decoding
+                # with causal target context; forward stores only prefix-only
+                # inputs and model parameters, never any target.
+                joint["attn_chain"] = True
+                joint["attn_prefix_ids"] = ids
+                joint["attn_prefix_mask"] = mask
+                joint["attn_module"] = self.chain_attn_module
+                joint["attn_token_emb"] = (
+                    self.E[0] if self.E.shape[0] == 1 else E.mean(dim=0)
+                )
+                joint["attn_gate"] = self.chain_attn_gate
 
         return {
             "final_beliefs": p,      # [B,K,V]
@@ -648,6 +733,20 @@ class IECNN(nn.Module):
                 for lag in range(1, min(chain_lags, s) + 1):
                     left = torch.matmul(E[seq[s - lag]], P[s - 1, lag - 1])
                     logits = logits + torch.matmul(left, E.transpose(0, 1))
+            if bool(joint.get("attn_chain", False)):
+                if seq:
+                    prev_tokens = torch.tensor(
+                        [seq], dtype=torch.long, device=joint["attn_prefix_ids"].device
+                    )
+                else:
+                    prev_tokens = None
+                res = chain_attn_next_logits(joint, prev_tokens).detach().to(
+                    "cpu", dtype=torch.float32
+                )
+                gate = joint.get("attn_gate")
+                if gate is not None:
+                    res = res * gate.detach().to("cpu", dtype=torch.float32)
+                logits = logits + res
             seq.append(pick(logits))
         return seq
 

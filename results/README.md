@@ -22,6 +22,28 @@ small JSON records from `/kaggle/working/results`; checkpoints stay on Kaggle.
   removed from stable G4; the documented current surface is `docs/protocol.md`
   §6 and `AGENTS.md`.
 
+## Unconstrained dot-based hybrid experiment (separate branch)
+
+These records are **unconstrained experiment-branch evidence only** on
+`experiments/unconstrained-dot` (worktree cloned from frozen stable G4); they
+are never strict-G4 evidence and never modify `main`.
+
+- CPU validation `voidmaster000/iecnn-v0-hybrid-cpu4` (torch 2.11.0+cpu,
+  2026-12-23): `pytest -q` **63 passed, 3 warnings** in 11.68 s, plus smoke
+  reference and 30-step stage-1 gate (`STAGE1_DONE`); log/records in
+  `results/hybrid_cpu4/`. Covers new `chain_attn` causal attention residual
+  (normalization, spot-s target causality, gradients, decode/argmax parity)
+  and `prefix_attn` low-rank prefix attention (strict-init parity, padding
+  invariance, all-masked finiteness, causal/bidirectional direct masks,
+  shared-dot parameter sharing, validation, parameter delta).
+- GPU diagnostic `voidmaster000/iecnn-v0-hybrid-gpu1` launched (T4, 5,000
+  steps, batch 32, seed 0, 256 eval blocks, same enwik8 UBM/slices/fingerprint,
+  test never read; 8 hybrid variants + strict reference + matched baseline;
+  queued). One snapshot variant `h_e36_H40_2L104_noscan` is 64,363 params
+  (+47 over the 64,316 matched budget) and is excluded from matched-budget
+  claims; local body uses ff=100 (64,071) and asserts the budget before runs.
+  Results pending; pull to `results/hybrid_gpu1/`.
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,
