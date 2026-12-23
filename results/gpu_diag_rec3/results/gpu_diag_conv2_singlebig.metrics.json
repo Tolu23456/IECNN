@@ -1,0 +1,90 @@
+{
+  "config_path": "/tmp/iecnn_work/enwik8_gpu_diag/configs/diag_conv2_singlebig.json",
+  "model_config": {
+    "num_dots": 1,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 4,
+    "embed_dim": 28,
+    "hidden_dim": 80,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0,
+    "prefix_lags": 5,
+    "prefix_conv_layers": 2,
+    "prefix_conv_kernel": 3
+  },
+  "loss_config": {
+    "claim": 1.0,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 5000,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "max_seconds": 300.0,
+    "batch_size": 32,
+    "lr": 0.003,
+    "warmup": 100,
+    "seed": 0,
+    "device": "cuda",
+    "device_type": "cuda",
+    "eval_every": 500,
+    "eval_blocks": 256
+  },
+  "vocab_size": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "params": 70070,
+  "best_bpb": 4.166868709376202,
+  "best_step": 5000,
+  "best_metrics": {
+    "bpb": 4.166868709376202,
+    "bits_per_token": 5.615506659120272,
+    "accuracy": 0.107421875,
+    "settle_rate": 0.9892578125,
+    "mean_rounds": 3.6796875,
+    "claims_per_block_per_dot": [
+      13.61328125
+    ],
+    "claim_accuracy_by_dot": [
+      0.10301291197538376
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.030654510483145714
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "last_metrics": {
+    "bpb": 4.166868709376202,
+    "bits_per_token": 5.615506659120272,
+    "accuracy": 0.107421875,
+    "settle_rate": 0.9892578125,
+    "mean_rounds": 3.6796875,
+    "claims_per_block_per_dot": [
+      13.61328125
+    ],
+    "claim_accuracy_by_dot": [
+      0.10301291197538376
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.030654510483145714
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "train_elapsed_sec": 257.6655297279358,
+  "steps_per_sec": 19.405001535437847,
+  "elapsed_sec": 259.35783219337463,
+  "checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag/runs/conv2_singlebig.pt",
+  "best_checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag/runs/conv2_singlebig.best.pt",
+  "samples_path": "/tmp/iecnn_work/enwik8_gpu_diag/runs/conv2_singlebig.samples.json"
+}

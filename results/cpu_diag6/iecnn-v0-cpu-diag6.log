@@ -1,0 +1,118 @@
+[{"stream_name":"stderr","time":1.334187196,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.334285982,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":7.200000529,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":7.200142989,"data":"device: cpu torch 2.11.0+cpu\n"}
+,{"stream_name":"stdout","time":7.351718168,"data":"raw enwik8: /kaggle/input/datasets/nightfury1103/enwik8/enwik8 100000000\n"}
+,{"stream_name":"stdout","time":7.351896514,"data":"\n"}
+,{"stream_name":"stdout","time":7.351906796,"data":"+ /usr/bin/python3 scripts/prepare_enwik8.py --input /kaggle/input/datasets/nightfury1103/enwik8/enwik8 --out-dir /tmp/iecnn_work/enwik8_gpu_diag --ubm-train-bytes 200000 --max-compounds 32 --max-len 6 --min-occ 3 --mu 2.0\n"}
+,{"stream_name":"stdout","time":8.547474546,"data":"training UBM on 200000 training bytes ...\n"}
+,{"stream_name":"stdout","time":41.653668873,"data":"wrote splits + manifest to /tmp/iecnn_work/enwik8_gpu_diag\n"}
+,{"stream_name":"stdout","time":41.71601654,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":41.895487618,"data":"vocab 543; IECNN params 64328; matched baseline d=38 h=2 L=2 ff=200 params 64316\n"}
+,{"stream_name":"stdout","time":42.107260463,"data":"accelerator_matmul_probe_sec 0.2035\n"}
+,{"stream_name":"stdout","time":42.108165493,"data":"\n"}
+,{"stream_name":"stdout","time":42.108186811,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/enwik8_gpu_diag/configs/diag_full.json --ubm /tmp/iecnn_work/enwik8_gpu_diag/ubm.json --train /tmp/iecnn_work/enwik8_gpu_diag/diag_train.bin --val /tmp/iecnn_work/enwik8_gpu_diag/diag_val.bin --out /tmp/iecnn_work/enwik8_gpu_diag/runs/full.pt --device cpu --steps 800 --batch-size 32 --seed 0 --max-seconds 300.0\n"}
+,{"stream_name":"stdout","time":81.052582739,"data":"step 1/800 loss 12.6646 (block 6.2909 claim 6.2970 conf 0.2326 bid 0.0014 cost 3.00) 0.3734s/step 2.7steps/s device cpu params 64328\n"}
+,{"stream_name":"stdout","time":98.715840424,"data":"step 200/800 loss 8.3639 (block 4.1276 claim 4.1387 conf 0.0376 bid 0.2507 cost 4.00) 0.0902s/step 11.1steps/s device cpu params 64328\n"}
+,{"stream_name":"stdout","time":117.190498782,"data":"step 400/800 loss 8.4604 (block 4.1770 claim 4.1885 conf 0.0229 bid 0.2515 cost 4.00) 0.0913s/step 11.0steps/s device cpu params 64328\n"}
+,{"stream_name":"stdout","time":126.210487921,"data":"eval step 500: bpb 4.4869 bits/token 6.0468 acc 0.073 settle 0.430 blocks 256\n"}
+,{"stream_name":"stdout","time":134.965392581,"data":"step 600/800 loss 8.7478 (block 4.3190 claim 4.3340 conf 0.0225 bid 0.2516 cost 4.00) 0.0905s/step 11.1steps/s device cpu params 64328\n"}
+,{"stream_name":"stdout","time":152.980373904,"data":"step 800/800 loss 8.4052 (block 4.1437 claim 4.1657 conf 0.0266 bid 0.2525 cost 4.00) 0.0904s/step 11.1steps/s device cpu params 64328\n"}
+,{"stream_name":"stdout","time":153.246452893,"data":"eval step 800: bpb 4.4384 bits/token 5.9815 acc 0.072 settle 0.173 blocks 256\n"}
+,{"stream_name":"stdout","time":154.322334294,"data":"=== iecnn samples (4 completions) -\u003e /tmp/iecnn_work/enwik8_gpu_diag/runs/full.samples.json ===\n"}
+,{"stream_name":"stdout","time":154.322365354,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.0 tokens=64 bytes=64\n"}
+,{"stream_name":"stdout","time":154.322371375,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":154.32237628,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":154.322381028,"data":"[  [                                                            \n"}
+,{"stream_name":"stdout","time":154.322400727,"data":"---\n"}
+,{"stream_name":"stdout","time":154.322404984,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.7 tokens=64 bytes=82\n"}
+,{"stream_name":"stdout","time":154.322409132,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":154.322412551,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":154.322416194,"data":"e es5;c/;d .Gwlmloe er  sen,ingth; osteutin,e b aeg bas]]e  erhigt :o:l aanes weIB\n"}
+,{"stream_name":"stdout","time":154.32241987,"data":"---\n"}
+,{"stream_name":"stdout","time":154.322423337,"data":"PROMPT 'The history of the ' temp=0.0 tokens=64 bytes=64\n"}
+,{"stream_name":"stdout","time":154.322426875,"data":"The history of the                                                                 \n"}
+,{"stream_name":"stdout","time":154.322430429,"data":"---\n"}
+,{"stream_name":"stdout","time":154.32243388,"data":"PROMPT 'The history of the ' temp=0.7 tokens=64 bytes=76\n"}
+,{"stream_name":"stdout","time":154.322437204,"data":"The history of the    ofpyb |im eri uanm hcua ale   loce dps]] [[Clrtedin  e |w iit sscsgent   \n"}
+,{"stream_name":"stdout","time":154.322440655,"data":"---\n"}
+,{"stream_name":"stdout","time":154.322770999,"data":"saved /tmp/iecnn_work/enwik8_gpu_diag/runs/full.pt, /tmp/iecnn_work/enwik8_gpu_diag/runs/full.best.pt, /tmp/iecnn_work/enwik8_gpu_diag/runs/full.metrics.json (best bpb 4.4384)\n"}
+,{"stream_name":"stdout","time":155.302674356,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":155.304334722,"data":"\n"}
+,{"stream_name":"stdout","time":155.304371686,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/enwik8_gpu_diag/configs/diag_conv5.json --ubm /tmp/iecnn_work/enwik8_gpu_diag/ubm.json --train /tmp/iecnn_work/enwik8_gpu_diag/diag_train.bin --val /tmp/iecnn_work/enwik8_gpu_diag/diag_val.bin --out /tmp/iecnn_work/enwik8_gpu_diag/runs/conv5.pt --device cpu --steps 800 --batch-size 32 --seed 0 --max-seconds 300.0\n"}
+,{"stream_name":"stdout","time":188.19656074,"data":"step 1/800 loss 12.7332 (block 6.3218 claim 6.3317 conf 0.2462 bid 0.0024 cost 3.00) 0.1266s/step 7.9steps/s device cpu params 67208\n"}
+,{"stream_name":"stdout","time":206.826056152,"data":"step 200/800 loss 8.4809 (block 4.1887 claim 4.1961 conf 0.0293 bid 0.2511 cost 4.00) 0.0938s/step 10.7steps/s device cpu params 67208\n"}
+,{"stream_name":"stdout","time":225.172085306,"data":"step 400/800 loss 8.4567 (block 4.1709 claim 4.1910 conf 0.0218 bid 0.2524 cost 4.00) 0.0928s/step 10.8steps/s device cpu params 67208\n"}
+,{"stream_name":"stdout","time":234.660724558,"data":"eval step 500: bpb 4.4750 bits/token 6.0307 acc 0.073 settle 0.550 blocks 256\n"}
+,{"stream_name":"stdout","time":243.90458853,"data":"step 600/800 loss 8.7253 (block 4.3060 claim 4.3237 conf 0.0257 bid 0.2522 cost 4.00) 0.0931s/step 10.7steps/s device cpu params 67208\n"}
+,{"stream_name":"stdout","time":261.658440666,"data":"step 800/800 loss 8.3078 (block 4.0980 claim 4.1146 conf 0.0227 bid 0.2531 cost 4.00) 0.0920s/step 10.9steps/s device cpu params 67208\n"}
+,{"stream_name":"stdout","time":261.947864444,"data":"eval step 800: bpb 4.4450 bits/token 5.9904 acc 0.072 settle 0.701 blocks 256\n"}
+,{"stream_name":"stdout","time":262.93124611,"data":"=== iecnn samples (4 completions) -\u003e /tmp/iecnn_work/enwik8_gpu_diag/runs/conv5.samples.json ===\n"}
+,{"stream_name":"stdout","time":262.93127717,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.0 tokens=64 bytes=64\n"}
+,{"stream_name":"stdout","time":262.931303993,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":262.931309076,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":262.93132649,"data":"[ i.  il                                                        \n"}
+,{"stream_name":"stdout","time":262.931330213,"data":"---\n"}
+,{"stream_name":"stdout","time":262.931333666,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.7 tokens=64 bytes=81\n"}
+,{"stream_name":"stdout","time":262.931337617,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":262.931340996,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":262.931344642,"data":"e 15;j/ei.Gwlm,oe er0 sen,ingthh pssuter,e b aeg las]]e e erhigty:ool aanes m ]]B\n"}
+,{"stream_name":"stdout","time":262.931348301,"data":"---\n"}
+,{"stream_name":"stdout","time":262.931351613,"data":"PROMPT 'The history of the ' temp=0.0 tokens=64 bytes=64\n"}
+,{"stream_name":"stdout","time":262.93135515,"data":"The history of the                                                                 \n"}
+,{"stream_name":"stdout","time":262.931358685,"data":"---\n"}
+,{"stream_name":"stdout","time":262.931362154,"data":"PROMPT 'The history of the ' temp=0.7 tokens=64 bytes=85\n"}
+,{"stream_name":"stdout","time":262.931365698,"data":"The history of the    ofpyba im er of han  hcua ale  lloce s ps]] [[Clrteenin  e lw iiane ss ofssene a r\n"}
+,{"stream_name":"stdout","time":262.931369358,"data":"---\n"}
+,{"stream_name":"stdout","time":262.931637297,"data":"saved /tmp/iecnn_work/enwik8_gpu_diag/runs/conv5.pt, /tmp/iecnn_work/enwik8_gpu_diag/runs/conv5.best.pt, /tmp/iecnn_work/enwik8_gpu_diag/runs/conv5.metrics.json (best bpb 4.4450)\n"}
+,{"stream_name":"stdout","time":263.766485042,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":263.767767926,"data":"\n"}
+,{"stream_name":"stdout","time":263.7677928,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/enwik8_gpu_diag/configs/diag_chain.json --ubm /tmp/iecnn_work/enwik8_gpu_diag/ubm.json --train /tmp/iecnn_work/enwik8_gpu_diag/diag_train.bin --val /tmp/iecnn_work/enwik8_gpu_diag/diag_val.bin --out /tmp/iecnn_work/enwik8_gpu_diag/runs/chain.pt --device cpu --steps 800 --batch-size 32 --seed 0 --max-seconds 300.0\n"}
+,{"stream_name":"stdout","time":295.847845979,"data":"step 1/800 loss 12.6646 (block 6.2909 claim 6.2970 conf 0.2326 bid 0.0014 cost 3.00) 0.1274s/step 7.9steps/s device cpu params 64760\n"}
+,{"stream_name":"stdout","time":314.023792612,"data":"step 200/800 loss 8.3740 (block 4.1315 claim 4.1459 conf 0.0318 bid 0.2515 cost 4.00) 0.0915s/step 10.9steps/s device cpu params 64760\n"}
+,{"stream_name":"stdout","time":332.051784352,"data":"step 400/800 loss 8.4269 (block 4.1533 claim 4.1777 conf 0.0281 bid 0.2516 cost 4.00) 0.0908s/step 11.0steps/s device cpu params 64760\n"}
+,{"stream_name":"stdout","time":341.419392859,"data":"eval step 500: bpb 4.4509 bits/token 5.9983 acc 0.073 settle 0.292 blocks 256\n"}
+,{"stream_name":"stdout","time":350.640780621,"data":"step 600/800 loss 8.7700 (block 4.3019 claim 4.3718 conf 0.0292 bid 0.2523 cost 4.00) 0.0915s/step 10.9steps/s device cpu params 64760\n"}
+,{"stream_name":"stdout","time":368.897846756,"data":"step 800/800 loss 8.3430 (block 4.0905 claim 4.1560 conf 0.0290 bid 0.2532 cost 4.00) 0.0915s/step 10.9steps/s device cpu params 64760\n"}
+,{"stream_name":"stdout","time":369.189421332,"data":"eval step 800: bpb 4.3844 bits/token 5.9086 acc 0.073 settle 0.418 blocks 256\n"}
+,{"stream_name":"stderr","time":369.271785835,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":369.273285995,"data":"  File \"/tmp/iecnn_work/iecnn/scripts/train_iecnn.py\", line 18, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":369.273324009,"data":"    main()\n"}
+,{"stream_name":"stderr","time":369.27334216,"data":"    ~~~~^^\n"}
+,{"stream_name":"stderr","time":369.273345439,"data":"  File \"/tmp/iecnn_work/iecnn/src/iecnn/train.py\", line 388, in main\n"}
+,{"stream_name":"stderr","time":369.273348342,"data":"    train(args)\n"}
+,{"stream_name":"stderr","time":369.273350894,"data":"    ~~~~~^^^^^^\n"}
+,{"stream_name":"stderr","time":369.273353579,"data":"  File \"/tmp/iecnn_work/iecnn/src/iecnn/train.py\", line 319, in train\n"}
+,{"stream_name":"stderr","time":369.273356354,"data":"    samples_path = sample_and_save(\n"}
+,{"stream_name":"stderr","time":369.273359172,"data":"        model, ubm, cfg_raw, out_path.with_suffix(\".samples.json\"),\n"}
+,{"stream_name":"stderr","time":369.273362018,"data":"    ...\u003c8 lines\u003e...\n"}
+,{"stream_name":"stderr","time":369.273364836,"data":"        },\n"}
+,{"stream_name":"stderr","time":369.273367344,"data":"    )\n"}
+,{"stream_name":"stderr","time":369.273369899,"data":"  File \"/tmp/iecnn_work/iecnn/src/iecnn/generation.py\", line 148, in sample_and_save\n"}
+,{"stream_name":"stderr","time":369.27337267,"data":"    records = sample_completions(\n"}
+,{"stream_name":"stderr","time":369.27337585,"data":"        model,\n"}
+,{"stream_name":"stderr","time":369.273378365,"data":"    ...\u003c4 lines\u003e...\n"}
+,{"stream_name":"stderr","time":369.27338102,"data":"        seed=settings[\"seed\"],\n"}
+,{"stream_name":"stderr","time":369.273383705,"data":"    )\n"}
+,{"stream_name":"stderr","time":369.273386302,"data":"  File \"/tmp/iecnn_work/iecnn/src/iecnn/generation.py\", line 50, in sample_completions\n"}
+,{"stream_name":"stderr","time":369.273388996,"data":"    ids = model.generate(\n"}
+,{"stream_name":"stderr","time":369.27339153,"data":"        prompt_ids,\n"}
+,{"stream_name":"stderr","time":369.273394038,"data":"    ...\u003c3 lines\u003e...\n"}
+,{"stream_name":"stderr","time":369.273396676,"data":"        generator=gen,\n"}
+,{"stream_name":"stderr","time":369.273399207,"data":"    )\n"}
+,{"stream_name":"stderr","time":369.273401724,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n"}
+,{"stream_name":"stderr","time":369.273404921,"data":"    return func(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":369.273407568,"data":"  File \"/tmp/iecnn_work/iecnn/src/iecnn/torch_model.py\", line 634, in generate\n"}
+,{"stream_name":"stderr","time":369.27341029,"data":"    out = self.forward(ids, mask)\n"}
+,{"stream_name":"stderr","time":369.273412814,"data":"  File \"/tmp/iecnn_work/iecnn/src/iecnn/torch_model.py\", line 268, in forward\n"}
+,{"stream_name":"stderr","time":369.273415495,"data":"    tok_emb = E[:, ids].permute(1, 0, 2, 3)  # [B,N,W,e]\n"}
+,{"stream_name":"stderr","time":369.273418131,"data":"              ~^^^^^^^^\n"}
+,{"stream_name":"stderr","time":369.273420686,"data":"IndexError: index 1947 is out of bounds for dimension 0 with size 543\n"}
+,{"stream_name":"stdout","time":370.176871658,"data":"[exit 1]\n"}
+,{"stream_name":"stderr","time":373.690523866,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":373.690624341,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":374.087828861,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":374.087861803,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":375.113454522,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":376.625664408,"data":"[NbConvertApp] Writing 480798 bytes to __results__.html\n"}
+]

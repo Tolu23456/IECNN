@@ -1,0 +1,52 @@
+{
+  "dataset": "enwik8",
+  "sizes": {
+    "train": 90000000,
+    "val": 5000000,
+    "test": 5000000
+  },
+  "sha256": {
+    "train": "f8978bd9ca51fbea387d5145d310652ab39904bcbc8ab2647932c8c2e0539e64",
+    "val": "16b8b889f05ebeb5684d497d49383e8e55eb3634cee2f9a023dcab68cbf64f17",
+    "test": "86f62c0adeb6c27763f308b8913bec743626421a4d2b4010f1e177a40eef7750"
+  },
+  "ubm": {
+    "path": "ubm.json",
+    "vocab_size": 543,
+    "atoms": 252,
+    "compounds": 32,
+    "training_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+    "config": {
+      "max_compounds": 32,
+      "max_len": 6,
+      "min_occ": 3,
+      "mu": 2.0,
+      "min_gain": 0.0
+    },
+    "trained_on_bytes": 200000
+  },
+  "pilot": {
+    "purpose": "short enwik8 pilot for G4 observability; not a full-corpus benchmark",
+    "pilot_train_bytes": 1000000,
+    "pilot_val_bytes": 200000,
+    "ubm_trained_on_bytes": 200000,
+    "test_used": false,
+    "pilot_train_sha256": "369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad",
+    "pilot_val_sha256": "88783be5cdd19cfa03271b3338c085da5e50d8f0872a2550d80558bdfc4fedae"
+  },
+  "ubm_atomic": {
+    "path": "ubm_atomic.json",
+    "vocab_size": 511,
+    "atoms": 252,
+    "compounds": 0,
+    "training_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+    "config": {
+      "max_compounds": 0,
+      "max_len": 6,
+      "min_occ": 3,
+      "mu": 2.0,
+      "min_gain": 0.0
+    },
+    "trained_on_bytes": 200000
+  }
+}

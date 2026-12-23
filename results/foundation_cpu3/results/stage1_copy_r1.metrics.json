@@ -1,0 +1,105 @@
+{
+  "config_path": "/tmp/iecnn_work/iecnn/configs/ablations/r1.json",
+  "model_config": {
+    "num_dots": 4,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 1,
+    "writes_per_dot": 1,
+    "embed_dim": 12,
+    "hidden_dim": 36,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0
+  },
+  "loss_config": {
+    "claim": 1.0,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 30,
+    "steps_completed": 30,
+    "stop_reason": "steps",
+    "max_seconds": null,
+    "batch_size": 4,
+    "lr": 0.003,
+    "warmup": 4,
+    "seed": 0,
+    "device": "cpu",
+    "device_type": "cpu",
+    "eval_every": 10,
+    "eval_blocks": 16
+  },
+  "vocab_size": 266,
+  "ubm_fingerprint": "8b8cfdc6e1f22efc3b325101257e84eb267500f9d165c09fcafa2853b3f99c0f",
+  "params": 50888,
+  "best_bpb": 5.235747640166484,
+  "best_step": 30,
+  "best_metrics": {
+    "bpb": 5.235747640166484,
+    "bits_per_token": 5.235747640166484,
+    "accuracy": 0.078125,
+    "settle_rate": 0.0,
+    "mean_rounds": 1.0,
+    "claims_per_block_per_dot": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.0,
+      0.0,
+      0.3125,
+      0.0
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.04137159883975983,
+      0.060053303837776184,
+      0.04525265470147133,
+      0.11668353527784348
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "last_metrics": {
+    "bpb": 5.235747640166484,
+    "bits_per_token": 5.235747640166484,
+    "accuracy": 0.078125,
+    "settle_rate": 0.0,
+    "mean_rounds": 1.0,
+    "claims_per_block_per_dot": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.0,
+      0.0,
+      0.3125,
+      0.0
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.04137159883975983,
+      0.060053303837776184,
+      0.04525265470147133,
+      0.11668353527784348
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "train_elapsed_sec": 0.38067150115966797,
+  "steps_per_sec": 78.8081059617249,
+  "elapsed_sec": 0.3812255859375,
+  "checkpoint": "runs/stage1/copy/runs/r1.pt",
+  "best_checkpoint": "runs/stage1/copy/runs/r1.best.pt",
+  "samples_path": null
+}

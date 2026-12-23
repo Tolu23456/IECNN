@@ -1,0 +1,68 @@
+{
+  "dataset": "enwik8",
+  "split": "train 0..90MB, val 90..95MB (capped slices recorded); test never read",
+  "device": "cpu",
+  "seed": 0,
+  "requested_steps": 40000,
+  "iecnn_steps_completed": 40000,
+  "baseline_steps_completed": 40000,
+  "equal_steps": true,
+  "batch_size": 16,
+  "eval_blocks": 512,
+  "pilot_train_bytes": 10000000,
+  "pilot_val_bytes": 500000,
+  "ubm_trained_on_bytes": 200000,
+  "ubm_vocab": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "iecnn_params": 60904,
+  "baseline_params": 60628,
+  "baseline_config": {
+    "embed_dim": 46,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dim_feedforward": 92
+  },
+  "wall_clock": {
+    "iecnn_train_sec": 2117.266191005707,
+    "baseline_train_sec": 480.5948884487152,
+    "total_kernel_sec": 2630.8174364566803,
+    "overall_limit_sec": 3500,
+    "iecnn_max_seconds": 2400.0,
+    "baseline_max_seconds": 900.0
+  },
+  "results": {
+    "iecnn": {
+      "best_bpb": 4.262845874903413,
+      "best_step": 40000,
+      "params": 60904,
+      "elapsed_sec": 2080.7550411224365,
+      "steps_completed": 40000,
+      "stop_reason": "steps",
+      "best_settle_rate": 0.0,
+      "best_mean_rounds": 4.0,
+      "accuracy": 0.072265625,
+      "bits_per_token": 5.740687950675593,
+      "samples_path": "/tmp/iecnn_work/enwik8/runs/iecnn_long.samples.json"
+    },
+    "baseline": {
+      "best_bpb": 2.7075587057857318,
+      "best_step": 40000,
+      "params": 60628,
+      "elapsed_sec": 450.0229892730713,
+      "steps_completed": 40000,
+      "stop_reason": "steps",
+      "best_settle_rate": null,
+      "best_mean_rounds": null,
+      "accuracy": 0.3095703125,
+      "bits_per_token": 3.6462143117954335,
+      "samples_path": "/tmp/iecnn_work/enwik8/runs/baseline_long.samples.json"
+    }
+  },
+  "prompts": [
+    "<page>\n    <title>",
+    "<page>\n    <title>Anarchism</title>\n",
+    "\n\n'''",
+    "The history of the ",
+    "[[Category:"
+  ]
+}

@@ -1,0 +1,481 @@
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.5), please consider upgrading to the latest version (2.2.6)
+[{"stream_name":"stderr","time":1.421983571,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.422035581,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":8.410364357,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":8.410406258,"data":"\n"}
+,{"stream_name":"stdout","time":8.410418132,"data":"+ /usr/bin/python3 -m pytest -q\n"}
+,{"stream_name":"stdout","time":23.533775285,"data":"................................................F.............           [100%]\n"}
+,{"stream_name":"stdout","time":23.533805718,"data":"=================================== FAILURES ===================================\n"}
+,{"stream_name":"stdout","time":23.533866301,"data":"__________ TestTorchModel.test_prefix_recurrent_and_chain_hidden_scan __________\n"}
+,{"stream_name":"stdout","time":23.533882063,"data":"\n"}
+,{"stream_name":"stdout","time":23.533885434,"data":"self = \u003ctest_torch_model.TestTorchModel testMethod=test_prefix_recurrent_and_chain_hidden_scan\u003e\n"}
+,{"stream_name":"stdout","time":23.533889611,"data":"\n"}
+,{"stream_name":"stdout","time":23.533963450999998,"data":"    def test_prefix_recurrent_and_chain_hidden_scan(self) -\u003e None:\n"}
+,{"stream_name":"stdout","time":23.533972732,"data":"        from iecnn.torch_model import IECNN, IECNNConfig\n"}
+,{"stream_name":"stdout","time":23.533976947,"data":"        from iecnn.losses import (\n"}
+,{"stream_name":"stdout","time":23.533981091,"data":"            LossWeights,\n"}
+,{"stream_name":"stdout","time":23.533984799,"data":"            block_argmax,\n"}
+,{"stream_name":"stdout","time":23.533988509,"data":"            block_logprob,\n"}
+,{"stream_name":"stdout","time":23.534024557,"data":"            chain_recurrence_init,\n"}
+,{"stream_name":"stdout","time":23.534030225,"data":"            chain_recurrence_step,\n"}
+,{"stream_name":"stdout","time":23.534033852,"data":"            iecnn_loss,\n"}
+,{"stream_name":"stdout","time":23.534037275,"data":"        )\n"}
+,{"stream_name":"stdout","time":23.534113268,"data":"        cfg = IECNNConfig(\n"}
+,{"stream_name":"stdout","time":23.534119819,"data":"            vocab_size=8, num_dots=2, block_size=3, prefix_window=6,\n"}
+,{"stream_name":"stdout","time":23.534124109,"data":"            max_rounds=2, writes_per_dot=2, embed_dim=4, hidden_dim=8,\n"}
+,{"stream_name":"stdout","time":23.534128076000002,"data":"            joint_mode=\"chain\", chain_lags=2, chain_recurrent=True,\n"}
+,{"stream_name":"stdout","time":23.534140935,"data":"            chain_hidden=6, prefix_recurrent=True, seed=7,\n"}
+,{"stream_name":"stdout","time":23.534145628,"data":"        )\n"}
+,{"stream_name":"stdout","time":23.534149407,"data":"        model = IECNN(cfg)\n"}
+,{"stream_name":"stdout","time":23.534153146,"data":"        self.assertEqual(cfg.prefix_dim, (1 + cfg.prefix_recent) * 4 + 4)\n"}
+,{"stream_name":"stdout","time":23.53416976,"data":"        self.assertEqual(tuple(model.prefix_scan_A.shape), (2, 4, 4))\n"}
+,{"stream_name":"stdout","time":23.534174513,"data":"        self.assertEqual(tuple(model.chain_A.shape), (2, 6, 6))\n"}
+,{"stream_name":"stdout","time":23.534178795,"data":"        self.assertEqual(tuple(model.chain_B.shape), (2, 4, 6))\n"}
+,{"stream_name":"stdout","time":23.534191694,"data":"        self.assertEqual(tuple(model.chain_C.shape), (2, 6, 4))\n"}
+,{"stream_name":"stdout","time":23.534195939,"data":"        self.assertEqual(tuple(model.chain_b.shape), (2, 6))\n"}
+,{"stream_name":"stdout","time":23.534200464,"data":"        prefix = torch.tensor([[0, 0, 1, 2, 3, 4], [1, 2, 3, 4, 5, 6]])\n"}
+,{"stream_name":"stdout","time":23.534229912,"data":"        mask = torch.tensor([[0, 0, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1]],\n"}
+,{"stream_name":"stdout","time":23.534239624,"data":"                            dtype=torch.float32)\n"}
+,{"stream_name":"stdout","time":23.534243748,"data":"        out = model(prefix, mask)\n"}
+,{"stream_name":"stdout","time":23.534256467,"data":"        self.assertEqual(tuple(out[\"final_beliefs\"].shape), (2, 3, 8))\n"}
+,{"stream_name":"stdout","time":23.534261031,"data":"        targets = torch.tensor([[1, 2, 3], [4, 5, 6]])\n"}
+,{"stream_name":"stdout","time":23.534346839,"data":"        U = out[\"joint\"][\"unary_logp\"]\n"}
+,{"stream_name":"stdout","time":23.53435422,"data":"        state = chain_recurrence_init(out[\"joint\"])\n"}
+,{"stream_name":"stdout","time":23.534358331,"data":"        self.assertEqual(tuple(state.shape), (2, 2, 6))\n"}
+,{"stream_name":"stdout","time":23.534362391,"data":"        manual = torch.log_softmax(U[:, 0], dim=-1).gather(\n"}
+,{"stream_name":"stdout","time":23.534366569,"data":"            -1, targets[:, :1]\n"}
+,{"stream_name":"stdout","time":23.534370438,"data":"        ).squeeze(-1)\n"}
+,{"stream_name":"stdout","time":23.534374571,"data":"        for s in range(1, 3):\n"}
+,{"stream_name":"stdout","time":23.53437866,"data":"            state, rec = chain_recurrence_step(out[\"joint\"], state, targets[:, s - 1])\n"}
+,{"stream_name":"stdout","time":23.534383204,"data":"            logits = U[:, s] + rec\n"}
+,{"stream_name":"stdout","time":23.534387051,"data":"            manual = manual + torch.log_softmax(logits, dim=-1).gather(\n"}
+,{"stream_name":"stdout","time":23.534391506,"data":"                -1, targets[:, s:s + 1]\n"}
+,{"stream_name":"stdout","time":23.534395849,"data":"            ).squeeze(-1)\n"}
+,{"stream_name":"stdout","time":23.534399949,"data":"        self.assertTrue(torch.allclose(block_logprob(out, targets), manual, atol=1e-5))\n"}
+,{"stream_name":"stdout","time":23.53440437,"data":"        loss, _ = iecnn_loss(out, targets, LossWeights())\n"}
+,{"stream_name":"stdout","time":23.534408727,"data":"        loss.backward()\n"}
+,{"stream_name":"stdout","time":23.534415951,"data":"        for param in (\n"}
+,{"stream_name":"stdout","time":23.534420221,"data":"            model.prefix_scan_A, model.prefix_scan_B, model.prefix_scan_b,\n"}
+,{"stream_name":"stdout","time":23.534424425,"data":"            model.chain_A, model.chain_B, model.chain_C, model.chain_b,\n"}
+,{"stream_name":"stdout","time":23.53442856,"data":"            model.chain_ctx,\n"}
+,{"stream_name":"stdout","time":23.534432562,"data":"        ):\n"}
+,{"stream_name":"stdout","time":23.534436226,"data":"            self.assertIsNotNone(param.grad)\n"}
+,{"stream_name":"stdout","time":23.534440348,"data":"            self.assertTrue(torch.isfinite(param.grad).all())\n"}
+,{"stream_name":"stdout","time":23.534446496,"data":"            self.assertGreater(float(param.grad.abs().sum()), 0.0)\n"}
+,{"stream_name":"stdout","time":23.534450445,"data":"        # Greedy block decode and sequential generation agree for both widths.\n"}
+,{"stream_name":"stdout","time":23.534454571,"data":"        toks = model.generate([1, 2, 3, 4, 5, 6], 3, eos_ids=(), temperature=0.0)\n"}
+,{"stream_name":"stdout","time":23.534458821,"data":"        self.assertEqual(tuple(toks), tuple(block_argmax(out)[1].tolist()))\n"}
+,{"stream_name":"stdout","time":23.53446268,"data":"        sampled = model.generate([1, 2, 3, 4, 5, 6], 3, eos_ids=(),\n"}
+,{"stream_name":"stdout","time":23.534466982,"data":"                                 temperature=0.8)\n"}
+,{"stream_name":"stdout","time":23.534478767,"data":"        self.assertEqual(len(sampled), 3)\n"}
+,{"stream_name":"stdout","time":23.534483065,"data":"        # Wider projected prefix scan state leaves the view shape unchanged.\n"}
+,{"stream_name":"stdout","time":23.534487651,"data":"        wide_cfg = IECNNConfig(\n"}
+,{"stream_name":"stdout","time":23.534529503,"data":"            vocab_size=8, num_dots=2, block_size=3, prefix_window=6,\n"}
+,{"stream_name":"stdout","time":23.534535131,"data":"            max_rounds=2, writes_per_dot=2, embed_dim=4, hidden_dim=8,\n"}
+,{"stream_name":"stdout","time":23.53453911,"data":"            joint_mode=\"chain\", chain_recurrent=True, prefix_recurrent=True,\n"}
+,{"stream_name":"stdout","time":23.534543786,"data":"            prefix_scan_hidden=5, seed=7,\n"}
+,{"stream_name":"stdout","time":23.534547775,"data":"        )\n"}
+,{"stream_name":"stdout","time":23.534551834,"data":"        wide = IECNN(wide_cfg)\n"}
+,{"stream_name":"stdout","time":23.534556214,"data":"        self.assertEqual(wide_cfg.prefix_dim, cfg.prefix_dim)\n"}
+,{"stream_name":"stdout","time":23.534612992,"data":"        self.assertEqual(tuple(wide.prefix_scan_A.shape), (2, 5, 5))\n"}
+,{"stream_name":"stdout","time":23.534627748,"data":"        self.assertEqual(tuple(wide.prefix_scan_B.shape), (2, 4, 5))\n"}
+,{"stream_name":"stdout","time":23.534632139,"data":"        self.assertEqual(tuple(wide.prefix_scan_b.shape), (2, 5))\n"}
+,{"stream_name":"stdout","time":23.53463647,"data":"        self.assertEqual(tuple(wide.prefix_scan_out.shape), (2, 4, 5))\n"}
+,{"stream_name":"stdout","time":23.534640557,"data":"\u003e       out_wide = wide(prefix, mask)\n"}
+,{"stream_name":"stdout","time":23.534644362,"data":"                   ^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":23.534649302,"data":"\n"}
+,{"stream_name":"stdout","time":23.534653017,"data":"tests/test_torch_model.py:491: \n"}
+,{"stream_name":"stdout","time":23.534799225,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":23.534816771,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1779: in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":23.534829789,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":23.534834406,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":23.534887225,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1790: in _call_impl\n"}
+,{"stream_name":"stdout","time":23.534895657,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":23.534899734,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":23.534905753,"data":"src/iecnn/torch_model.py:444: in forward\n"}
+,{"stream_name":"stdout","time":23.534953692,"data":"    recent.append(torch.einsum(\"bnf,nfe-\u003ebne\", scan_h, prefix_scan_out))\n"}
+,{"stream_name":"stdout","time":23.534961965,"data":"                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":23.535078506,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":23.535086298,"data":"\n"}
+,{"stream_name":"stdout","time":23.535123055,"data":"args = ('bnf,nfe-\u003ebne', tensor([[[-0.4774, -0.2673, -0.3051,  0.0700, -0.0898],\n"}
+,{"stream_name":"stdout","time":23.535133982,"data":"         [-0.0804, -0.0206,  0.0381,  0.0246,...29, -0.0877,  0.0785,  0.0019,  0.0916],\n"}
+,{"stream_name":"stdout","time":23.53516508,"data":"         [ 0.0010,  0.1785,  0.0468, -0.3307,  0.4807]]], requires_grad=True))\n"}
+,{"stream_name":"stdout","time":23.535170371,"data":"opt_einsum = \u003cmodule 'torch.backends.opt_einsum' from '/usr/local/lib/python3.13/dist-packages/torch/backends/opt_einsum/__init__.py'\u003e\n"}
+,{"stream_name":"stdout","time":23.535222905,"data":"equation = 'bnf,nfe-\u003ebne'\n"}
+,{"stream_name":"stdout","time":23.5352293,"data":"operands = (tensor([[[-0.4774, -0.2673, -0.3051,  0.0700, -0.0898],\n"}
+,{"stream_name":"stdout","time":23.535233223,"data":"         [-0.0804, -0.0206,  0.0381,  0.0246,  0.0390]],\n"}
+,{"stream_name":"stdout","time":23.535243981,"data":"\n"}
+,{"stream_name":"stdout","time":23.535247698,"data":"   ...29, -0.0877,  0.0785,  0.0019,  0.0916],\n"}
+,{"stream_name":"stdout","time":23.535251471,"data":"         [ 0.0010,  0.1785,  0.0468, -0.3307,  0.4807]]], requires_grad=True))\n"}
+,{"stream_name":"stdout","time":23.535255635,"data":"\n"}
+,{"stream_name":"stdout","time":23.535442538,"data":"    def einsum(*args: Any) -\u003e Tensor:\n"}
+,{"stream_name":"stdout","time":23.535450937,"data":"        r\"\"\"einsum(equation, *operands) -\u003e Tensor\n"}
+,{"stream_name":"stdout","time":23.535455717,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535460096,"data":"        Sums the product of the elements of the input :attr:`operands` along dimensions specified using a notation\n"}
+,{"stream_name":"stdout","time":23.535464487,"data":"        based on the Einstein summation convention.\n"}
+,{"stream_name":"stdout","time":23.535468291,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535471984,"data":"        Einsum allows computing many common multi-dimensional linear algebraic array operations by representing them\n"}
+,{"stream_name":"stdout","time":23.535476416,"data":"        in a short-hand format based on the Einstein summation convention, given by :attr:`equation`. The details of\n"}
+,{"stream_name":"stdout","time":23.535480845,"data":"        this format are described below, but the general idea is to label every dimension of the input :attr:`operands`\n"}
+,{"stream_name":"stdout","time":23.535496508,"data":"        with some subscript and define which subscripts are part of the output. The output is then computed by summing\n"}
+,{"stream_name":"stdout","time":23.535501229,"data":"        the product of the elements of the :attr:`operands` along the dimensions whose subscripts are not part of the\n"}
+,{"stream_name":"stdout","time":23.535506628,"data":"        output. For example, matrix multiplication can be computed using einsum as `torch.einsum(\"ij,jk-\u003eik\", A, B)`.\n"}
+,{"stream_name":"stdout","time":23.535511309,"data":"        Here, j is the summation subscript and i and k the output subscripts (see section below for more details on why).\n"}
+,{"stream_name":"stdout","time":23.535515399,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535519198,"data":"        Equation:\n"}
+,{"stream_name":"stdout","time":23.535523625,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535539785,"data":"            The :attr:`equation` string specifies the subscripts (letters in `[a-zA-Z]`) for each dimension of\n"}
+,{"stream_name":"stdout","time":23.535545138,"data":"            the input :attr:`operands` in the same order as the dimensions, separating subscripts for each operand by a\n"}
+,{"stream_name":"stdout","time":23.535549544,"data":"            comma (','), e.g. `'ij,jk'` specify subscripts for two 2D operands. The dimensions labeled with the same subscript\n"}
+,{"stream_name":"stdout","time":23.53555419,"data":"            must be broadcastable, that is, their size must either match or be `1`. The exception is if a subscript is\n"}
+,{"stream_name":"stdout","time":23.535566883,"data":"            repeated for the same input operand, in which case the dimensions labeled with this subscript for this operand\n"}
+,{"stream_name":"stdout","time":23.535571696,"data":"            must match in size and the operand will be replaced by its diagonal along these dimensions. The subscripts that\n"}
+,{"stream_name":"stdout","time":23.535589373,"data":"            appear exactly once in the :attr:`equation` will be part of the output, sorted in increasing alphabetical order.\n"}
+,{"stream_name":"stdout","time":23.535594099,"data":"            The output is computed by multiplying the input :attr:`operands` element-wise, with their dimensions aligned based\n"}
+,{"stream_name":"stdout","time":23.535598639,"data":"            on the subscripts, and then summing out the dimensions whose subscripts are not part of the output.\n"}
+,{"stream_name":"stdout","time":23.535603391,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535607723,"data":"            Optionally, the output subscripts can be explicitly defined by adding an arrow ('-\u003e') at the end of the equation\n"}
+,{"stream_name":"stdout","time":23.535612939,"data":"            followed by the subscripts for the output. For instance, the following equation computes the transpose of a\n"}
+,{"stream_name":"stdout","time":23.5356293,"data":"            matrix multiplication: 'ij,jk-\u003eki'. The output subscripts must appear at least once for some input operand and\n"}
+,{"stream_name":"stdout","time":23.535634408,"data":"            at most once for the output.\n"}
+,{"stream_name":"stdout","time":23.535638734,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535642871,"data":"            Ellipsis ('...') can be used in place of subscripts to broadcast the dimensions covered by the ellipsis.\n"}
+,{"stream_name":"stdout","time":23.535647553,"data":"            Each input operand may contain at most one ellipsis which will cover the dimensions not covered by subscripts,\n"}
+,{"stream_name":"stdout","time":23.535651626,"data":"            e.g. for an input operand with 5 dimensions, the ellipsis in the equation `'ab...c'` cover the third and fourth\n"}
+,{"stream_name":"stdout","time":23.535664448,"data":"            dimensions. The ellipsis does not need to cover the same number of dimensions across the :attr:`operands` but the\n"}
+,{"stream_name":"stdout","time":23.535668693,"data":"            'shape' of the ellipsis (the size of the dimensions covered by them) must broadcast together. If the output is not\n"}
+,{"stream_name":"stdout","time":23.535673142,"data":"            explicitly defined with the arrow ('-\u003e') notation, the ellipsis will come first in the output (left-most dimensions),\n"}
+,{"stream_name":"stdout","time":23.53567811,"data":"            before the subscript labels that appear exactly once for the input operands. e.g. the following equation implements\n"}
+,{"stream_name":"stdout","time":23.535689992000002,"data":"            batch matrix multiplication `'...ij,...jk'`.\n"}
+,{"stream_name":"stdout","time":23.535708261,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535720691,"data":"            A few final notes: the equation may contain whitespaces between the different elements (subscripts, ellipsis,\n"}
+,{"stream_name":"stdout","time":23.535725288,"data":"            arrow and comma) but something like `'. . .'` is not valid. An empty string `''` is valid for scalar operands.\n"}
+,{"stream_name":"stdout","time":23.535740537,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535745331,"data":"        .. note::\n"}
+,{"stream_name":"stdout","time":23.535749505,"data":"    \n"}
+,{"stream_name":"stdout","time":23.53576066,"data":"            ``torch.einsum`` handles ellipsis ('...') differently from NumPy in that it allows dimensions\n"}
+,{"stream_name":"stdout","time":23.535770293,"data":"            covered by the ellipsis to be summed over, that is, ellipsis are not required to be part of the output.\n"}
+,{"stream_name":"stdout","time":23.535782584,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535786734,"data":"        .. note::\n"}
+,{"stream_name":"stdout","time":23.535819935,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535834438,"data":"            Please install opt-einsum (https://optimized-einsum.readthedocs.io/en/stable/) in order to enroll into a more\n"}
+,{"stream_name":"stdout","time":23.535880836,"data":"            performant einsum. You can install when installing torch like so: `pip install torch[opt-einsum]` or by itself\n"}
+,{"stream_name":"stdout","time":23.535886974,"data":"            with `pip install opt-einsum`.\n"}
+,{"stream_name":"stdout","time":23.535891277,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535912582999998,"data":"            If opt-einsum is available, this function will automatically speed up computation and/or consume less memory\n"}
+,{"stream_name":"stdout","time":23.535917495,"data":"            by optimizing contraction order through our opt_einsum backend :mod:`torch.backends.opt_einsum` (The _ vs - is\n"}
+,{"stream_name":"stdout","time":23.535921797,"data":"            confusing, I know). This optimization occurs when there are at least three inputs, since the order does not matter\n"}
+,{"stream_name":"stdout","time":23.535925986,"data":"            otherwise. Note that finding `the` optimal path is an NP-hard problem, thus, opt-einsum relies on different\n"}
+,{"stream_name":"stdout","time":23.535944643,"data":"            heuristics to achieve near-optimal results. If opt-einsum is not available, the default order is to contract\n"}
+,{"stream_name":"stdout","time":23.535949106,"data":"            from left to right.\n"}
+,{"stream_name":"stdout","time":23.53595304,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535956696,"data":"            To bypass this default behavior, add the following to disable opt_einsum and skip path calculation:\n"}
+,{"stream_name":"stdout","time":23.535990769,"data":"            ``torch.backends.opt_einsum.enabled = False``\n"}
+,{"stream_name":"stdout","time":23.535995204,"data":"    \n"}
+,{"stream_name":"stdout","time":23.535998966,"data":"            To specify which strategy you'd like for opt_einsum to compute the contraction path, add the following line:\n"}
+,{"stream_name":"stdout","time":23.536003136,"data":"            ``torch.backends.opt_einsum.strategy = 'auto'``. The default strategy is 'auto', and we also support 'greedy' and\n"}
+,{"stream_name":"stdout","time":23.536007523,"data":"            'optimal'. Disclaimer that the runtime of 'optimal' is factorial in the number of inputs! See more details in\n"}
+,{"stream_name":"stdout","time":23.53601166,"data":"            the opt_einsum documentation (https://optimized-einsum.readthedocs.io/en/stable/path_finding.html).\n"}
+,{"stream_name":"stdout","time":23.536015743,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536019388,"data":"        .. note::\n"}
+,{"stream_name":"stdout","time":23.536023398,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536027267,"data":"            As of PyTorch 1.10 :func:`torch.einsum` also supports the sublist format (see examples below). In this format,\n"}
+,{"stream_name":"stdout","time":23.536031456,"data":"            subscripts for each operand are specified by sublists, list of integers in the range [0, 52). These sublists\n"}
+,{"stream_name":"stdout","time":23.536035776,"data":"            follow their operands, and an extra sublist can appear at the end of the input to specify the output's\n"}
+,{"stream_name":"stdout","time":23.536049707,"data":"            subscripts., e.g. `torch.einsum(op1, sublist1, op2, sublist2, ..., [subslist_out])`. Python's `Ellipsis` object\n"}
+,{"stream_name":"stdout","time":23.536054372,"data":"            may be provided in a sublist to enable broadcasting as described in the Equation section above.\n"}
+,{"stream_name":"stdout","time":23.536058368,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536064404,"data":"        Args:\n"}
+,{"stream_name":"stdout","time":23.536068693,"data":"            equation (str): The subscripts for the Einstein summation.\n"}
+,{"stream_name":"stdout","time":23.536072765,"data":"            operands (List[Tensor]): The tensors to compute the Einstein summation of.\n"}
+,{"stream_name":"stdout","time":23.536076992,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536080734,"data":"        Examples::\n"}
+,{"stream_name":"stdout","time":23.536084765,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536088494,"data":"            \u003e\u003e\u003e # xdoctest: +IGNORE_WANT(\"non-deterministic\")\n"}
+,{"stream_name":"stdout","time":23.536093293,"data":"            \u003e\u003e\u003e # trace\n"}
+,{"stream_name":"stdout","time":23.536100966,"data":"            \u003e\u003e\u003e torch.einsum('ii', torch.randn(4, 4))\n"}
+,{"stream_name":"stdout","time":23.536105566,"data":"            tensor(-1.2104)\n"}
+,{"stream_name":"stdout","time":23.536109656,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536113474,"data":"            \u003e\u003e\u003e # xdoctest: +IGNORE_WANT(\"non-deterministic\")\n"}
+,{"stream_name":"stdout","time":23.536117771,"data":"            \u003e\u003e\u003e # diagonal\n"}
+,{"stream_name":"stdout","time":23.536123129,"data":"            \u003e\u003e\u003e torch.einsum('ii-\u003ei', torch.randn(4, 4))\n"}
+,{"stream_name":"stdout","time":23.536127369,"data":"            tensor([-0.1034,  0.7952, -0.2433,  0.4545])\n"}
+,{"stream_name":"stdout","time":23.53613134,"data":"    \n"}
+,{"stream_name":"stdout","time":23.53613622,"data":"            \u003e\u003e\u003e # xdoctest: +IGNORE_WANT(\"non-deterministic\")\n"}
+,{"stream_name":"stdout","time":23.536140731,"data":"            \u003e\u003e\u003e # outer product\n"}
+,{"stream_name":"stdout","time":23.536145871,"data":"            \u003e\u003e\u003e x = torch.randn(5)\n"}
+,{"stream_name":"stdout","time":23.536172532,"data":"            \u003e\u003e\u003e y = torch.randn(4)\n"}
+,{"stream_name":"stdout","time":23.536181428,"data":"            \u003e\u003e\u003e torch.einsum('i,j-\u003eij', x, y)\n"}
+,{"stream_name":"stdout","time":23.536186259,"data":"            tensor([[ 0.1156, -0.2897, -0.3918,  0.4963],\n"}
+,{"stream_name":"stdout","time":23.536191823,"data":"                    [-0.3744,  0.9381,  1.2685, -1.6070],\n"}
+,{"stream_name":"stdout","time":23.536196301,"data":"                    [ 0.7208, -1.8058, -2.4419,  3.0936],\n"}
+,{"stream_name":"stdout","time":23.536200331,"data":"                    [ 0.1713, -0.4291, -0.5802,  0.7350],\n"}
+,{"stream_name":"stdout","time":23.536205968,"data":"                    [ 0.5704, -1.4290, -1.9323,  2.4480]])\n"}
+,{"stream_name":"stdout","time":23.536209895,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536214809,"data":"            \u003e\u003e\u003e # xdoctest: +IGNORE_WANT(\"non-deterministic\")\n"}
+,{"stream_name":"stdout","time":23.536219177,"data":"            \u003e\u003e\u003e # batch matrix multiplication\n"}
+,{"stream_name":"stdout","time":23.536224225,"data":"            \u003e\u003e\u003e As = torch.randn(3, 2, 5)\n"}
+,{"stream_name":"stdout","time":23.536295049,"data":"            \u003e\u003e\u003e Bs = torch.randn(3, 5, 4)\n"}
+,{"stream_name":"stdout","time":23.536300991,"data":"            \u003e\u003e\u003e torch.einsum('bij,bjk-\u003ebik', As, Bs)\n"}
+,{"stream_name":"stdout","time":23.536305422,"data":"            tensor([[[-1.0564, -1.5904,  3.2023,  3.1271],\n"}
+,{"stream_name":"stdout","time":23.536309514,"data":"                    [-1.6706, -0.8097, -0.8025, -2.1183]],\n"}
+,{"stream_name":"stdout","time":23.536313652,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536341231,"data":"                    [[ 4.2239,  0.3107, -0.5756, -0.2354],\n"}
+,{"stream_name":"stdout","time":23.536346367,"data":"                    [-1.4558, -0.3460,  1.5087, -0.8530]],\n"}
+,{"stream_name":"stdout","time":23.536350565,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536355914,"data":"                    [[ 2.8153,  1.8787, -4.3839, -1.2112],\n"}
+,{"stream_name":"stdout","time":23.536359973,"data":"                    [ 0.3728, -2.1131,  0.0921,  0.8305]]])\n"}
+,{"stream_name":"stdout","time":23.536363768,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536367217,"data":"            \u003e\u003e\u003e # xdoctest: +IGNORE_WANT(\"non-deterministic\")\n"}
+,{"stream_name":"stdout","time":23.536371311,"data":"            \u003e\u003e\u003e # with sublist format and ellipsis\n"}
+,{"stream_name":"stdout","time":23.536375705,"data":"            \u003e\u003e\u003e torch.einsum(As, [..., 0, 1], Bs, [..., 1, 2], [..., 0, 2])\n"}
+,{"stream_name":"stdout","time":23.536380227,"data":"            tensor([[[-1.0564, -1.5904,  3.2023,  3.1271],\n"}
+,{"stream_name":"stdout","time":23.536384998,"data":"                    [-1.6706, -0.8097, -0.8025, -2.1183]],\n"}
+,{"stream_name":"stdout","time":23.536390496,"data":"    \n"}
+,{"stream_name":"stdout","time":23.53639412,"data":"                    [[ 4.2239,  0.3107, -0.5756, -0.2354],\n"}
+,{"stream_name":"stdout","time":23.536397962,"data":"                    [-1.4558, -0.3460,  1.5087, -0.8530]],\n"}
+,{"stream_name":"stdout","time":23.536427119,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536432574,"data":"                    [[ 2.8153,  1.8787, -4.3839, -1.2112],\n"}
+,{"stream_name":"stdout","time":23.536437995,"data":"                    [ 0.3728, -2.1131,  0.0921,  0.8305]]])\n"}
+,{"stream_name":"stdout","time":23.53644142,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536449108,"data":"            \u003e\u003e\u003e # batch permute\n"}
+,{"stream_name":"stdout","time":23.536453242,"data":"            \u003e\u003e\u003e A = torch.randn(2, 3, 4, 5)\n"}
+,{"stream_name":"stdout","time":23.536457232,"data":"            \u003e\u003e\u003e torch.einsum('...ij-\u003e...ji', A).shape\n"}
+,{"stream_name":"stdout","time":23.536462664,"data":"            torch.Size([2, 3, 5, 4])\n"}
+,{"stream_name":"stdout","time":23.536466641,"data":"    \n"}
+,{"stream_name":"stdout","time":23.53647211,"data":"            \u003e\u003e\u003e # equivalent to torch.nn.functional.bilinear\n"}
+,{"stream_name":"stdout","time":23.536476442,"data":"            \u003e\u003e\u003e A = torch.randn(3, 5, 4)\n"}
+,{"stream_name":"stdout","time":23.536480618,"data":"            \u003e\u003e\u003e l = torch.randn(2, 5)\n"}
+,{"stream_name":"stdout","time":23.536484854,"data":"            \u003e\u003e\u003e r = torch.randn(2, 4)\n"}
+,{"stream_name":"stdout","time":23.536514214,"data":"            \u003e\u003e\u003e torch.einsum('bn,anm,bm-\u003eba', l, A, r)\n"}
+,{"stream_name":"stdout","time":23.536520545,"data":"            tensor([[-0.3430, -5.2405,  0.4494],\n"}
+,{"stream_name":"stdout","time":23.536530773,"data":"                    [ 0.3311,  5.5201, -3.0356]])\n"}
+,{"stream_name":"stdout","time":23.536535258,"data":"        \"\"\"\n"}
+,{"stream_name":"stdout","time":23.536539153,"data":"        import torch.backends.opt_einsum as opt_einsum\n"}
+,{"stream_name":"stdout","time":23.536543404,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536548874,"data":"        # This wrapper exists to support variadic args.\n"}
+,{"stream_name":"stdout","time":23.536553532,"data":"        if len(args) \u003c 2:\n"}
+,{"stream_name":"stdout","time":23.536557482,"data":"            raise ValueError(\n"}
+,{"stream_name":"stdout","time":23.536561267,"data":"                \"einsum(): must specify the equation string and at least one operand, \"\n"}
+,{"stream_name":"stdout","time":23.536566589,"data":"                \"or at least one operand and its subscripts list\"\n"}
+,{"stream_name":"stdout","time":23.536571214,"data":"            )\n"}
+,{"stream_name":"stdout","time":23.536598827,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536604569,"data":"        equation = None\n"}
+,{"stream_name":"stdout","time":23.536608743,"data":"        operands = None\n"}
+,{"stream_name":"stdout","time":23.536612571,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536618395,"data":"        if isinstance(args[0], torch.Tensor):\n"}
+,{"stream_name":"stdout","time":23.536622577,"data":"            # Convert the subscript list format which is an interleaving of operand and its subscripts\n"}
+,{"stream_name":"stdout","time":23.536628102999998,"data":"            # list with an optional output subscripts list at the end (see documentation for more details on this)\n"}
+,{"stream_name":"stdout","time":23.536632224999998,"data":"            # to the equation string format by creating the equation string from the subscripts list and grouping the\n"}
+,{"stream_name":"stdout","time":23.53663728,"data":"            # input operands into a tensorlist (List[Tensor]).\n"}
+,{"stream_name":"stdout","time":23.536683445,"data":"            def parse_subscript(n: int) -\u003e str:\n"}
+,{"stream_name":"stdout","time":23.536692477,"data":"                if n == Ellipsis:\n"}
+,{"stream_name":"stdout","time":23.536757024,"data":"                    return \"...\"\n"}
+,{"stream_name":"stdout","time":23.536761951,"data":"                if n \u003e= 0 and n \u003c 26:\n"}
+,{"stream_name":"stdout","time":23.536766686,"data":"                    return chr(ord(\"A\") + n)\n"}
+,{"stream_name":"stdout","time":23.536770848,"data":"                if n \u003e= 26 and n \u003c 52:\n"}
+,{"stream_name":"stdout","time":23.536775995,"data":"                    return chr(ord(\"a\") + n - 26)\n"}
+,{"stream_name":"stdout","time":23.536780014,"data":"                raise ValueError(\n"}
+,{"stream_name":"stdout","time":23.53678407,"data":"                    \"einsum(): subscript in subscript list is not within the valid range [0, 52)\"\n"}
+,{"stream_name":"stdout","time":23.536788871,"data":"                )\n"}
+,{"stream_name":"stdout","time":23.536792856,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536821766,"data":"            # Parse subscripts for input operands\n"}
+,{"stream_name":"stdout","time":23.536826921,"data":"            equation = \",\".join(\"\".join(parse_subscript(s) for s in l) for l in args[1::2])\n"}
+,{"stream_name":"stdout","time":23.536831696,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536835679,"data":"            # Parse optional output subscripts (provided when the number of arguments is odd)\n"}
+,{"stream_name":"stdout","time":23.536839858,"data":"            if len(args) % 2 == 1:\n"}
+,{"stream_name":"stdout","time":23.536858627,"data":"                equation += \"-\u003e\" + \"\".join(parse_subscript(s) for s in args[-1])\n"}
+,{"stream_name":"stdout","time":23.536863239,"data":"                operands = args[:-1:2]\n"}
+,{"stream_name":"stdout","time":23.536867109,"data":"            else:\n"}
+,{"stream_name":"stdout","time":23.536870932,"data":"                operands = args[::2]\n"}
+,{"stream_name":"stdout","time":23.536887255,"data":"        else:\n"}
+,{"stream_name":"stdout","time":23.536891911,"data":"            equation = args[0]\n"}
+,{"stream_name":"stdout","time":23.536895938,"data":"            operands = args[1:]\n"}
+,{"stream_name":"stdout","time":23.536899757,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536903525,"data":"        if has_torch_function(operands):\n"}
+,{"stream_name":"stdout","time":23.536907863,"data":"            return handle_torch_function(einsum, operands, equation, *operands)\n"}
+,{"stream_name":"stdout","time":23.536912189,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536915951,"data":"        if len(operands) == 1 and isinstance(operands[0], (list, tuple)):\n"}
+,{"stream_name":"stdout","time":23.536920081,"data":"            # the old interface of passing the operands as one list argument\n"}
+,{"stream_name":"stdout","time":23.536936477,"data":"            _operands = operands[0]\n"}
+,{"stream_name":"stdout","time":23.536940895,"data":"            # recurse in case operands contains value that has torch function\n"}
+,{"stream_name":"stdout","time":23.536945132,"data":"            # in the original implementation this line is omitted\n"}
+,{"stream_name":"stdout","time":23.536949072,"data":"            return einsum(equation, *_operands)\n"}
+,{"stream_name":"stdout","time":23.536953405,"data":"    \n"}
+,{"stream_name":"stdout","time":23.536968023,"data":"        if len(operands) \u003c= 2 or not opt_einsum.enabled:\n"}
+,{"stream_name":"stdout","time":23.536972772,"data":"            # the path for contracting 0 or 1 time(s) is already optimized\n"}
+,{"stream_name":"stdout","time":23.536976466,"data":"            # or the user has disabled using opt_einsum\n"}
+,{"stream_name":"stdout","time":23.53698004,"data":"\u003e           return _VF.einsum(equation, operands)  # type: ignore[attr-defined]\n"}
+,{"stream_name":"stdout","time":23.536997007,"data":"                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":23.537044484,"data":"E           RuntimeError: einsum(): subscript f has size 4 for operand 1 which does not broadcast with previously seen size 5\n"}
+,{"stream_name":"stdout","time":23.537076641,"data":"\n"}
+,{"stream_name":"stdout","time":23.537166728,"data":"/usr/local/lib/python3.13/dist-packages/torch/functional.py:373: RuntimeError\n"}
+,{"stream_name":"stdout","time":23.537410915,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":23.537422218,"data":"tests/test_torch_model.py::TestTorchModel::test_baseline_causal_and_param_count\n"}
+,{"stream_name":"stdout","time":23.537425828,"data":"tests/test_torch_model.py::TestTorchModel::test_baseline_generate_matches_argmax\n"}
+,{"stream_name":"stdout","time":23.537429753,"data":"  /usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.\n"}
+,{"stream_name":"stdout","time":23.537435774,"data":"    src_key_padding_mask = F._canonical_mask(\n"}
+,{"stream_name":"stdout","time":23.537439355,"data":"\n"}
+,{"stream_name":"stdout","time":23.537442955,"data":"tests/test_torch_model.py::TestTorchModel::test_chain_recurrent_joint_readout_and_decode\n"}
+,{"stream_name":"stdout","time":23.53745603,"data":"  /tmp/iecnn_work/iecnn/tests/test_torch_model.py:381: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stdout","time":23.537460094,"data":"  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stdout","time":23.537463732,"data":"    self.assertAlmostEqual(float(torch.logsumexp(logp_all, dim=0)), 0.0, places=4)\n"}
+,{"stream_name":"stdout","time":23.537467066,"data":"\n"}
+,{"stream_name":"stdout","time":23.537470305,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":23.537782635,"data":"=========================== short test summary info ============================\n"}
+,{"stream_name":"stdout","time":23.537799105,"data":"FAILED tests/test_torch_model.py::TestTorchModel::test_prefix_recurrent_and_chain_hidden_scan\n"}
+,{"stream_name":"stdout","time":23.537872355,"data":"1 failed, 61 passed, 3 warnings in 12.33s\n"}
+,{"stream_name":"stdout","time":25.40899911,"data":"[exit 1]\n"}
+,{"stream_name":"stdout","time":25.40904268,"data":"PYTEST_RC 1\n"}
+,{"stream_name":"stdout","time":25.409048143,"data":"\n"}
+,{"stream_name":"stdout","time":25.409051945,"data":"+ /usr/bin/python3 scripts/smoke_reference.py\n"}
+,{"stream_name":"stdout","time":25.684497625,"data":"UBM vocab: 303 prefix tokens: 8\n"}
+,{"stream_name":"stdout","time":25.684536899,"data":"rounds run: 4\n"}
+,{"stream_name":"stdout","time":25.684542385,"data":"committed block IDs: [172, 105, 121, 121]\n"}
+,{"stream_name":"stdout","time":25.684546575,"data":"decoded: b'\\xa9fvv'\n"}
+,{"stream_name":"stdout","time":25.684550506,"data":"settled: [True, True, True, False]\n"}
+,{"stream_name":"stdout","time":25.709882805,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":25.709917858,"data":"\n"}
+,{"stream_name":"stdout","time":25.709922873,"data":"+ /usr/bin/python3 scripts/run_synthetic_gate.py --task copy --work-dir runs/stage1 --steps 30 --seed 0 --variants full,r1,plain_average,no_cost,no_bid_loss,shared_dots,baseline\n"}
+,{"stream_name":"stdout","time":25.841312313,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/v0_tiny.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/full.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":28.688978219,"data":"step 1/30 loss 11.3279 (block 5.6263 claim 5.6206 conf 0.2541 bid 0.0007 cost 3.00) 0.0474s/step 21.1steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":28.834795488,"data":"step 5/30 loss 10.9244 (block 5.4237 claim 5.4251 conf 0.2209 bid 0.0074 cost 3.00) 0.0387s/step 25.9steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":29.002799324,"data":"step 10/30 loss 10.4170 (block 5.1513 claim 5.1855 conf 0.1802 bid 0.0707 cost 3.00) 0.0361s/step 27.7steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":29.062821874,"data":"eval step 10: bpb 7.1927 bits/token 7.1927 acc 0.219 settle 0.875 blocks 16\n"}
+,{"stream_name":"stdout","time":29.260358178,"data":"step 15/30 loss 9.9314 (block 4.8711 claim 4.9537 conf 0.1899 bid 0.1560 cost 3.75) 0.0413s/step 24.2steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":29.434065045,"data":"step 20/30 loss 8.2392 (block 3.8715 claim 4.2535 conf 0.1430 bid 0.2279 cost 4.00) 0.0396s/step 25.2steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":29.496484512,"data":"eval step 20: bpb 5.3276 bits/token 5.3276 acc 0.234 settle 0.266 blocks 16\n"}
+,{"stream_name":"stdout","time":29.675059741,"data":"step 25/30 loss 8.0888 (block 3.8236 claim 4.1309 conf 0.1980 bid 0.2733 cost 4.00) 0.0413s/step 24.2steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":29.84472773,"data":"step 30/30 loss 5.3291 (block 2.2190 claim 2.9820 conf 0.1089 bid 0.3317 cost 4.00) 0.0401s/step 24.9steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":29.905522826,"data":"eval step 30: bpb 3.9220 bits/token 3.9220 acc 0.312 settle 0.234 blocks 16\n"}
+,{"stream_name":"stdout","time":29.909839293,"data":"saved runs/stage1/copy/runs/full.pt, runs/stage1/copy/runs/full.best.pt, runs/stage1/copy/runs/full.metrics.json (best bpb 3.9220)\n"}
+,{"stream_name":"stdout","time":30.645041044,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/ablations/r1.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/r1.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":33.463874075,"data":"step 1/30 loss 11.3305 (block 5.6367 claim 5.6367 conf 0.2329 bid 0.0022 cost 1.00) 0.0136s/step 73.3steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":33.503309464,"data":"step 5/30 loss 11.2306 (block 5.5866 claim 5.5866 conf 0.2229 bid 0.0141 cost 1.00) 0.0106s/step 94.2steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":33.553252137,"data":"step 10/30 loss 10.8320 (block 5.3868 claim 5.3868 conf 0.1709 bid 0.0708 cost 1.00) 0.0103s/step 97.1steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":33.570863222,"data":"eval step 10: bpb 7.5791 bits/token 7.5791 acc 0.000 settle 0.000 blocks 16\n"}
+,{"stream_name":"stdout","time":33.624791368,"data":"step 15/30 loss 10.7429 (block 5.3391 claim 5.3391 conf 0.1366 bid 0.1371 cost 1.00) 0.0116s/step 85.9steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":33.673571239,"data":"step 20/30 loss 10.3802 (block 5.1575 claim 5.1575 conf 0.0749 bid 0.2010 cost 1.00) 0.0112s/step 89.6steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":33.696859012,"data":"eval step 20: bpb 6.5074 bits/token 6.5074 acc 0.062 settle 0.000 blocks 16\n"}
+,{"stream_name":"stdout","time":33.757306864,"data":"step 25/30 loss 8.2355 (block 4.0842 claim 4.0842 conf 0.0467 bid 0.2389 cost 1.00) 0.0123s/step 81.4steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":33.808441038,"data":"step 30/30 loss 7.0909 (block 3.5051 claim 3.5051 conf 0.0862 bid 0.2676 cost 1.00) 0.0119s/step 83.7steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":33.827217253,"data":"eval step 30: bpb 5.2357 bits/token 5.2357 acc 0.078 settle 0.000 blocks 16\n"}
+,{"stream_name":"stdout","time":33.830831164,"data":"saved runs/stage1/copy/runs/r1.pt, runs/stage1/copy/runs/r1.best.pt, runs/stage1/copy/runs/r1.metrics.json (best bpb 5.2357)\n"}
+,{"stream_name":"stdout","time":34.560128377,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/ablations/plain_average.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/plain_average.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":37.353227546,"data":"step 1/30 loss 11.3556 (block 5.6409 claim 5.6236 conf 0.2550 bid 0.0006 cost 4.00) 0.0361s/step 27.7steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":37.471771692,"data":"step 5/30 loss 11.0455 (block 5.4851 claim 5.4735 conf 0.2273 bid 0.0073 cost 4.00) 0.0309s/step 32.3steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":37.6203306,"data":"step 10/30 loss 10.2926 (block 4.9881 claim 5.2136 conf 0.1845 bid 0.0703 cost 4.00) 0.0303s/step 33.0steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":37.675622581,"data":"eval step 10: bpb 7.1891 bits/token 7.1891 acc 0.000 settle 0.000 blocks 16\n"}
+,{"stream_name":"stdout","time":37.828722776,"data":"step 15/30 loss 9.5184 (block 4.5797 claim 4.8336 conf 0.1723 bid 0.1534 cost 4.00) 0.0341s/step 29.3steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":37.975061324,"data":"step 20/30 loss 9.1448 (block 4.5187 claim 4.5025 conf 0.1914 bid 0.2272 cost 4.00) 0.0329s/step 30.4steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":38.031324407,"data":"eval step 20: bpb 5.9467 bits/token 5.9467 acc 0.094 settle 0.234 blocks 16\n"}
+,{"stream_name":"stdout","time":38.196843764,"data":"step 25/30 loss 8.6023 (block 4.2683 claim 4.2116 conf 0.1578 bid 0.2541 cost 4.00) 0.0352s/step 28.4steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":38.370545523,"data":"step 30/30 loss 5.9578 (block 2.6923 claim 3.1529 conf 0.0814 bid 0.2816 cost 4.00) 0.0351s/step 28.5steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":38.426114283,"data":"eval step 30: bpb 4.1175 bits/token 4.1175 acc 0.266 settle 0.078 blocks 16\n"}
+,{"stream_name":"stdout","time":38.429919831,"data":"saved runs/stage1/copy/runs/plain_average.pt, runs/stage1/copy/runs/plain_average.best.pt, runs/stage1/copy/runs/plain_average.metrics.json (best bpb 4.1175)\n"}
+,{"stream_name":"stdout","time":39.134565828,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/ablations/no_cost.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/no_cost.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":42.043106889,"data":"step 1/30 loss 11.2979 (block 5.6263 claim 5.6206 conf 0.2541 bid 0.0007 cost 3.00) 0.0408s/step 24.5steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":42.181293277,"data":"step 5/30 loss 10.8938 (block 5.4234 claim 5.4248 conf 0.2208 bid 0.0073 cost 3.00) 0.0358s/step 27.9steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":42.376575594,"data":"step 10/30 loss 10.3037 (block 5.1083 claim 5.1464 conf 0.1752 bid 0.0701 cost 3.00) 0.0374s/step 26.7steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":42.434222556,"data":"eval step 10: bpb 7.2030 bits/token 7.2030 acc 0.219 settle 0.938 blocks 16\n"}
+,{"stream_name":"stdout","time":42.605481999,"data":"step 15/30 loss 9.8963 (block 4.8748 claim 4.9525 conf 0.1924 bid 0.1530 cost 3.75) 0.0402s/step 24.9steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":42.779084384,"data":"step 20/30 loss 8.2865 (block 3.9280 claim 4.2833 conf 0.1501 bid 0.2257 cost 4.00) 0.0388s/step 25.7steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":42.843956983,"data":"eval step 20: bpb 5.2027 bits/token 5.2027 acc 0.250 settle 0.188 blocks 16\n"}
+,{"stream_name":"stdout","time":43.010810639,"data":"step 25/30 loss 8.2098 (block 3.9446 claim 4.1667 conf 0.2194 bid 0.2727 cost 4.00) 0.0403s/step 24.8steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":43.181525107,"data":"step 30/30 loss 5.9757 (block 2.6658 claim 3.2149 conf 0.1500 bid 0.3252 cost 4.00) 0.0393s/step 25.4steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":43.2472645,"data":"eval step 30: bpb 3.8414 bits/token 3.8414 acc 0.234 settle 0.000 blocks 16\n"}
+,{"stream_name":"stdout","time":43.251298741,"data":"saved runs/stage1/copy/runs/no_cost.pt, runs/stage1/copy/runs/no_cost.best.pt, runs/stage1/copy/runs/no_cost.metrics.json (best bpb 3.8414)\n"}
+,{"stream_name":"stdout","time":44.007857675,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/ablations/no_bid_loss.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/no_bid_loss.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":46.828016639,"data":"step 1/30 loss 11.3277 (block 5.6263 claim 5.6206 conf 0.2541 bid 0.0007 cost 3.00) 0.0390s/step 25.6steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":46.962278873,"data":"step 5/30 loss 10.9260 (block 5.4253 claim 5.4265 conf 0.2209 bid 0.0073 cost 3.00) 0.0347s/step 28.9steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":47.135302457,"data":"step 10/30 loss 10.4085 (block 5.1544 claim 5.1881 conf 0.1797 bid 0.0705 cost 3.00) 0.0346s/step 28.9steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":47.194768123,"data":"eval step 10: bpb 7.2411 bits/token 7.2411 acc 0.219 settle 0.812 blocks 16\n"}
+,{"stream_name":"stdout","time":47.369556293,"data":"step 15/30 loss 9.9324 (block 4.8937 claim 4.9595 conf 0.1957 bid 0.1574 cost 4.00) 0.0387s/step 25.8steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":47.538208699,"data":"step 20/30 loss 8.1217 (block 3.8187 claim 4.2334 conf 0.1479 bid 0.2312 cost 4.00) 0.0375s/step 26.7steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":47.603605591,"data":"eval step 20: bpb 5.1895 bits/token 5.1895 acc 0.234 settle 0.266 blocks 16\n"}
+,{"stream_name":"stdout","time":47.780285969,"data":"step 25/30 loss 8.2388 (block 3.8992 claim 4.2568 conf 0.2139 bid 0.2736 cost 4.00) 0.0396s/step 25.2steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":47.950936898,"data":"step 30/30 loss 5.9723 (block 2.6078 claim 3.2967 conf 0.1392 bid 0.3235 cost 4.00) 0.0387s/step 25.8steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":48.010138822,"data":"eval step 30: bpb 3.5715 bits/token 3.5715 acc 0.312 settle 0.031 blocks 16\n"}
+,{"stream_name":"stdout","time":48.013927414,"data":"saved runs/stage1/copy/runs/no_bid_loss.pt, runs/stage1/copy/runs/no_bid_loss.best.pt, runs/stage1/copy/runs/no_bid_loss.metrics.json (best bpb 3.5715)\n"}
+,{"stream_name":"stdout","time":48.730109272,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/ablations/shared_dots.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/shared_dots.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":51.613147565,"data":"step 1/30 loss 11.3373 (block 5.6366 claim 5.6243 conf 0.2302 bid 0.0016 cost 3.00) 0.0433s/step 23.1steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":51.752653889,"data":"step 5/30 loss 11.1511 (block 5.5395 claim 5.5387 conf 0.2049 bid 0.0097 cost 3.00) 0.0366s/step 27.4steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":51.927655845,"data":"step 10/30 loss 10.5634 (block 5.2320 claim 5.2503 conf 0.1722 bid 0.0835 cost 3.00) 0.0358s/step 27.9steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":51.987017643,"data":"eval step 10: bpb 7.4005 bits/token 7.4005 acc 0.000 settle 1.000 blocks 16\n"}
+,{"stream_name":"stdout","time":52.169822511,"data":"step 15/30 loss 9.6184 (block 4.7378 claim 4.7886 conf 0.1441 bid 0.1658 cost 3.00) 0.0400s/step 25.0steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":52.343848493,"data":"step 20/30 loss 8.3649 (block 4.1018 claim 4.1592 conf 0.1527 bid 0.2166 cost 3.00) 0.0387s/step 25.8steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":52.408821121,"data":"eval step 20: bpb 5.8400 bits/token 5.8400 acc 0.156 settle 0.938 blocks 16\n"}
+,{"stream_name":"stdout","time":52.573779047,"data":"step 25/30 loss 6.9272 (block 3.3856 claim 3.4366 conf 0.1159 bid 0.2340 cost 3.50) 0.0402s/step 24.9steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":52.729285457,"data":"step 30/30 loss 5.6189 (block 2.7359 claim 2.7937 conf 0.0562 bid 0.2405 cost 3.00) 0.0386s/step 25.9steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":52.791596927,"data":"eval step 30: bpb 4.4468 bits/token 4.4468 acc 0.266 settle 0.938 blocks 16\n"}
+,{"stream_name":"stdout","time":52.794946215,"data":"saved runs/stage1/copy/runs/shared_dots.pt, runs/stage1/copy/runs/shared_dots.best.pt, runs/stage1/copy/runs/shared_dots.metrics.json (best bpb 4.4468)\n"}
+,{"stream_name":"stdout","time":53.511483717,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_baseline.py --config /tmp/iecnn_work/iecnn/configs/baseline_tiny.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/baseline.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stderr","time":56.306762658,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.\n"}
+,{"stream_name":"stderr","time":56.306799593,"data":"  src_key_padding_mask = F._canonical_mask(\n"}
+,{"stream_name":"stdout","time":56.344515479,"data":"step 1/30 loss 29.3871 0.0401s/step 24.9steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":56.378159184,"data":"step 5/30 loss 26.7621 0.0148s/step 67.7steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":56.417213062,"data":"step 10/30 loss 10.1287 0.0113s/step 88.6steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":56.424640655,"data":"eval step 10: bpb 9.2500 bits/token 9.2500 acc 0.094 blocks 16\n"}
+,{"stream_name":"stdout","time":56.468590142,"data":"step 15/30 loss 3.3506 0.0109s/step 91.3steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":56.507107804,"data":"step 20/30 loss 1.5887 0.0101s/step 98.6steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":56.514029678,"data":"eval step 20: bpb 2.0388 bits/token 2.0388 acc 0.359 blocks 16\n"}
+,{"stream_name":"stdout","time":56.565651472,"data":"step 25/30 loss 1.3131 0.0105s/step 95.7steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":56.602879217,"data":"step 30/30 loss 0.8327 0.0099s/step 100.5steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":56.610984989,"data":"eval step 30: bpb 1.3362 bits/token 1.3362 acc 0.656 blocks 16\n"}
+,{"stream_name":"stdout","time":56.619652519,"data":"saved runs/stage1/copy/runs/baseline.pt, runs/stage1/copy/runs/baseline.best.pt, runs/stage1/copy/runs/baseline.metrics.json (best bpb 1.3362)\n"}
+,{"stream_name":"stdout","time":57.340903591,"data":"{\n"}
+,{"stream_name":"stdout","time":57.34097775,"data":"  \"task\": \"copy\",\n"}
+,{"stream_name":"stdout","time":57.340983826,"data":"  \"steps\": 30,\n"}
+,{"stream_name":"stdout","time":57.340988046,"data":"  \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":57.340991712,"data":"  \"ubm_vocab\": 266,\n"}
+,{"stream_name":"stdout","time":57.340995641,"data":"  \"uniform_bpb\": 8.055282435501189,\n"}
+,{"stream_name":"stdout","time":57.340999439,"data":"  \"variants\": {\n"}
+,{"stream_name":"stdout","time":57.341003509,"data":"    \"full\": {\n"}
+,{"stream_name":"stdout","time":57.341007253,"data":"      \"best_bpb\": 3.9220285805349717,\n"}
+,{"stream_name":"stdout","time":57.341011101,"data":"      \"params\": 51032\n"}
+,{"stream_name":"stdout","time":57.341026576,"data":"    },\n"}
+,{"stream_name":"stdout","time":57.341030728,"data":"    \"r1\": {\n"}
+,{"stream_name":"stdout","time":57.341034476,"data":"      \"best_bpb\": 5.235747640166484,\n"}
+,{"stream_name":"stdout","time":57.341038247,"data":"      \"params\": 50888\n"}
+,{"stream_name":"stdout","time":57.341041886,"data":"    },\n"}
+,{"stream_name":"stdout","time":57.341045374,"data":"    \"plain_average\": {\n"}
+,{"stream_name":"stdout","time":57.341048268,"data":"      \"best_bpb\": 4.117456594294001,\n"}
+,{"stream_name":"stdout","time":57.341050626,"data":"      \"params\": 51032\n"}
+,{"stream_name":"stdout","time":57.341052965,"data":"    },\n"}
+,{"stream_name":"stdout","time":57.341055314,"data":"    \"no_cost\": {\n"}
+,{"stream_name":"stdout","time":57.341058899,"data":"      \"best_bpb\": 3.8413896991637198,\n"}
+,{"stream_name":"stdout","time":57.341062776,"data":"      \"params\": 51032\n"}
+,{"stream_name":"stdout","time":57.341066631,"data":"    },\n"}
+,{"stream_name":"stdout","time":57.341070264,"data":"    \"no_bid_loss\": {\n"}
+,{"stream_name":"stdout","time":57.341074147,"data":"      \"best_bpb\": 3.571499732921826,\n"}
+,{"stream_name":"stdout","time":57.341078189,"data":"      \"params\": 51032\n"}
+,{"stream_name":"stdout","time":57.341082084,"data":"    },\n"}
+,{"stream_name":"stdout","time":57.341085541,"data":"    \"shared_dots\": {\n"}
+,{"stream_name":"stdout","time":57.341089237,"data":"      \"best_bpb\": 4.446778261229254,\n"}
+,{"stream_name":"stdout","time":57.34109293,"data":"      \"params\": 12758\n"}
+,{"stream_name":"stdout","time":57.341096536,"data":"    },\n"}
+,{"stream_name":"stdout","time":57.341100311,"data":"    \"baseline\": {\n"}
+,{"stream_name":"stdout","time":57.341104059,"data":"      \"best_bpb\": 1.336214648338344,\n"}
+,{"stream_name":"stdout","time":57.341107763,"data":"      \"params\": 52164\n"}
+,{"stream_name":"stdout","time":57.341111465,"data":"    }\n"}
+,{"stream_name":"stdout","time":57.341115076,"data":"  },\n"}
+,{"stream_name":"stdout","time":57.341118785,"data":"  \"checks\": {\n"}
+,{"stream_name":"stdout","time":57.341122476,"data":"    \"uniform_bpb\": 8.055282435501189,\n"}
+,{"stream_name":"stdout","time":57.341126215,"data":"    \"full_learns\": true,\n"}
+,{"stream_name":"stdout","time":57.341130174,"data":"    \"multi_round_improves\": true,\n"}
+,{"stream_name":"stdout","time":57.34113402,"data":"    \"settling_observed\": true,\n"}
+,{"stream_name":"stdout","time":57.34113805,"data":"    \"dots_differ_by_construction\": true,\n"}
+,{"stream_name":"stdout","time":57.341141874,"data":"    \"dots_show_distinct_claim_behavior\": true,\n"}
+,{"stream_name":"stdout","time":57.341144339,"data":"    \"baseline_bpb\": 1.336214648338344,\n"}
+,{"stream_name":"stdout","time":57.341146848,"data":"    \"full_below_baseline\": false\n"}
+,{"stream_name":"stdout","time":57.341150369,"data":"  }\n"}
+,{"stream_name":"stdout","time":57.341154184,"data":"}\n"}
+,{"stream_name":"stdout","time":57.367151202,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":57.368533283,"data":"STAGE1_DONE\n"}
+,{"stream_name":"stderr","time":60.622494598,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":60.62253113,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":61.0102074,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":61.010253235,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":62.02813973,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":63.568902062,"data":"[NbConvertApp] Writing 416186 bytes to __results__.html\n"}
+]

@@ -1,0 +1,91 @@
+{
+  "config_path": "/tmp/iecnn_work/enwik8_gpu_diag/configs/diag_chain3_singlebig_conv2_nolag.json",
+  "model_config": {
+    "num_dots": 1,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 4,
+    "embed_dim": 28,
+    "hidden_dim": 80,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0,
+    "joint_mode": "chain",
+    "chain_lags": 3,
+    "prefix_conv_layers": 2,
+    "prefix_conv_kernel": 3
+  },
+  "loss_config": {
+    "claim": 1.0,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 5000,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "max_seconds": 300.0,
+    "batch_size": 32,
+    "lr": 0.003,
+    "warmup": 100,
+    "seed": 0,
+    "device": "cuda",
+    "device_type": "cuda",
+    "eval_every": 500,
+    "eval_blocks": 256
+  },
+  "vocab_size": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "params": 73206,
+  "best_bpb": 3.4483915305215778,
+  "best_step": 4500,
+  "best_metrics": {
+    "bpb": 3.4483915305215778,
+    "bits_per_token": 4.64724639855447,
+    "accuracy": 0.0986328125,
+    "settle_rate": 0.994140625,
+    "mean_rounds": 3.8046875,
+    "claims_per_block_per_dot": [
+      13.83984375
+    ],
+    "claim_accuracy_by_dot": [
+      0.10556025803089142
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.028467396274209023
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "last_metrics": {
+    "bpb": 3.4577659548728024,
+    "bits_per_token": 4.65987990012155,
+    "accuracy": 0.0966796875,
+    "settle_rate": 0.994140625,
+    "mean_rounds": 3.8046875,
+    "claims_per_block_per_dot": [
+      13.86328125
+    ],
+    "claim_accuracy_by_dot": [
+      0.10960833728313446
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.032305169850587845
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "train_elapsed_sec": 273.71430587768555,
+  "steps_per_sec": 18.267222036375202,
+  "elapsed_sec": 275.4391531944275,
+  "checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag/runs/chain3_singlebig_conv2_nolag.pt",
+  "best_checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag/runs/chain3_singlebig_conv2_nolag.best.pt",
+  "samples_path": "/tmp/iecnn_work/enwik8_gpu_diag/runs/chain3_singlebig_conv2_nolag.samples.json"
+}

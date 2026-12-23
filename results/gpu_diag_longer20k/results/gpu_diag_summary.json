@@ -1,0 +1,203 @@
+{
+  "dataset": "enwik8",
+  "accelerator": "cuda",
+  "device": "cuda",
+  "device_str": "cuda",
+  "device_name": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "seed": 0,
+  "steps_requested": 20000,
+  "batch_size": 32,
+  "eval_blocks": 256,
+  "variant_cap_seconds": 1500.0,
+  "pilot_train_bytes": 10000000,
+  "pilot_val_bytes": 500000,
+  "ubm_trained_on_bytes": 200000,
+  "ubm_vocab": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "iecnn_params": 64328,
+  "baseline_params": 64316,
+  "baseline_config": {
+    "embed_dim": 38,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dim_feedforward": 200
+  },
+  "variants": {
+    "y_f0_rec48_pref36": {
+      "best_bpb": 3.0753160365405625,
+      "best_step": 18500,
+      "params": 62834,
+      "elapsed_sec": 1219.8012480735779,
+      "steps_completed": 20000,
+      "stop_reason": "steps",
+      "wall_sec": 1252.473870754242,
+      "settle_rate": 1.0,
+      "mean_rounds": 3.1484375,
+      "accuracy": 0.0927734375,
+      "unary_bpb": 4.012757705966364,
+      "bits_per_token": 4.144468877369118,
+      "unary_bits_per_token": 5.407818002181233,
+      "per_spot_bpb": [
+        3.0795728090778036,
+        3.007725406381118,
+        2.995836139265825,
+        3.2248848675099446
+      ],
+      "per_spot_unary_bpb": [
+        3.0795728090778036,
+        4.07144548158679,
+        4.274800069985936,
+        4.656470948848027
+      ],
+      "mean_belief_entropy": 3.6468148231506348,
+      "mean_belief_maxprob": 0.13301058113574982,
+      "per_spot_belief_entropy": [
+        2.8043460845947266,
+        3.844465732574463,
+        3.925572633743286,
+        4.012874603271484
+      ],
+      "claims_per_block_per_dot": [
+        12.23046875
+      ],
+      "loss_config": {
+        "claim": 0.25,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 48,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 1,
+        "focus_dim": 0,
+        "chain_recurrent": true,
+        "chain_hidden": 48,
+        "prefix_recurrent": true,
+        "prefix_scan_hidden": 36
+      }
+    },
+    "y_f0_e40H48": {
+      "best_bpb": 3.1270227670815953,
+      "best_step": 16000,
+      "params": 60866,
+      "elapsed_sec": 999.1183481216431,
+      "steps_completed": 20000,
+      "stop_reason": "steps",
+      "wall_sec": 1026.9989547729492,
+      "settle_rate": 0.880859375,
+      "mean_rounds": 3.9921875,
+      "accuracy": 0.0908203125,
+      "unary_bpb": 4.0205070667480864,
+      "bits_per_token": 4.214151775949806,
+      "unary_bits_per_token": 5.4182614766722255,
+      "per_spot_bpb": [
+        3.1899008248432024,
+        3.0938980953352497,
+        3.0839991622003877,
+        3.140840621194082
+      ],
+      "per_spot_unary_bpb": [
+        3.1899008248432024,
+        4.0678927577939845,
+        4.281195518241096,
+        4.570066931161997
+      ],
+      "mean_belief_entropy": 3.757499933242798,
+      "mean_belief_maxprob": 0.11905911564826965,
+      "per_spot_belief_entropy": [
+        3.0361976623535156,
+        3.899035930633545,
+        4.050083160400391,
+        4.04468297958374
+      ],
+      "claims_per_block_per_dot": [
+        15.0703125
+      ],
+      "loss_config": {
+        "claim": 0.25,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 40,
+        "hidden_dim": 48,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 1,
+        "focus_dim": 0,
+        "chain_recurrent": true,
+        "chain_hidden": 40
+      }
+    },
+    "baseline": {
+      "best_bpb": 2.5935302471351127,
+      "best_step": 19000,
+      "params": 64316,
+      "elapsed_sec": 143.7094600200653,
+      "steps_completed": 20000,
+      "stop_reason": "steps",
+      "wall_sec": 171.5156946182251,
+      "settle_rate": null,
+      "mean_rounds": null,
+      "accuracy": 0.3505859375,
+      "unary_bpb": null,
+      "bits_per_token": 3.495187247115679,
+      "unary_bits_per_token": null,
+      "per_spot_bpb": [
+        2.540129751676887,
+        2.6227004037362014,
+        2.5183542120876896,
+        2.69677231862914
+      ],
+      "per_spot_unary_bpb": null,
+      "mean_belief_entropy": null,
+      "mean_belief_maxprob": null,
+      "per_spot_belief_entropy": null,
+      "claims_per_block_per_dot": null,
+      "loss_config": null,
+      "lr": 0.003,
+      "model_config": {
+        "embed_dim": 38,
+        "num_heads": 2,
+        "num_layers": 2,
+        "dim_feedforward": 200,
+        "context_length": 15,
+        "dropout": 0.0,
+        "tie_embeddings": true,
+        "seed": 0
+      }
+    }
+  },
+  "total_kernel_sec": 2476.5870237350464
+}

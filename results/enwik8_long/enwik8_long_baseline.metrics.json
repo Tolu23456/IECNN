@@ -1,0 +1,51 @@
+{
+  "config_path": "/tmp/iecnn_work/enwik8/configs/baseline_long.json",
+  "model_config": {
+    "embed_dim": 46,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dim_feedforward": 92,
+    "context_length": 15,
+    "dropout": 0.0,
+    "tie_embeddings": true,
+    "seed": 0
+  },
+  "train_config": {
+    "prefix_window": 12,
+    "block_size": 4,
+    "steps": 40000,
+    "steps_completed": 40000,
+    "stop_reason": "steps",
+    "max_seconds": 900.0,
+    "batch_size": 16,
+    "lr": 0.003,
+    "warmup": 100,
+    "seed": 0,
+    "device": "cpu",
+    "eval_every": 2000,
+    "eval_blocks": 512
+  },
+  "vocab_size": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "params": 60628,
+  "best_bpb": 2.7075587057857318,
+  "best_step": 40000,
+  "best_metrics": {
+    "bpb": 2.7075587057857318,
+    "bits_per_token": 3.6462143117954335,
+    "accuracy": 0.3095703125,
+    "blocks": 512,
+    "bytes": 2758
+  },
+  "last_metrics": {
+    "bpb": 2.7075587057857318,
+    "bits_per_token": 3.6462143117954335,
+    "accuracy": 0.3095703125,
+    "blocks": 512,
+    "bytes": 2758
+  },
+  "elapsed_sec": 450.0229892730713,
+  "checkpoint": "/tmp/iecnn_work/enwik8/runs/baseline_long.pt",
+  "best_checkpoint": "/tmp/iecnn_work/enwik8/runs/baseline_long.best.pt",
+  "samples_path": "/tmp/iecnn_work/enwik8/runs/baseline_long.samples.json"
+}

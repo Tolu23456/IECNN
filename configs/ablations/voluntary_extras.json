@@ -1,0 +1,35 @@
+{
+  "model": {
+    "num_dots": 4,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 2,
+    "embed_dim": 12,
+    "hidden_dim": 36,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.5,
+    "seed": 0
+  },
+  "loss": {
+    "claim": 1.0,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.05,
+    "bid_tau": 0.25
+  },
+  "train": {
+    "batch_size": 4,
+    "steps": 20,
+    "lr": 0.003,
+    "warmup": 4,
+    "log_every": 5,
+    "eval_every": 10,
+    "eval_blocks": 16,
+    "seed": 0
+  }
+}

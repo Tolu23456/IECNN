@@ -1,0 +1,165 @@
+{
+  "config_path": "/tmp/iecnn_work/enwik8_gpu_diag/configs/diag_z_unary2.json",
+  "model_config": {
+    "num_dots": 1,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 4,
+    "embed_dim": 36,
+    "hidden_dim": 48,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0,
+    "joint_mode": "chain",
+    "chain_lags": 1,
+    "focus_dim": 0,
+    "chain_recurrent": true,
+    "chain_hidden": 48,
+    "prefix_recurrent": true,
+    "prefix_scan_hidden": 36,
+    "chain_unary_scale": 2.0
+  },
+  "loss_config": {
+    "claim": 0.25,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 5000,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "max_seconds": 400.0,
+    "batch_size": 32,
+    "lr": 0.003,
+    "warmup": 100,
+    "seed": 0,
+    "device": "cuda",
+    "device_type": "cuda",
+    "eval_every": 500,
+    "eval_blocks": 256
+  },
+  "vocab_size": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "params": 62834,
+  "best_bpb": 3.321318042284989,
+  "best_step": 5000,
+  "best_metrics": {
+    "bpb": 3.321318042284989,
+    "unary_bpb": 4.166334763563826,
+    "bits_per_token": 4.47599501792313,
+    "unary_bits_per_token": 5.6147870837090625,
+    "accuracy": 0.09375,
+    "settle_rate": 1.0,
+    "mean_rounds": 3.875,
+    "claims_per_block_per_dot": [
+      14.40625
+    ],
+    "claim_accuracy_by_dot": [
+      0.0959869846701622
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.02010796219110489
+    ],
+    "per_spot_nll": [
+      3.1465165615081787,
+      3.1448380947113037,
+      3.0564093589782715,
+      3.0623302459716797
+    ],
+    "per_spot_unary_nll": [
+      3.3655643463134766,
+      3.976816415786743,
+      4.047750473022461,
+      4.177365303039551
+    ],
+    "per_spot_bpb": [
+      3.329807286180194,
+      3.2996671444645047,
+      3.2624955376644205,
+      3.3964270775179317
+    ],
+    "per_spot_unary_bpb": [
+      3.561615031541847,
+      4.172606052059169,
+      4.320680348992711,
+      4.633111221949718
+    ],
+    "mean_belief_entropy": 4.098483085632324,
+    "mean_belief_maxprob": 0.08910910785198212,
+    "per_spot_belief_entropy": [
+      4.091001033782959,
+      4.056589126586914,
+      4.108992099761963,
+      4.137349605560303
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "last_metrics": {
+    "bpb": 3.321318042284989,
+    "unary_bpb": 4.166334763563826,
+    "bits_per_token": 4.47599501792313,
+    "unary_bits_per_token": 5.6147870837090625,
+    "accuracy": 0.09375,
+    "settle_rate": 1.0,
+    "mean_rounds": 3.875,
+    "claims_per_block_per_dot": [
+      14.40625
+    ],
+    "claim_accuracy_by_dot": [
+      0.0959869846701622
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.02010796219110489
+    ],
+    "per_spot_nll": [
+      3.1465165615081787,
+      3.1448380947113037,
+      3.0564093589782715,
+      3.0623302459716797
+    ],
+    "per_spot_unary_nll": [
+      3.3655643463134766,
+      3.976816415786743,
+      4.047750473022461,
+      4.177365303039551
+    ],
+    "per_spot_bpb": [
+      3.329807286180194,
+      3.2996671444645047,
+      3.2624955376644205,
+      3.3964270775179317
+    ],
+    "per_spot_unary_bpb": [
+      3.561615031541847,
+      4.172606052059169,
+      4.320680348992711,
+      4.633111221949718
+    ],
+    "mean_belief_entropy": 4.098483085632324,
+    "mean_belief_maxprob": 0.08910910785198212,
+    "per_spot_belief_entropy": [
+      4.091001033782959,
+      4.056589126586914,
+      4.108992099761963,
+      4.137349605560303
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "train_elapsed_sec": 291.8292670249939,
+  "steps_per_sec": 17.133305548726106,
+  "elapsed_sec": 293.6847884654999,
+  "checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag/runs/z_unary2.pt",
+  "best_checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag/runs/z_unary2.best.pt",
+  "samples_path": "/tmp/iecnn_work/enwik8_gpu_diag/runs/z_unary2.samples.json"
+}

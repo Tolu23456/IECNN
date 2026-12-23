@@ -1,0 +1,24 @@
+{
+  "model": {
+    "embed_dim": 46,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dim_feedforward": 115,
+    "context_length": 15,
+    "dropout": 0.0,
+    "tie_embeddings": true,
+    "seed": 0
+  },
+  "train": {
+    "prefix_window": 12,
+    "block_size": 4,
+    "batch_size": 4,
+    "steps": 20,
+    "lr": 0.003,
+    "warmup": 4,
+    "log_every": 5,
+    "eval_every": 10,
+    "eval_blocks": 16,
+    "seed": 0
+  }
+}

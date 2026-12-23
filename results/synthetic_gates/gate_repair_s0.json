@@ -1,0 +1,47 @@
+{
+  "task": "repair",
+  "steps": 300,
+  "seed": 0,
+  "ubm_vocab": 267,
+  "uniform_bpb": 8.060695931687555,
+  "variants": {
+    "full": {
+      "best_bpb": 0.5397940135633265,
+      "params": 43240
+    },
+    "r1": {
+      "best_bpb": 0.6078648220172358,
+      "params": 43048
+    },
+    "plain_average": {
+      "best_bpb": 0.4774716499720966,
+      "params": 43240
+    },
+    "no_cost": {
+      "best_bpb": 0.5423884148472546,
+      "params": 43240
+    },
+    "no_bid_loss": {
+      "best_bpb": 0.5735204724558375,
+      "params": 43240
+    },
+    "shared_dots": {
+      "best_bpb": 0.37794566612983804,
+      "params": 10810
+    },
+    "baseline": {
+      "best_bpb": 0.5651089172877702,
+      "params": 42264
+    }
+  },
+  "checks": {
+    "uniform_bpb": 8.060695931687555,
+    "full_learns": true,
+    "multi_round_improves": true,
+    "settling_observed": true,
+    "dots_differ_by_construction": true,
+    "dots_show_distinct_claim_behavior": true,
+    "baseline_bpb": 0.5651089172877702,
+    "full_below_baseline": true
+  }
+}

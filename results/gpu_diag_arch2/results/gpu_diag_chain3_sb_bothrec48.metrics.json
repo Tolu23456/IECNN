@@ -1,0 +1,93 @@
+{
+  "config_path": "/tmp/iecnn_work/enwik8_gpu_diag/configs/diag_chain3_sb_bothrec48.json",
+  "model_config": {
+    "num_dots": 1,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 4,
+    "embed_dim": 28,
+    "hidden_dim": 80,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0,
+    "joint_mode": "chain",
+    "chain_lags": 3,
+    "prefix_recurrent": true,
+    "prefix_scan_hidden": 48,
+    "chain_recurrent": true,
+    "chain_hidden": 48
+  },
+  "loss_config": {
+    "claim": 1.0,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 5000,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "max_seconds": 340.0,
+    "batch_size": 32,
+    "lr": 0.003,
+    "warmup": 100,
+    "seed": 0,
+    "device": "cuda",
+    "device_type": "cuda",
+    "eval_every": 500,
+    "eval_blocks": 256
+  },
+  "vocab_size": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "params": 86198,
+  "best_bpb": 3.335265207159412,
+  "best_step": 5000,
+  "best_metrics": {
+    "bpb": 3.335265207159412,
+    "bits_per_token": 4.494791001835926,
+    "accuracy": 0.0927734375,
+    "settle_rate": 0.986328125,
+    "mean_rounds": 3.953125,
+    "claims_per_block_per_dot": [
+      14.3515625
+    ],
+    "claim_accuracy_by_dot": [
+      0.10968971252441406
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.02863355167210102
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "last_metrics": {
+    "bpb": 3.335265207159412,
+    "bits_per_token": 4.494791001835926,
+    "accuracy": 0.0927734375,
+    "settle_rate": 0.986328125,
+    "mean_rounds": 3.953125,
+    "claims_per_block_per_dot": [
+      14.3515625
+    ],
+    "claim_accuracy_by_dot": [
+      0.10968971252441406
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.02863355167210102
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "train_elapsed_sec": 325.81007862091064,
+  "steps_per_sec": 15.346363811592346,
+  "elapsed_sec": 327.70520520210266,
+  "checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag/runs/chain3_sb_bothrec48.pt",
+  "best_checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag/runs/chain3_sb_bothrec48.best.pt",
+  "samples_path": "/tmp/iecnn_work/enwik8_gpu_diag/runs/chain3_sb_bothrec48.samples.json"
+}

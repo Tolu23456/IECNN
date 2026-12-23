@@ -1,0 +1,106 @@
+{
+  "config_path": "/tmp/iecnn_work/enwik8_gpu_diag/configs/diag_mrf.json",
+  "model_config": {
+    "num_dots": 4,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 1,
+    "embed_dim": 12,
+    "hidden_dim": 36,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0,
+    "joint_mode": "mrf"
+  },
+  "loss_config": {
+    "claim": 1.0,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 500,
+    "steps_completed": 500,
+    "stop_reason": "steps",
+    "max_seconds": 300.0,
+    "batch_size": 32,
+    "lr": 0.003,
+    "warmup": 100,
+    "seed": 0,
+    "device": "cpu",
+    "device_type": "cpu",
+    "eval_every": 500,
+    "eval_blocks": 256
+  },
+  "vocab_size": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "params": 64760,
+  "best_bpb": 4.434927373444681,
+  "best_step": 500,
+  "best_metrics": {
+    "bpb": 4.434927373444681,
+    "bits_per_token": 5.976757593118808,
+    "accuracy": 0.0732421875,
+    "settle_rate": 0.30859375,
+    "mean_rounds": 4.0,
+    "claims_per_block_per_dot": [
+      4.0,
+      4.0,
+      4.0,
+      4.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.0654296875,
+      0.08984375,
+      0.0673828125,
+      0.0712890625
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.02388560213148594,
+      0.03093436174094677,
+      0.022501643747091293,
+      0.02412440814077854
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "last_metrics": {
+    "bpb": 4.434927373444681,
+    "bits_per_token": 5.976757593118808,
+    "accuracy": 0.0732421875,
+    "settle_rate": 0.30859375,
+    "mean_rounds": 4.0,
+    "claims_per_block_per_dot": [
+      4.0,
+      4.0,
+      4.0,
+      4.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.0654296875,
+      0.08984375,
+      0.0673828125,
+      0.0712890625
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.02388560213148594,
+      0.03093436174094677,
+      0.022501643747091293,
+      0.02412440814077854
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "train_elapsed_sec": 264.487909078598,
+  "steps_per_sec": 1.8904455849867023,
+  "elapsed_sec": 265.76815128326416,
+  "checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag/runs/mrf.pt",
+  "best_checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag/runs/mrf.best.pt",
+  "samples_path": "/tmp/iecnn_work/enwik8_gpu_diag/runs/mrf.samples.json"
+}

@@ -1,0 +1,47 @@
+{
+  "task": "pattern",
+  "steps": 300,
+  "seed": 0,
+  "ubm_vocab": 262,
+  "uniform_bpb": 8.03342300153745,
+  "variants": {
+    "full": {
+      "best_bpb": 1.5822826956699518,
+      "params": 42920
+    },
+    "r1": {
+      "best_bpb": 1.6512862197840685,
+      "params": 42728
+    },
+    "plain_average": {
+      "best_bpb": 1.5858647073264596,
+      "params": 42920
+    },
+    "no_cost": {
+      "best_bpb": 1.5863807842660362,
+      "params": 42920
+    },
+    "no_bid_loss": {
+      "best_bpb": 1.58997096509846,
+      "params": 42920
+    },
+    "shared_dots": {
+      "best_bpb": 1.5819773834690076,
+      "params": 10730
+    },
+    "baseline": {
+      "best_bpb": 0.12059754543831933,
+      "params": 42084
+    }
+  },
+  "checks": {
+    "uniform_bpb": 8.03342300153745,
+    "full_learns": true,
+    "multi_round_improves": true,
+    "settling_observed": true,
+    "dots_differ_by_construction": true,
+    "dots_show_distinct_claim_behavior": true,
+    "baseline_bpb": 0.12059754543831933,
+    "full_below_baseline": false
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "config_path": "/tmp/iecnn_work/iecnn/configs/ablations/shared_dots.json",
+  "model_config": {
+    "num_dots": 4,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 2,
+    "embed_dim": 16,
+    "hidden_dim": 24,
+    "support_threshold": 0.55,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.05,
+    "stable_rounds": 2,
+    "seed": 0,
+    "share_dot_weights": true
+  },
+  "loss_config": {
+    "claim": 1.0,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 300,
+    "batch_size": 4,
+    "lr": 0.003,
+    "warmup": 4,
+    "seed": 0,
+    "device": "cpu",
+    "eval_every": 10,
+    "eval_blocks": 16
+  },
+  "vocab_size": 266,
+  "ubm_fingerprint": "8b8cfdc6e1f22efc3b325101257e84eb267500f9d165c09fcafa2853b3f99c0f",
+  "params": 10794,
+  "best_bpb": 2.621088605784495,
+  "best_step": 150,
+  "best_metrics": {
+    "bpb": 2.621088605784495,
+    "bits_per_token": 2.621088605784495,
+    "accuracy": 0.265625,
+    "settle_rate": 0.0,
+    "mean_rounds": 4.0,
+    "claims_per_block_per_dot": [
+      8.0,
+      8.0,
+      8.0,
+      8.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.21875,
+      0.2734375,
+      0.21875,
+      0.21875
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.006060214713215828,
+      0.006310873199254274,
+      0.006047222763299942,
+      0.006035414524376392
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "last_metrics": {
+    "bpb": 2.649319557923625,
+    "bits_per_token": 2.649319557923625,
+    "accuracy": 0.234375,
+    "settle_rate": 0.0,
+    "mean_rounds": 4.0,
+    "claims_per_block_per_dot": [
+      8.0,
+      8.0,
+      8.0,
+      8.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.1953125,
+      0.3359375,
+      0.234375,
+      0.2734375
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.008401963859796524,
+      0.0049783578142523766,
+      0.007630961947143078,
+      0.006888404954224825
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "elapsed_sec": 7.202025651931763,
+  "checkpoint": "/tmp/iecnn_work/runs/gates/copy/runs/shared_dots.pt",
+  "best_checkpoint": "/tmp/iecnn_work/runs/gates/copy/runs/shared_dots.best.pt"
+}

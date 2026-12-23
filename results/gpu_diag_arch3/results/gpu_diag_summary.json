@@ -1,0 +1,422 @@
+{
+  "dataset": "enwik8",
+  "accelerator": "cuda",
+  "device": "cuda",
+  "device_str": "cuda",
+  "device_name": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "seed": 0,
+  "steps_requested": 5000,
+  "batch_size": 32,
+  "eval_blocks": 256,
+  "variant_cap_seconds": 340.0,
+  "pilot_train_bytes": 10000000,
+  "pilot_val_bytes": 500000,
+  "ubm_trained_on_bytes": 200000,
+  "ubm_vocab": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "iecnn_params": 64328,
+  "baseline_params": 64316,
+  "baseline_config": {
+    "embed_dim": 38,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dim_feedforward": 200
+  },
+  "variants": {
+    "a_ref": {
+      "best_bpb": 3.4480257827447445,
+      "best_step": 4500,
+      "params": 68502,
+      "elapsed_sec": 273.4656867980957,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 310.20752358436584,
+      "settle_rate": 0.7880859375,
+      "mean_rounds": 3.98046875,
+      "accuracy": 0.0771484375,
+      "unary_bpb": 4.104257692533953,
+      "bits_per_token": 4.646753496277097,
+      "unary_bits_per_token": 5.531128530953961,
+      "per_spot_bpb": [
+        3.3930265711420313,
+        3.424195591831498,
+        3.3969880225015143,
+        3.583887695942845
+      ],
+      "per_spot_unary_bpb": [
+        3.3930265711420313,
+        4.105638884613896,
+        4.288641520033753,
+        4.656621144963923
+      ],
+      "claims_per_block_per_dot": [
+        14.81640625
+      ],
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 28,
+        "hidden_dim": 80,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 3
+      }
+    },
+    "a_e32h64": {
+      "best_bpb": 3.4412817816929215,
+      "best_step": 5000,
+      "params": 65314,
+      "elapsed_sec": 271.4697971343994,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 300.5814576148987,
+      "settle_rate": 0.9150390625,
+      "mean_rounds": 3.98828125,
+      "accuracy": 0.0927734375,
+      "unary_bpb": 4.085387098060709,
+      "bits_per_token": 4.637664901109601,
+      "unary_bits_per_token": 5.505697456370878,
+      "per_spot_bpb": [
+        3.3904119144658806,
+        3.4575782373728643,
+        3.3586061711664477,
+        3.563273543465921
+      ],
+      "per_spot_unary_bpb": [
+        3.3904119144658806,
+        4.059805445619812,
+        4.282972399248559,
+        4.635495849719346
+      ],
+      "claims_per_block_per_dot": [
+        14.5390625
+      ],
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 32,
+        "hidden_dim": 64,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 3
+      }
+    },
+    "a_e40h40": {
+      "best_bpb": 3.384713898215697,
+      "best_step": 4500,
+      "params": 63282,
+      "elapsed_sec": 283.56865549087524,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 312.6583287715912,
+      "settle_rate": 0.9970703125,
+      "mean_rounds": 3.80859375,
+      "accuracy": 0.0927734375,
+      "unary_bpb": 4.07856193316169,
+      "bits_per_token": 4.561430839392248,
+      "unary_bits_per_token": 5.496499480237433,
+      "per_spot_bpb": [
+        3.390175755182963,
+        3.335609892477042,
+        3.293401611343485,
+        3.525774227290881
+      ],
+      "per_spot_unary_bpb": [
+        3.390175755182963,
+        4.059269360062286,
+        4.276366229498958,
+        4.614890952284775
+      ],
+      "claims_per_block_per_dot": [
+        14.0
+      ],
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 40,
+        "hidden_dim": 40,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 3
+      }
+    },
+    "a_e32h56_rec32": {
+      "best_bpb": 3.3982697920908973,
+      "best_step": 4500,
+      "params": 65834,
+      "elapsed_sec": 297.89607787132263,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 327.7136962413788,
+      "settle_rate": 0.9912109375,
+      "mean_rounds": 3.8046875,
+      "accuracy": 0.0859375,
+      "unary_bpb": 4.093451670638935,
+      "bits_per_token": 4.5796995244974985,
+      "unary_bits_per_token": 5.5165657280095015,
+      "per_spot_bpb": [
+        3.4215044539015644,
+        3.340785632180826,
+        3.299641817917958,
+        3.5371618958314706
+      ],
+      "per_spot_unary_bpb": [
+        3.4215044539015644,
+        4.099504044570609,
+        4.257460846726064,
+        4.6208760559594
+      ],
+      "claims_per_block_per_dot": [
+        14.18359375
+      ],
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 32,
+        "hidden_dim": 56,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 3,
+        "chain_recurrent": true,
+        "chain_hidden": 32
+      }
+    },
+    "a_e28h64_rec48": {
+      "best_bpb": 3.3813226276568815,
+      "best_step": 5000,
+      "params": 66390,
+      "elapsed_sec": 290.392076253891,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 319.11475253105164,
+      "settle_rate": 0.998046875,
+      "mean_rounds": 3.83984375,
+      "accuracy": 0.087890625,
+      "unary_bpb": 4.088336816872196,
+      "bits_per_token": 4.556860572428219,
+      "unary_bits_per_token": 5.50967266336292,
+      "per_spot_bpb": [
+        3.3615265560205443,
+        3.376264840044928,
+        3.30555448999564,
+        3.4861412272088628
+      ],
+      "per_spot_unary_bpb": [
+        3.3615265560205443,
+        4.107014995977381,
+        4.28655720959962,
+        4.6243649424966
+      ],
+      "claims_per_block_per_dot": [
+        14.109375
+      ],
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 28,
+        "hidden_dim": 64,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 3,
+        "chain_recurrent": true,
+        "chain_hidden": 48
+      }
+    },
+    "a_e32h64_lag1_rec32": {
+      "best_bpb": 3.3801620867348574,
+      "best_step": 5000,
+      "params": 65346,
+      "elapsed_sec": 282.73512172698975,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 311.99644708633423,
+      "settle_rate": 0.962890625,
+      "mean_rounds": 3.94921875,
+      "accuracy": 0.083984375,
+      "unary_bpb": 4.084557848565294,
+      "bits_per_token": 4.555296562201272,
+      "unary_bits_per_token": 5.504579913105571,
+      "per_spot_bpb": [
+        3.3992043062298944,
+        3.3481920181358733,
+        3.3008483766198173,
+        3.4764088891005063
+      ],
+      "per_spot_unary_bpb": [
+        3.3992043062298944,
+        4.056320514261019,
+        4.306192991755415,
+        4.602402462563773
+      ],
+      "claims_per_block_per_dot": [
+        14.265625
+      ],
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 32,
+        "hidden_dim": 64,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 1,
+        "chain_recurrent": true,
+        "chain_hidden": 32
+      }
+    },
+    "a_e36h48_lag1_rec36": {
+      "best_bpb": 3.334307065390932,
+      "best_step": 5000,
+      "params": 61682,
+      "elapsed_sec": 280.6488778591156,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 309.3374938964844,
+      "settle_rate": 0.9990234375,
+      "mean_rounds": 3.67578125,
+      "accuracy": 0.1044921875,
+      "unary_bpb": 4.065931256098087,
+      "bits_per_token": 4.493499756093248,
+      "unary_bits_per_token": 5.4794776693509375,
+      "per_spot_bpb": [
+        3.3532317135149854,
+        3.2927798334193343,
+        3.2623143375387667,
+        3.4331738265348024
+      ],
+      "per_spot_unary_bpb": [
+        3.3532317135149854,
+        4.054887367196593,
+        4.27877018509857,
+        4.603401478278306
+      ],
+      "claims_per_block_per_dot": [
+        13.51953125
+      ],
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 48,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 1,
+        "chain_recurrent": true,
+        "chain_hidden": 36
+      }
+    },
+    "a_skip": {
+      "best_bpb": 3.4584527847872883,
+      "best_step": 4500,
+      "params": 71638,
+      "elapsed_sec": 282.7472896575928,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 311.9294834136963,
+      "settle_rate": 0.7275390625,
+      "mean_rounds": 3.99609375,
+      "accuracy": 0.0751953125,
+      "unary_bpb": 4.105179591326641,
+      "bits_per_token": 4.660805510748494,
+      "unary_bits_per_token": 5.532370933623794,
+      "per_spot_bpb": [
+        3.409463105848949,
+        3.4053507961154295,
+        3.3946515079599062,
+        3.632220171406654
+      ],
+      "per_spot_unary_bpb": [
+        3.409463105848949,
+        4.0726622432068575,
+        4.276565753232824,
+        4.690618353112687
+      ],
+      "claims_per_block_per_dot": [
+        15.12890625
+      ],
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 28,
+        "hidden_dim": 80,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 3,
+        "readout_skip": true
+      }
+    }
+  },
+  "total_kernel_sec": 2531.5054638385773
+}

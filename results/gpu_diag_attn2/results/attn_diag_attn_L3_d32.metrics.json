@@ -1,0 +1,101 @@
+{
+  "config_path": "/tmp/iecnn_work/enwik8_gpu_diag_attn/configs/attn_attn_L3_d32.json",
+  "model_config": {
+    "arch": "attn_lm",
+    "embed_dim": 32,
+    "num_heads": 4,
+    "num_layers": 3,
+    "norm": "rmsnorm",
+    "pos": "rope",
+    "activation": "swiglu",
+    "qk_norm": true,
+    "embed_scale": true,
+    "prefix_bidir": true,
+    "prefix_len": 12,
+    "context_length": 15,
+    "dropout": 0.0,
+    "tie_embeddings": true,
+    "seed": 0,
+    "dim_feedforward": 115
+  },
+  "train_config": {
+    "prefix_window": 12,
+    "block_size": 4,
+    "steps": 5000,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "max_seconds": 420.0,
+    "batch_size": 32,
+    "lr": 0.003,
+    "warmup": 100,
+    "schedule": "constant",
+    "min_lr_ratio": 0.0,
+    "weight_decay": 0.01,
+    "seed": 0,
+    "device": "cuda",
+    "device_type": "cuda",
+    "eval_every": 500,
+    "eval_blocks": 256
+  },
+  "vocab_size": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "params": 64226,
+  "best_bpb": 3.0291200249455215,
+  "best_step": 5000,
+  "best_metrics": {
+    "bpb": 3.0291200249455215,
+    "bits_per_token": 4.082212533617988,
+    "accuracy": 0.265625,
+    "per_spot_nll": [
+      2.803816795349121,
+      2.9015753269195557,
+      2.804816961288452,
+      2.808088779449463
+    ],
+    "per_spot_bpb": [
+      2.9671445904587648,
+      3.044427879936448,
+      2.9939388823321913,
+      3.114448149131672
+    ],
+    "per_spot_accuracy": [
+      0.3046875,
+      0.25390625,
+      0.26953125,
+      0.234375
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "last_metrics": {
+    "bpb": 3.0291200249455215,
+    "bits_per_token": 4.082212533617988,
+    "accuracy": 0.265625,
+    "per_spot_nll": [
+      2.803816795349121,
+      2.9015753269195557,
+      2.804816961288452,
+      2.808088779449463
+    ],
+    "per_spot_bpb": [
+      2.9671445904587648,
+      3.044427879936448,
+      2.9939388823321913,
+      3.114448149131672
+    ],
+    "per_spot_accuracy": [
+      0.3046875,
+      0.25390625,
+      0.26953125,
+      0.234375
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "train_elapsed_sec": 76.2408242225647,
+  "steps_per_sec": 65.58166246214545,
+  "elapsed_sec": 77.30086517333984,
+  "checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag_attn/runs/attn_L3_d32.pt",
+  "best_checkpoint": "/tmp/iecnn_work/enwik8_gpu_diag_attn/runs/attn_L3_d32.best.pt",
+  "samples_path": "/tmp/iecnn_work/enwik8_gpu_diag_attn/runs/attn_L3_d32.samples.json"
+}

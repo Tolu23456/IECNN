@@ -1,0 +1,96 @@
+{
+  "config_path": "/tmp/iecnn_work/iecnn/configs/ablations/r1.json",
+  "model_config": {
+    "num_dots": 4,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 1,
+    "writes_per_dot": 2,
+    "embed_dim": 16,
+    "hidden_dim": 24,
+    "support_threshold": 0.55,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.05,
+    "stable_rounds": 2,
+    "seed": 0
+  },
+  "loss_config": {
+    "claim": 1.0,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 300,
+    "batch_size": 4,
+    "lr": 0.003,
+    "warmup": 4,
+    "seed": 0,
+    "device": "cpu",
+    "eval_every": 10,
+    "eval_blocks": 16
+  },
+  "vocab_size": 267,
+  "ubm_fingerprint": "8424ed81d98c8d76eeb7ba96267699939e4c74a1585320bf0d168c4620c85095",
+  "params": 43048,
+  "best_bpb": 0.6078648220172358,
+  "best_step": 260,
+  "best_metrics": {
+    "bpb": 0.6078648220172358,
+    "bits_per_token": 0.6078648220172358,
+    "accuracy": 0.890625,
+    "settle_rate": 0.0,
+    "mean_rounds": 1.0,
+    "claims_per_block_per_dot": [
+      2.0,
+      2.0,
+      2.0,
+      2.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.875,
+      0.78125,
+      0.90625,
+      0.875
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.06194857880473137,
+      0.12762212753295898,
+      0.3526013493537903,
+      0.3978371024131775
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "last_metrics": {
+    "bpb": 0.6513830916387895,
+    "bits_per_token": 0.6513830916387895,
+    "accuracy": 0.84375,
+    "settle_rate": 0.0,
+    "mean_rounds": 1.0,
+    "claims_per_block_per_dot": [
+      2.0,
+      2.0,
+      2.0,
+      2.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.8125,
+      0.78125,
+      0.875,
+      0.875
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.08544351160526276,
+      0.1865825355052948,
+      0.3853370249271393,
+      0.353840172290802
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "elapsed_sec": 1.9696135520935059,
+  "checkpoint": "/tmp/iecnn_work/runs/gates/repair/runs/r1.pt",
+  "best_checkpoint": "/tmp/iecnn_work/runs/gates/repair/runs/r1.best.pt"
+}

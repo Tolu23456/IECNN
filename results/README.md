@@ -1,0 +1,187 @@
+# Run records
+
+All PyTorch execution is done on Kaggle (no local PyTorch install). Each kernel
+bundles the working tree with `scripts/make_kaggle_kernel.py` and downloads its
+small JSON records from `/kaggle/working/results`; checkpoints stay on Kaggle.
+
+## Kernel verification
+
+- `voidmaster000/iecnn-v0-foundation-cpu` (CPU, torch preinstalled):
+  `pytest -q` reported **46 passed, 1 warning** (includes all torch model/loss,
+  ablation, STE-gradient, tiny-batch-overfit and baseline tests).
+  The smoke reference script also passed.
+
+## Synthetic gates (G3)
+
+- Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,
+  atomic/byte UBM `max_compounds=0`, tiny IECNN ~43k params, matched baseline
+  ~42k params).
+- Records: `results/synthetic_gates/gate_{pattern,copy,repair}_s0.json` plus
+  per-variant `*.metrics.json`.
+
+| Task | Uniform bpb | Full | R=1 | Plain avg | No cost | No bid | Shared dots | Baseline |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| pattern | 8.033 | 1.582 | 1.651 | 1.586 | 1.584 | 1.592 | 1.582 | 0.121 |
+| copy | 8.055 | 2.612 | 2.596 | 2.543 | 2.558 | 2.552 | 2.621 | 0.207 |
+| repair | 8.061 | 0.505 | 0.608 | 0.477 | 0.554 | 0.527 | 0.378 | 0.565 |
+
+Gate observations:
+- Full IECNN learns all three tasks far below uniform.
+- Multi-round refinement improves over `R=1` on pattern and repair (not copy at
+  this budget).
+- Settling is observed on repair (`settle_rate` 0.422) and pattern (0.219), not
+  copy; dots show distinct claim accuracies on all tasks.
+- Full beats the matched tiny Transformer on repair; the teacher-forced
+  baseline is much stronger on pattern and copy.
+- At this short toy budget `plain_average` is slightly better than full, and
+  `shared_dots` (diagnostic, ~1/4 params) is competitive: do not claim broad
+  synthetic superiority yet.
+
+## enwik8 pilot (G4)
+
+- Kernel: `voidmaster000/iecnn-v0-enwik8-pilot-cpu` (CPU, completed 2026-12-22).
+  A T4 GPU version was queued but not needed for the recorded evidence.
+- Records: `results/enwik8_pilot/` (`enwik8_pilot_summary.json`,
+  `enwik8_manifest.json`, `enwik8_pilot_manifest.json`, per-variant
+  `*.metrics.json`, and the two small UBM artifacts).
+- Data: mounted public `nightfury1103/enwik8` raw 100,000,000 bytes, official
+  90/5/5 split hashes. Test split never read.
+- Recorded pilot caps: UBM trained on first 200,000 bytes of train only
+  (vocab 543: 252 atoms + 32 compounds, fingerprint `20486802…`); train slice
+  1,000,000 bytes; val slice 200,000 bytes; 300 steps, batch 16, 512 eval
+  blocks; IECNN 60,904 params vs matched Transformer 60,628 params
+  (d=46, heads=2, layers=2, ff=92, same UBM/blocks).
+
+Primary bpb (lower is better):
+
+| Seed | IECNN full | Transformer baseline |
+|---:|---:|---:|
+| 0 | 4.4811 | 4.3580 |
+| 1 | 4.4828 | 4.4003 |
+| 2 | 4.4770 | 4.3339 |
+| Mean ± stdev | 4.4803 ± 0.0030 | 4.3641 ± 0.0337 |
+
+Seed-0 ablations: full 4.4811; R=1 4.4884; plain averaging 4.4928; no cost
+4.4850; no bid loss 4.4892; shared dots 4.4911 (15,226 params); atomic-only UBM
+4.9380. All variants had settle rate 0.0 at 300 steps; hard write count 8 per
+dot/block.
+
+**Verdict: G4 NOT passed at this pilot budget** (~0.116 bpb worse than the
+matched anchor; novel components directionally positive but tiny; UBM compounds
+give the largest gain). Do not scale on this evidence. The caps mean this is an
+observability/mechanics run, not a full-corpus benchmark.
+
+## Longer enwik8 run + prompted outputs (≤ 1 hour)
+
+- Kernel: `voidmaster000/iecnn-v0-enwik8-long-cpu` (CPU, completed 2026-12-22,
+  total wall clock **2630.8 s = 43.9 min** under a 3500 s hard cap).
+- Records: `results/enwik8_long/` (`enwik8_long_summary.json`,
+  `enwik8_long_{iecnn,baseline}.metrics.json`,
+  `enwik8_long_{iecnn,baseline}.samples.json`,
+  `enwik8_long_pilot_manifest.json`, UBM artifact, full kernel log).
+- Setup: same UBM as pilot; train slice 10 MB, val slice 500 KB (official
+  splits only, test never read); **40,000 equal steps** for both models
+  (`equal_steps=true`), batch 16, seed 0; matched params 60,904 (IECNN) vs
+  60,628 (baseline). Neither run hit the time cap.
+- Results: IECNN **4.2628 bpb** (7.23% acc, settle 0.0) vs matched Transformer
+  **2.7076 bpb** (30.96% acc); IECNN train 2117 s, baseline train 481 s.
+- Prompt completions: 5 wiki-text prompts × temperatures 0.0 and 0.7 × both
+  models, generated from the best-val checkpoint (96 new tokens each). Where
+  the baseline produces wiki-like pseudo-English (`<title>Albertrope...`), the
+  tiny IECNN produces mostly markup noise/repetition. Full samples are in the
+  `*.samples.json` records; excerpts are in `docs/results.md`.
+- **Verdict: G4 still NOT passed** (gap widened at 40k steps; seed-0 capped
+  diagnostic only, no full-corpus/3-seed claim).
+
+## Revision diagnostics (CPU fallback while accelerator owns queue)
+
+- `results/cpu_diag/` — kernel `voidmaster000/iecnn-v0-cpu-diag`
+  (CPU fallback of the accelerator diagnostic body; 1,600 steps, batch 32,
+  seed 0, 512 eval blocks, 10 MB train / 500 KB val slices, UBM 200 KB).
+  Compares full tagged/m=1, order-blind prefix, R=1, plain average, single dot
+  and matched Transformer. Verdict: order-aware prefix and multi-round help
+  slightly, but IECNN (4.3549) is far behind baseline (3.2221) and settle rate
+  is 0.0 with the old exponential quality target.
+- `results/cpu_diag2/` — kernel `voidmaster000/iecnn-v0-cpu-diag2`
+  (CPU fallback, 1,200 steps, 256 eval blocks, seed 0; includes normalized-skill
+  Q and proposal-loss variants). Verdict: settling now fires (0.480 full,
+  0.702 proposal), but block bpb remains ~4.42 vs baseline 3.4841; proposal
+  brings only a ~0.005 bpb diagnostic gain. G4 still NOT passed.
+
+## Accelerator architecture diagnostics (T4, 5,000 steps)
+
+All use mounted `nightfury1103/enwik8`, 200 KB train-only UBM (fingerprint
+`20486802…`, vocab 543), 10 MB train / 500 KB val slices, test never read,
+batch 32, seed 0, lr 0.003, warmup 100, 256 eval blocks. Matched baseline
+(`d=38,h=2,L=2,ff=200`, 64,316 params) scored **2.9718 bpb** on the same
+protocol.
+
+- `results/gpu_diag4/` — 2,000-step GPU prefix-lag diagnostic (`conv5_singlebig`
+  4.2406 best; factorized `full` 4.2796; 9 variants incl baseline 3.2093).
+- `results/gpu_diag_chain_a/` — 5,000-step causal chain readout (`chain2`
+  3.6655 best; 4 IECNN variants; baseline 2.9718).
+- `results/gpu_diag_chain_b/` — 5,000-step single-wide-dot chain (`chain3_singlebig_nolag`
+  3.4480 best, 6 variants).
+- `results/gpu_diag_rec3/` — 5,000-step chain recurrence/prefix conv (`chain_rec_singlebig_nolag`
+  3.3724 best, 8 IECNN variants; baseline 2.9718).
+- `results/gpu_diag_arch2/` — 5,000-step recurrence/prefix scan/settlement/lr/bias
+  (`chain3_sb_bothrec48` 3.3353 best, 8 variants, up to 86k params).
+- `results/gpu_diag_train/` — 5,000-step loss/lr probes on `e28,H80,chain3`
+  (`t_claim025` 3.4249 best; lr 0.003/claim 0.25 selected; 8 variants).
+- `results/gpu_diag_arch3/` — 5,000-step budget-matched shape search with
+  unary/per-spot metrics (`a_e36h48_lag1_rec36` **3.3343 bpb**, 61,682 params,
+  unary 4.0659, settle 0.999). New best IECNN; gap to matched baseline 0.3625
+  bpb -> G4 still NOT passed.
+- `results/gpu_diag_arch4/` — 5,000-step focus/context/pair/skip/H88 probes on
+  e28,H80 both-recurrence shape (`x_f0_bothrec48_lag3` 3.3306 best, 68,838
+  params over budget; best within budget `x_f0_bothrec48_lag0` 3.3339, 61,782).
+- `results/gpu_diag_arch5/` — 5,000-step e36,H48 focus0 variants
+  (`y_f0_rec48_pref36` **3.2595 bpb**, 62,834 params, unary 4.0848, settle
+  1.000). New best IECNN; gap to matched baseline 2.9718 is 0.2877 bpb -> G4
+  still NOT passed.
+- `results/gpu_diag_arch6/` — 5,000-step prefix/chain readout knobs
+  (`z_base_prefix_step` **3.2123 bpb**, 62,834 params, unary 4.2285, settle
+  1.000; `chain_prefix_step` alone gave the gain; residual/conv/wide scan/
+  unary scaling weaker). Gap to baseline 0.2405 bpb -> G4 still NOT passed.
+- `results/gpu_diag_arch7/` — 5,000-step strict-IECNN shape tweaks around
+  `z_base_prefix_step` (`w_step_e40_ch48` 3.2157 best, 63,178 params; no
+  variant beat 3.2123). Strict-IECNN plateau at ~3.21-3.26 bpb -> G4 still
+  NOT passed; constraints subsequently removed.
+- `results/foundation_cpu26/` — 73 passed, 2 failed (new attention model
+  tests caught padding+conv leak and a test shape bug).
+- `results/foundation_cpu27/` — **75 passed, 3 warnings**, including
+  `tests/test_attn_model.py` (RoPE/RMSNorm/SwiGLU/QK-norm/prefix-bidir/
+  causal-conv attention LM: leakage, padding, param-count, generation and
+  end-to-end `train_baseline.py` `arch=attn_lm`).
+- `results/foundation_cpu28/` — **75 passed, 3 warnings** current tree
+  (bigram/output_bias/layer_tie + cosine schedule covered).
+- `results/gpu_diag_attn/` — run1 failed after baseline (config-builder bug:
+  `arch` leaked into `AttnLMConfig`); baseline reproduced 2.9718 bpb.
+- `results/gpu_diag_attn2/` — unconstrained attention LM diagnostic (T4, 5k
+  steps, seed 0, baseline anchor + 12 budget-matched attention variants):
+  **`attn_rope_rms` 2.9100 bpb vs matched baseline 2.9718** (-0.0618 bpb,
+  RMSNorm+RoPE+GELU d36/h2/L2/ff231, 64,182 params); LN+RoPE 2.9489,
+  LN+learned 2.9866; SwiGLU/QK-norm/embed-scale/prefix-bidir variants
+  2.976-3.032 at ff~151-158. Full table in `docs/results.md` §14.
+- `results/gpu_diag_attn3/` — attention round 3 (T4, 17 runs, same protocol):
+  3-seed 5k rope_rms mean **2.9281** vs baseline **2.9878** (wins on all
+  seeds); rope_rms 20k **2.5252** vs baseline 20k 2.5935; best 5k shape
+  `d40/h4/L2` 2.8936; ablations learned-pos 2.9847, wd0 2.8945, cosine
+  2.9345, bidir 2.9347, qknorm 2.9429, swiglu 2.9573, embedscale 3.0583.
+  Table in `docs/results.md` §15.
+- `results/gpu_diag_attn4/` — attention round 4 (T4, 13 runs, total kernel
+  1326.0 s): d40/h4/L2 5k 3-seed mean 2.9320 vs baseline 2.9878 (loses seed 1);
+  20k d40/h4 seed0 2.5463 vs baseline seed0 2.5935 (baseline seed1 2.5417,
+  d36/h2 seed0 2.5252); LR 0.003 best, wd0 neutral, other shapes worse.
+  Table in `docs/results.md` §16. Pure-attention sweep saturating; next is
+  unrestricted dot-based IECNN hybrid.
+
+CPU fallback diagnostic records are in `results/cpu_diag3/`,
+`results/cpu_diag4/`, `results/cpu_diag7/`, `results/cpu_diag_rec/`; full
+findings and tables are in `docs/results.md` §7-9 and `.context/decisions.md`.
+
+- `results/gpu_diag_longer20k/` — 20,000-step longer diagnostic (20k steps,
+  batch 32, seed 0, baseline + `y_f0_rec48_pref36` + `y_f0_e40H48`):
+  IECNN best `y_f0_rec48_pref36` **3.0753 bpb** (62,834 params) vs matched
+  baseline **2.5935 bpb** (64,316 params); gap widened to ~0.482 bpb ->
+  longer training alone does not close G4.

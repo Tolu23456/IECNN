@@ -1,0 +1,133 @@
+{
+  "dataset": "enwik8",
+  "accelerator": "cpu",
+  "device": "cpu",
+  "device_str": "cpu",
+  "device_name": "cpu",
+  "torch": "2.11.0+cpu",
+  "seed": 0,
+  "steps_requested": 500,
+  "batch_size": 32,
+  "eval_blocks": 256,
+  "pilot_train_bytes": 10000000,
+  "pilot_val_bytes": 500000,
+  "ubm_trained_on_bytes": 200000,
+  "ubm_vocab": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "iecnn_params": 64328,
+  "baseline_params": 64316,
+  "baseline_config": {
+    "embed_dim": 38,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dim_feedforward": 200
+  },
+  "variants": {
+    "full": {
+      "best_bpb": 4.486884997261797,
+      "best_step": 500,
+      "params": 64328,
+      "elapsed_sec": 45.551472902297974,
+      "steps_completed": 500,
+      "stop_reason": "steps",
+      "wall_sec": 84.45235133171082,
+      "settle_rate": 0.4296875,
+      "mean_rounds": 4.0,
+      "accuracy": 0.0732421875,
+      "claims_per_block_per_dot": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "model_config": {
+        "num_dots": 4,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 1,
+        "embed_dim": 12,
+        "hidden_dim": 36,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0
+      }
+    },
+    "mrf": {
+      "best_bpb": 4.434927373444681,
+      "best_step": 500,
+      "params": 64760,
+      "elapsed_sec": 265.76815128326416,
+      "steps_completed": 500,
+      "stop_reason": "steps",
+      "wall_sec": 298.6437609195709,
+      "settle_rate": 0.30859375,
+      "mean_rounds": 4.0,
+      "accuracy": 0.0732421875,
+      "claims_per_block_per_dot": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "model_config": {
+        "num_dots": 4,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 1,
+        "embed_dim": 12,
+        "hidden_dim": 36,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "mrf"
+      }
+    },
+    "mrf_conv5": {
+      "best_bpb": 4.4325128766066895,
+      "best_step": 500,
+      "params": 67640,
+      "elapsed_sec": 265.5690920352936,
+      "steps_completed": 500,
+      "stop_reason": "steps",
+      "wall_sec": 298.3341450691223,
+      "settle_rate": 0.6298828125,
+      "mean_rounds": 4.0,
+      "accuracy": 0.0732421875,
+      "claims_per_block_per_dot": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "model_config": {
+        "num_dots": 4,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 1,
+        "embed_dim": 12,
+        "hidden_dim": 36,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "mrf",
+        "prefix_lags": 5
+      }
+    }
+  },
+  "total_kernel_sec": 715.2415950298309
+}

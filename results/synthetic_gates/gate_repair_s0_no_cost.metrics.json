@@ -1,0 +1,96 @@
+{
+  "config_path": "/tmp/iecnn_work/iecnn/configs/ablations/no_cost.json",
+  "model_config": {
+    "num_dots": 4,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 2,
+    "embed_dim": 16,
+    "hidden_dim": 24,
+    "support_threshold": 0.55,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.05,
+    "stable_rounds": 2,
+    "seed": 0
+  },
+  "loss_config": {
+    "claim": 1.0,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.0,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 300,
+    "batch_size": 4,
+    "lr": 0.003,
+    "warmup": 4,
+    "seed": 0,
+    "device": "cpu",
+    "eval_every": 10,
+    "eval_blocks": 16
+  },
+  "vocab_size": 267,
+  "ubm_fingerprint": "8424ed81d98c8d76eeb7ba96267699939e4c74a1585320bf0d168c4620c85095",
+  "params": 43240,
+  "best_bpb": 0.5423884148472546,
+  "best_step": 250,
+  "best_metrics": {
+    "bpb": 0.5423884148472546,
+    "bits_per_token": 0.5423884148472546,
+    "accuracy": 0.875,
+    "settle_rate": 0.265625,
+    "mean_rounds": 4.0,
+    "claims_per_block_per_dot": [
+      8.0,
+      8.0,
+      8.0,
+      8.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.8984375,
+      0.8046875,
+      0.8984375,
+      0.828125
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.07690339535474777,
+      0.06214098259806633,
+      0.37952592968940735,
+      0.28743287920951843
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "last_metrics": {
+    "bpb": 0.5656842442030088,
+    "bits_per_token": 0.5656842442030088,
+    "accuracy": 0.875,
+    "settle_rate": 0.21875,
+    "mean_rounds": 4.0,
+    "claims_per_block_per_dot": [
+      8.0,
+      8.0,
+      8.0,
+      8.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.890625,
+      0.796875,
+      0.921875,
+      0.875
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.07589660584926605,
+      0.06500399112701416,
+      0.32372719049453735,
+      0.29990002512931824
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "elapsed_sec": 7.29531192779541,
+  "checkpoint": "/tmp/iecnn_work/runs/gates/repair/runs/no_cost.pt",
+  "best_checkpoint": "/tmp/iecnn_work/runs/gates/repair/runs/no_cost.best.pt"
+}

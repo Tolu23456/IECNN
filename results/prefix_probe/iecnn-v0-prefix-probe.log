@@ -1,0 +1,125 @@
+[{"stream_name":"stderr","time":1.1516868040000001,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.1518066120000001,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":7.116449041,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":7.36591749,"data":"\n"}
+,{"stream_name":"stdout","time":7.365954757,"data":"+ /usr/bin/python3 scripts/prepare_enwik8.py --input /kaggle/input/datasets/nightfury1103/enwik8/enwik8 --out-dir /tmp/iecnn_work/enwik8_prefix_probe --ubm-train-bytes 200000 --max-compounds 32 --max-len 6 --min-occ 3 --mu 2.0\n"}
+,{"stream_name":"stdout","time":8.923328926,"data":"training UBM on 200000 training bytes ...\n"}
+,{"stream_name":"stdout","time":41.7863167,"data":"wrote splits + manifest to /tmp/iecnn_work/enwik8_prefix_probe\n"}
+,{"stream_name":"stdout","time":41.836332813,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":70.852944101,"data":"model {'embed_dim': 38, 'num_heads': 2, 'num_layers': 2, 'dim_feedforward': 200, 'context_length': 15, 'dropout': 0.0, 'tie_embeddings': True, 'seed': 0} params 64316\n"}
+,{"stream_name":"stderr","time":77.279923122,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.\n"}
+,{"stream_name":"stderr","time":77.279970751,"data":"  src_key_padding_mask = F._canonical_mask(\n"}
+,{"stream_name":"stdout","time":77.531517059,"data":"prefix_indep step 1/1000 loss 26.0462 0.3s\n"}
+,{"stream_name":"stdout","time":80.315874819,"data":"prefix_indep step 200/1000 loss 4.1589 3.1s\n"}
+,{"stream_name":"stdout","time":83.189659307,"data":"prefix_indep step 400/1000 loss 4.1525 6.0s\n"}
+,{"stream_name":"stdout","time":84.658734318,"data":"prefix_indep eval step 500: bpb 4.4442 bits/token 5.9892 acc 0.0820 per_spot_nats [3.935, 4.183, 4.185, 4.303]\n"}
+,{"stream_name":"stdout","time":86.068037833,"data":"prefix_indep step 600/1000 loss 4.2802 8.9s\n"}
+,{"stream_name":"stdout","time":88.866631378,"data":"prefix_indep step 800/1000 loss 4.1142 11.7s\n"}
+,{"stream_name":"stdout","time":91.730358359,"data":"prefix_indep step 1000/1000 loss 3.9906 14.5s\n"}
+,{"stream_name":"stdout","time":91.758761397,"data":"prefix_indep eval step 1000: bpb 4.3613 bits/token 5.8775 acc 0.0801 per_spot_nats [3.725, 4.15, 4.13, 4.291]\n"}
+,{"stream_name":"stdout","time":91.782362299,"data":"ar step 1/1000 loss 25.9889 0.0s\n"}
+,{"stream_name":"stdout","time":94.840957211,"data":"ar step 200/1000 loss 3.9365 3.1s\n"}
+,{"stream_name":"stdout","time":98.070950255,"data":"ar step 400/1000 loss 3.7196 6.3s\n"}
+,{"stream_name":"stdout","time":99.714663989,"data":"ar eval step 500: bpb 3.8988 bits/token 5.2542 acc 0.1367 per_spot_nats [3.585, 3.717, 3.599, 3.668]\n"}
+,{"stream_name":"stdout","time":101.249828591,"data":"ar step 600/1000 loss 3.5603 9.5s\n"}
+,{"stream_name":"stdout","time":104.305355027,"data":"ar step 800/1000 loss 3.3840 12.5s\n"}
+,{"stream_name":"stdout","time":107.315092272,"data":"ar step 1000/1000 loss 3.2827 15.5s\n"}
+,{"stream_name":"stdout","time":107.345868489,"data":"ar eval step 1000: bpb 3.5341 bits/token 4.7627 acc 0.1758 per_spot_nats [3.304, 3.338, 3.23, 3.334]\n"}
+,{"stream_name":"stdout","time":107.346525432,"data":"{\n"}
+,{"stream_name":"stdout","time":107.346550133,"data":"  \"dataset\": \"enwik8\",\n"}
+,{"stream_name":"stdout","time":107.346554993,"data":"  \"steps\": 1000,\n"}
+,{"stream_name":"stdout","time":107.346559333,"data":"  \"batch\": 32,\n"}
+,{"stream_name":"stdout","time":107.346591743,"data":"  \"model\": {\n"}
+,{"stream_name":"stdout","time":107.346595674,"data":"    \"embed_dim\": 38,\n"}
+,{"stream_name":"stdout","time":107.346598975,"data":"    \"num_heads\": 2,\n"}
+,{"stream_name":"stdout","time":107.346601996,"data":"    \"num_layers\": 2,\n"}
+,{"stream_name":"stdout","time":107.346604993,"data":"    \"dim_feedforward\": 200,\n"}
+,{"stream_name":"stdout","time":107.346608105,"data":"    \"context_length\": 15,\n"}
+,{"stream_name":"stdout","time":107.346611343,"data":"    \"dropout\": 0.0,\n"}
+,{"stream_name":"stdout","time":107.346614512,"data":"    \"tie_embeddings\": true,\n"}
+,{"stream_name":"stdout","time":107.346617574,"data":"    \"seed\": 0\n"}
+,{"stream_name":"stdout","time":107.346620611,"data":"  },\n"}
+,{"stream_name":"stdout","time":107.346623501,"data":"  \"results\": {\n"}
+,{"stream_name":"stdout","time":107.346633683,"data":"    \"prefix_indep_step500\": {\n"}
+,{"stream_name":"stdout","time":107.346636837,"data":"      \"bpb\": 4.444190261314066,\n"}
+,{"stream_name":"stdout","time":107.346640348,"data":"      \"bits_per_token\": 5.989240781849035,\n"}
+,{"stream_name":"stdout","time":107.346643626,"data":"      \"accuracy\": 0.08203125,\n"}
+,{"stream_name":"stdout","time":107.346646914,"data":"      \"per_spot_nats\": [\n"}
+,{"stream_name":"stdout","time":107.346649989,"data":"        3.934600591659546,\n"}
+,{"stream_name":"stdout","time":107.346653207,"data":"        4.183418273925781,\n"}
+,{"stream_name":"stdout","time":107.346656122,"data":"        4.184703350067139,\n"}
+,{"stream_name":"stdout","time":107.346659127,"data":"        4.302978515625\n"}
+,{"stream_name":"stdout","time":107.346662062,"data":"      ],\n"}
+,{"stream_name":"stdout","time":107.346665266,"data":"      \"per_spot_nll_sum\": [\n"}
+,{"stream_name":"stdout","time":107.346668362,"data":"        1007.2577514648438,\n"}
+,{"stream_name":"stdout","time":107.346671482,"data":"        1070.955078125,\n"}
+,{"stream_name":"stdout","time":107.346674462,"data":"        1071.2840576171875,\n"}
+,{"stream_name":"stdout","time":107.346677424,"data":"        1101.5625\n"}
+,{"stream_name":"stdout","time":107.34668034,"data":"      ],\n"}
+,{"stream_name":"stdout","time":107.346683398,"data":"      \"blocks\": 256\n"}
+,{"stream_name":"stdout","time":107.346686427,"data":"    },\n"}
+,{"stream_name":"stdout","time":107.34668961,"data":"    \"prefix_indep_step1000\": {\n"}
+,{"stream_name":"stdout","time":107.346692894,"data":"      \"bpb\": 4.361269395488063,\n"}
+,{"stream_name":"stdout","time":107.346696052,"data":"      \"bits_per_token\": 5.877491958763209,\n"}
+,{"stream_name":"stdout","time":107.34669915,"data":"      \"accuracy\": 0.080078125,\n"}
+,{"stream_name":"stdout","time":107.346702264,"data":"      \"per_spot_nats\": [\n"}
+,{"stream_name":"stdout","time":107.346705259,"data":"        3.7246906757354736,\n"}
+,{"stream_name":"stdout","time":107.346708234,"data":"        4.150471210479736,\n"}
+,{"stream_name":"stdout","time":107.346711375,"data":"        4.129977226257324,\n"}
+,{"stream_name":"stdout","time":107.346714573,"data":"        4.29072904586792\n"}
+,{"stream_name":"stdout","time":107.346717572,"data":"      ],\n"}
+,{"stream_name":"stdout","time":107.346720572,"data":"      \"per_spot_nll_sum\": [\n"}
+,{"stream_name":"stdout","time":107.346723602,"data":"        953.5208129882812,\n"}
+,{"stream_name":"stdout","time":107.346726522,"data":"        1062.5206298828125,\n"}
+,{"stream_name":"stdout","time":107.346729553,"data":"        1057.274169921875,\n"}
+,{"stream_name":"stdout","time":107.346736922,"data":"        1098.4266357421875\n"}
+,{"stream_name":"stdout","time":107.346740234,"data":"      ],\n"}
+,{"stream_name":"stdout","time":107.346743364,"data":"      \"blocks\": 256\n"}
+,{"stream_name":"stdout","time":107.346746402,"data":"    },\n"}
+,{"stream_name":"stdout","time":107.346749364,"data":"    \"ar_step500\": {\n"}
+,{"stream_name":"stdout","time":107.346752373,"data":"      \"bpb\": 3.898774823260826,\n"}
+,{"stream_name":"stdout","time":107.346755434,"data":"      \"bits_per_token\": 5.254208257910098,\n"}
+,{"stream_name":"stdout","time":107.346758416,"data":"      \"accuracy\": 0.13671875,\n"}
+,{"stream_name":"stdout","time":107.346761453,"data":"      \"per_spot_nats\": [\n"}
+,{"stream_name":"stdout","time":107.346764534,"data":"        3.5846059322357178,\n"}
+,{"stream_name":"stdout","time":107.346767774,"data":"        3.7166290283203125,\n"}
+,{"stream_name":"stdout","time":107.346771398,"data":"        3.598693370819092,\n"}
+,{"stream_name":"stdout","time":107.346774433,"data":"        3.6678309440612793\n"}
+,{"stream_name":"stdout","time":107.346777384,"data":"      ],\n"}
+,{"stream_name":"stdout","time":107.346780267,"data":"      \"per_spot_nll_sum\": [\n"}
+,{"stream_name":"stdout","time":107.346783358,"data":"        917.6591186523438,\n"}
+,{"stream_name":"stdout","time":107.346786304,"data":"        951.45703125,\n"}
+,{"stream_name":"stdout","time":107.346789187,"data":"        921.2655029296875,\n"}
+,{"stream_name":"stdout","time":107.346792354,"data":"        938.9647216796875\n"}
+,{"stream_name":"stdout","time":107.346795341,"data":"      ],\n"}
+,{"stream_name":"stdout","time":107.346798306,"data":"      \"blocks\": 256\n"}
+,{"stream_name":"stdout","time":107.346801334,"data":"    },\n"}
+,{"stream_name":"stdout","time":107.346804229,"data":"    \"ar_step1000\": {\n"}
+,{"stream_name":"stdout","time":107.346807204,"data":"      \"bpb\": 3.5340543561288227,\n"}
+,{"stream_name":"stdout","time":107.346810556,"data":"      \"bits_per_token\": 4.762690440876733,\n"}
+,{"stream_name":"stdout","time":107.346813656,"data":"      \"accuracy\": 0.17578125,\n"}
+,{"stream_name":"stdout","time":107.346816907,"data":"      \"per_spot_nats\": [\n"}
+,{"stream_name":"stdout","time":107.346819945,"data":"        3.303894519805908,\n"}
+,{"stream_name":"stdout","time":107.346822924,"data":"        3.3376615047454834,\n"}
+,{"stream_name":"stdout","time":107.346825886,"data":"        3.2296030521392822,\n"}
+,{"stream_name":"stdout","time":107.346828811,"data":"        3.3338232040405273\n"}
+,{"stream_name":"stdout","time":107.346831733,"data":"      ],\n"}
+,{"stream_name":"stdout","time":107.34683462,"data":"      \"per_spot_nll_sum\": [\n"}
+,{"stream_name":"stdout","time":107.346837582,"data":"        845.7969970703125,\n"}
+,{"stream_name":"stdout","time":107.34684075,"data":"        854.4413452148438,\n"}
+,{"stream_name":"stdout","time":107.346843761,"data":"        826.7783813476562,\n"}
+,{"stream_name":"stdout","time":107.346846811,"data":"        853.458740234375\n"}
+,{"stream_name":"stdout","time":107.346849774,"data":"      ],\n"}
+,{"stream_name":"stdout","time":107.346852674,"data":"      \"blocks\": 256\n"}
+,{"stream_name":"stdout","time":107.346855662,"data":"    }\n"}
+,{"stream_name":"stdout","time":107.346858558,"data":"  },\n"}
+,{"stream_name":"stdout","time":107.346862665,"data":"  \"total_sec\": 100.22939586639404\n"}
+,{"stream_name":"stdout","time":107.346866022,"data":"}\n"}
+,{"stream_name":"stdout","time":107.346868979,"data":"PREFIX_PROBE_DONE\n"}
+,{"stream_name":"stderr","time":111.214621843,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":111.214666218,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":111.559677517,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":111.559714283,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":112.616827355,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":114.0452809,"data":"[NbConvertApp] Writing 450587 bytes to __results__.html\n"}
+]

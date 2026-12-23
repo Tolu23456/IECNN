@@ -1,0 +1,96 @@
+{
+  "config_path": "/tmp/iecnn_work/iecnn/configs/ablations/r1.json",
+  "model_config": {
+    "num_dots": 4,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 1,
+    "writes_per_dot": 2,
+    "embed_dim": 16,
+    "hidden_dim": 24,
+    "support_threshold": 0.55,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.05,
+    "stable_rounds": 2,
+    "seed": 0
+  },
+  "loss_config": {
+    "claim": 1.0,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 300,
+    "batch_size": 4,
+    "lr": 0.003,
+    "warmup": 4,
+    "seed": 0,
+    "device": "cpu",
+    "eval_every": 10,
+    "eval_blocks": 16
+  },
+  "vocab_size": 262,
+  "ubm_fingerprint": "301a4db2641e128ea7c95d4569466aad92608c48f300befe5533f1bcecf9822e",
+  "params": 42728,
+  "best_bpb": 1.6512862197840685,
+  "best_step": 260,
+  "best_metrics": {
+    "bpb": 1.6512862197840685,
+    "bits_per_token": 1.6512862197840685,
+    "accuracy": 0.375,
+    "settle_rate": 0.0,
+    "mean_rounds": 1.0,
+    "claims_per_block_per_dot": [
+      2.0,
+      2.0,
+      2.0,
+      2.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.375,
+      0.3125,
+      0.34375,
+      0.375
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.010675539262592793,
+      0.005053030326962471,
+      0.007305813953280449,
+      0.007408426608890295
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "last_metrics": {
+    "bpb": 1.6925107621655229,
+    "bits_per_token": 1.6925107621655229,
+    "accuracy": 0.328125,
+    "settle_rate": 0.0,
+    "mean_rounds": 1.0,
+    "claims_per_block_per_dot": [
+      2.0,
+      2.0,
+      2.0,
+      2.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.34375,
+      0.34375,
+      0.3125,
+      0.3125
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.03652844578027725,
+      0.012064598500728607,
+      0.007000285666435957,
+      0.008799117989838123
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "elapsed_sec": 2.05336594581604,
+  "checkpoint": "/tmp/iecnn_work/runs/gates/pattern/runs/r1.pt",
+  "best_checkpoint": "/tmp/iecnn_work/runs/gates/pattern/runs/r1.best.pt"
+}

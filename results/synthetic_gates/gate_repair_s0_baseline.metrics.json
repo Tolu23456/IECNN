@@ -1,0 +1,47 @@
+{
+  "config_path": "/tmp/iecnn_work/iecnn/configs/baseline_tiny.json",
+  "model_config": {
+    "embed_dim": 36,
+    "num_heads": 4,
+    "num_layers": 2,
+    "dim_feedforward": 144,
+    "context_length": 15,
+    "dropout": 0.0,
+    "tie_embeddings": true,
+    "seed": 0
+  },
+  "train_config": {
+    "prefix_window": 12,
+    "block_size": 4,
+    "steps": 300,
+    "batch_size": 4,
+    "lr": 0.003,
+    "warmup": 4,
+    "seed": 0,
+    "device": "cpu",
+    "eval_every": 10,
+    "eval_blocks": 16
+  },
+  "vocab_size": 267,
+  "ubm_fingerprint": "8424ed81d98c8d76eeb7ba96267699939e4c74a1585320bf0d168c4620c85095",
+  "params": 42264,
+  "best_bpb": 0.5651089172877702,
+  "best_step": 210,
+  "best_metrics": {
+    "bpb": 0.5651089172877702,
+    "bits_per_token": 0.5651089172877702,
+    "accuracy": 0.90625,
+    "blocks": 16,
+    "bytes": 64
+  },
+  "last_metrics": {
+    "bpb": 0.588128981049402,
+    "bits_per_token": 0.588128981049402,
+    "accuracy": 0.90625,
+    "blocks": 16,
+    "bytes": 64
+  },
+  "elapsed_sec": 1.9422552585601807,
+  "checkpoint": "/tmp/iecnn_work/runs/gates/repair/runs/baseline.pt",
+  "best_checkpoint": "/tmp/iecnn_work/runs/gates/repair/runs/baseline.best.pt"
+}

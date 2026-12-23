@@ -1,0 +1,594 @@
+{
+  "dataset": "enwik8",
+  "accelerator": "cuda",
+  "device": "cuda",
+  "device_str": "cuda",
+  "device_name": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "seed": 0,
+  "steps_requested": 5000,
+  "batch_size": 32,
+  "eval_blocks": 256,
+  "variant_cap_seconds": 400.0,
+  "pilot_train_bytes": 10000000,
+  "pilot_val_bytes": 500000,
+  "ubm_trained_on_bytes": 200000,
+  "ubm_vocab": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "iecnn_params": 64328,
+  "baseline_params": 64316,
+  "baseline_config": {
+    "embed_dim": 38,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dim_feedforward": 200
+  },
+  "variants": {
+    "w_step_prefix_lag1": {
+      "best_bpb": 3.234194522660427,
+      "best_step": 5000,
+      "params": 64130,
+      "elapsed_sec": 299.5961239337921,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 334.522926568985,
+      "settle_rate": 1.0,
+      "mean_rounds": 3.30078125,
+      "accuracy": 0.09765625,
+      "unary_bpb": 4.193617046439785,
+      "bits_per_token": 4.358582462179091,
+      "unary_bits_per_token": 5.651554222741117,
+      "per_spot_bpb": [
+        3.243653301627309,
+        3.1561855835809722,
+        3.1853109009945246,
+        3.357532100956099
+      ],
+      "per_spot_unary_bpb": [
+        3.7591844747120278,
+        4.135208393359478,
+        4.295990813894179,
+        4.604293664361109
+      ],
+      "mean_belief_entropy": 3.9040699005126953,
+      "mean_belief_maxprob": 0.11203035712242126,
+      "per_spot_belief_entropy": [
+        3.7810490131378174,
+        3.8873908519744873,
+        3.9488160610198975,
+        3.9990217685699463
+      ],
+      "claims_per_block_per_dot": [
+        12.62890625
+      ],
+      "loss_config": {
+        "claim": 0.25,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 48,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 1,
+        "focus_dim": 0,
+        "chain_recurrent": true,
+        "chain_hidden": 48,
+        "prefix_recurrent": true,
+        "prefix_scan_hidden": 36,
+        "chain_prefix_step": true,
+        "prefix_lags": 1
+      }
+    },
+    "w_step_ch44_ctx8": {
+      "best_bpb": 3.2239913592782337,
+      "best_step": 4500,
+      "params": 63902,
+      "elapsed_sec": 314.3495156764984,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 342.0831460952759,
+      "settle_rate": 0.9931640625,
+      "mean_rounds": 3.78125,
+      "accuracy": 0.095703125,
+      "unary_bpb": 4.223611682159015,
+      "bits_per_token": 4.344832105277307,
+      "unary_bits_per_token": 5.6919766810346095,
+      "per_spot_bpb": [
+        3.2176682112985735,
+        3.1423676844017594,
+        3.125974731196063,
+        3.4187436289281963
+      ],
+      "per_spot_unary_bpb": [
+        3.8382609976782414,
+        4.122512946768514,
+        4.276149400135115,
+        4.679755577688389
+      ],
+      "mean_belief_entropy": 3.9572806358337402,
+      "mean_belief_maxprob": 0.08342725783586502,
+      "per_spot_belief_entropy": [
+        3.8706750869750977,
+        3.932338237762451,
+        3.9885942935943604,
+        4.037514686584473
+      ],
+      "claims_per_block_per_dot": [
+        14.01171875
+      ],
+      "loss_config": {
+        "claim": 0.25,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 48,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 1,
+        "focus_dim": 0,
+        "chain_recurrent": true,
+        "chain_hidden": 44,
+        "prefix_recurrent": true,
+        "prefix_scan_hidden": 36,
+        "chain_prefix_step": true,
+        "chain_context": true,
+        "chain_context_rank": 8
+      }
+    },
+    "w_step_ch56_H45": {
+      "best_bpb": 3.2511051888864264,
+      "best_step": 4500,
+      "params": 63944,
+      "elapsed_sec": 297.3654634952545,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 324.83410716056824,
+      "settle_rate": 0.98828125,
+      "mean_rounds": 3.8515625,
+      "accuracy": 0.1005859375,
+      "unary_bpb": 4.2213097427317585,
+      "bits_per_token": 4.381372227210223,
+      "unary_bits_per_token": 5.688874457978346,
+      "per_spot_bpb": [
+        3.2176889004665217,
+        3.199161233770029,
+        3.1613092646876244,
+        3.434336524284088
+      ],
+      "per_spot_unary_bpb": [
+        3.7797295754050912,
+        4.15761716991459,
+        4.300022516689971,
+        4.6696480137200735
+      ],
+      "mean_belief_entropy": 3.9576406478881836,
+      "mean_belief_maxprob": 0.08662513643503189,
+      "per_spot_belief_entropy": [
+        3.8392581939697266,
+        3.952869176864624,
+        3.9946229457855225,
+        4.043811321258545
+      ],
+      "claims_per_block_per_dot": [
+        14.296875
+      ],
+      "loss_config": {
+        "claim": 0.25,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 45,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 1,
+        "focus_dim": 0,
+        "chain_recurrent": true,
+        "chain_hidden": 56,
+        "prefix_recurrent": true,
+        "prefix_scan_hidden": 36,
+        "chain_prefix_step": true
+      }
+    },
+    "w_step_ch64_H40": {
+      "best_bpb": 3.2177011611204853,
+      "best_step": 4500,
+      "params": 64210,
+      "elapsed_sec": 306.24027943611145,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 334.0245680809021,
+      "settle_rate": 0.9921875,
+      "mean_rounds": 3.72265625,
+      "accuracy": 0.0859375,
+      "unary_bpb": 4.236211731355751,
+      "bits_per_token": 4.336355080416279,
+      "unary_bits_per_token": 5.708957216084898,
+      "per_spot_bpb": [
+        3.178543480867499,
+        3.212302959705195,
+        3.114974458399365,
+        3.37118381728595
+      ],
+      "per_spot_unary_bpb": [
+        3.9029671273561397,
+        4.13627406040337,
+        4.271999102875061,
+        4.653923961192554
+      ],
+      "mean_belief_entropy": 3.949763059616089,
+      "mean_belief_maxprob": 0.08392047882080078,
+      "per_spot_belief_entropy": [
+        3.864893674850464,
+        3.928079843521118,
+        3.97531795501709,
+        4.030760765075684
+      ],
+      "claims_per_block_per_dot": [
+        13.74609375
+      ],
+      "loss_config": {
+        "claim": 0.25,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 40,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 1,
+        "focus_dim": 0,
+        "chain_recurrent": true,
+        "chain_hidden": 64,
+        "prefix_recurrent": true,
+        "prefix_scan_hidden": 36,
+        "chain_prefix_step": true
+      }
+    },
+    "w_step_lags2_H42": {
+      "best_bpb": 3.242539084988259,
+      "best_step": 4500,
+      "params": 63806,
+      "elapsed_sec": 300.2720491886139,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 328.03746581077576,
+      "settle_rate": 1.0,
+      "mean_rounds": 3.68359375,
+      "accuracy": 0.1025390625,
+      "unary_bpb": 4.223039451513055,
+      "bits_per_token": 4.369828063753708,
+      "unary_bits_per_token": 5.691205510828141,
+      "per_spot_bpb": [
+        3.2297077932027056,
+        3.2159219749925145,
+        3.179680717876781,
+        3.3494349966165804
+      ],
+      "per_spot_unary_bpb": [
+        3.8511468170128285,
+        4.118619009396397,
+        4.2709022313279155,
+        4.673448398539889
+      ],
+      "mean_belief_entropy": 3.9635567665100098,
+      "mean_belief_maxprob": 0.08573266863822937,
+      "per_spot_belief_entropy": [
+        3.8866021633148193,
+        3.942160129547119,
+        3.984302282333374,
+        4.041162014007568
+      ],
+      "claims_per_block_per_dot": [
+        13.80078125
+      ],
+      "loss_config": {
+        "claim": 0.25,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 42,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 2,
+        "focus_dim": 0,
+        "chain_recurrent": true,
+        "chain_hidden": 48,
+        "prefix_recurrent": true,
+        "prefix_scan_hidden": 36,
+        "chain_prefix_step": true
+      }
+    },
+    "w_step_pair4x8": {
+      "best_bpb": 3.240322393123781,
+      "best_step": 5000,
+      "params": 63882,
+      "elapsed_sec": 311.35562658309937,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 339.1296372413635,
+      "settle_rate": 1.0,
+      "mean_rounds": 3.42578125,
+      "accuracy": 0.1025390625,
+      "unary_bpb": 4.213025415208764,
+      "bits_per_token": 4.36684072510822,
+      "unary_bits_per_token": 5.677710032214936,
+      "per_spot_bpb": [
+        3.207510586756923,
+        3.268880623942272,
+        3.147647996787227,
+        3.3408137924501142
+      ],
+      "per_spot_unary_bpb": [
+        3.771095884697654,
+        4.154402407665516,
+        4.30785891313537,
+        4.639620425451289
+      ],
+      "mean_belief_entropy": 3.869476795196533,
+      "mean_belief_maxprob": 0.11302625387907028,
+      "per_spot_belief_entropy": [
+        3.7166383266448975,
+        3.851189374923706,
+        3.9275994300842285,
+        3.982480525970459
+      ],
+      "claims_per_block_per_dot": [
+        12.9453125
+      ],
+      "loss_config": {
+        "claim": 0.25,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 48,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 1,
+        "focus_dim": 0,
+        "chain_recurrent": true,
+        "chain_hidden": 48,
+        "prefix_recurrent": true,
+        "prefix_scan_hidden": 36,
+        "chain_prefix_step": true,
+        "prefix_pair_rank": 4,
+        "prefix_pair_out": 8
+      }
+    },
+    "w_step_pair8x8_H47": {
+      "best_bpb": 3.26296021522163,
+      "best_step": 4500,
+      "params": 63916,
+      "elapsed_sec": 311.1754403114319,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 338.8303210735321,
+      "settle_rate": 0.9677734375,
+      "mean_rounds": 3.8203125,
+      "accuracy": 0.091796875,
+      "unary_bpb": 4.233680593391441,
+      "bits_per_token": 4.397348727544775,
+      "unary_bits_per_token": 5.705546112187685,
+      "per_spot_bpb": [
+        3.2503815704281283,
+        3.212671690508645,
+        3.1921687658624833,
+        3.4028558943659246
+      ],
+      "per_spot_unary_bpb": [
+        3.8606885603476386,
+        4.121710444450016,
+        4.296135366803409,
+        4.678061111648493
+      ],
+      "mean_belief_entropy": 3.973440170288086,
+      "mean_belief_maxprob": 0.08643297851085663,
+      "per_spot_belief_entropy": [
+        3.8806402683258057,
+        3.9702534675598145,
+        3.9884557723999023,
+        4.0544114112854
+      ],
+      "claims_per_block_per_dot": [
+        14.125
+      ],
+      "loss_config": {
+        "claim": 0.25,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 47,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 1,
+        "focus_dim": 0,
+        "chain_recurrent": true,
+        "chain_hidden": 48,
+        "prefix_recurrent": true,
+        "prefix_scan_hidden": 36,
+        "chain_prefix_step": true,
+        "prefix_pair_rank": 8,
+        "prefix_pair_out": 8
+      }
+    },
+    "w_step_e40_ch48": {
+      "best_bpb": 3.2156932492151493,
+      "best_step": 5000,
+      "params": 63178,
+      "elapsed_sec": 242.80687475204468,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 270.55531334877014,
+      "settle_rate": 1.0,
+      "mean_rounds": 3.859375,
+      "accuracy": 0.107421875,
+      "unary_bpb": 4.226148180000025,
+      "bits_per_token": 4.333649105387604,
+      "unary_bits_per_token": 5.695395008203159,
+      "per_spot_bpb": [
+        3.2107481892338465,
+        3.2124137790714964,
+        3.151743323222644,
+        3.2907884375250984
+      ],
+      "per_spot_unary_bpb": [
+        3.839364588173414,
+        4.1581767701909245,
+        4.304229311742012,
+        4.622236811615034
+      ],
+      "mean_belief_entropy": 3.9441041946411133,
+      "mean_belief_maxprob": 0.09908144176006317,
+      "per_spot_belief_entropy": [
+        3.8715834617614746,
+        3.9369142055511475,
+        3.9573802947998047,
+        4.010540008544922
+      ],
+      "claims_per_block_per_dot": [
+        14.34375
+      ],
+      "loss_config": {
+        "claim": 0.25,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 40,
+        "hidden_dim": 48,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 1,
+        "focus_dim": 0,
+        "chain_recurrent": true,
+        "chain_hidden": 48,
+        "chain_prefix_step": true
+      }
+    }
+  },
+  "total_kernel_sec": 2639.061331987381
+}
