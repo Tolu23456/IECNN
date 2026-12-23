@@ -97,6 +97,24 @@ are never strict-G4 evidence and never modify `main`.
   (~270 s, up to 100,000 steps). Results pending; pull to `results/hybrid_gpu3/`.
   Unconstrained evidence only.
 
+
+- GPU diagnostic `voidmaster000/iecnn-v0-hybrid-gpu3` completed (T4, 5,000
+  steps, batch 32, 256 eval blocks, same UBM/slices/fingerprint, test never
+  read; `results/hybrid_gpu3/`, total kernel **4,381.2 s**; manifest hashes
+  match GPU1/GPU2; seeds 1–2 set model+train+generation seed). Equal-step
+  3-seed means vs matched baseline **2.9878 ± 0.0661** (seeds 2.9718/2.9311/
+  3.0605): `m103_claim0` **2.9530 ± 0.0256** (-0.0349, loses seed 1, settle
+  0.043–0.115); `m103_sum` 2.9667 ± 0.0214 (61,337); `m103_pa8` 2.9761 ±
+  0.0111; `m_e36H36_ff116` 2.9792 ± 0.0222; `m103_base` 2.9968 ± 0.0214
+  (+0.0090). Seed-0 claim sweep 0/0.05/0.10/0.15/0.25 = 2.9256/2.9541/2.9470/
+  2.9324/2.9778 (claim 0.15 best nonzero, settle 1.000). Two-dot private
+  `m_N2_e28H24_ff79` (64,223) = 3.1218; both dots active with symmetric claims
+  and complementary spot shares, but no bpb/specialisation proof. **Equal
+  compute:** dynamic equal-clock baseline trained 36,608 steps in 251.2 s =
+  **2.5135** vs best hybrid 2.9256 in 268.4 s (gap **0.4121**; baseline ~7.3×
+  more steps in comparable wall clock). Equal-step edge is small; equal-compute
+  fails decisively; unconstrained evidence only, no G4 claim.
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,

@@ -1,0 +1,93 @@
+{
+  "config_path": "/tmp/iecnn_work/enwik8_gpu_hybrid3/configs/diag_baseline_s1.json",
+  "model_config": {
+    "embed_dim": 38,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dim_feedforward": 200,
+    "context_length": 15,
+    "dropout": 0.0,
+    "tie_embeddings": true,
+    "seed": 1
+  },
+  "train_config": {
+    "prefix_window": 12,
+    "block_size": 4,
+    "steps": 5000,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "max_seconds": 450.0,
+    "batch_size": 32,
+    "lr": 0.003,
+    "warmup": 100,
+    "schedule": "constant",
+    "min_lr_ratio": 0.0,
+    "weight_decay": 0.01,
+    "seed": 1,
+    "device": "cuda",
+    "device_type": "cuda",
+    "eval_every": 500,
+    "eval_blocks": 256
+  },
+  "vocab_size": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "params": 64316,
+  "best_bpb": 2.9311330561755646,
+  "best_step": 4500,
+  "best_metrics": {
+    "bpb": 2.9311330561755646,
+    "bits_per_token": 3.950159782736601,
+    "accuracy": 0.275390625,
+    "per_spot_nll": [
+      2.7841012477874756,
+      2.773534059524536,
+      2.6793148517608643,
+      2.7152187824249268
+    ],
+    "per_spot_bpb": [
+      2.9462805738109914,
+      2.910082787936497,
+      2.8599744737039883,
+      3.011446138490243
+    ],
+    "per_spot_accuracy": [
+      0.28515625,
+      0.2578125,
+      0.3046875,
+      0.25390625
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "last_metrics": {
+    "bpb": 2.96752074863877,
+    "bits_per_token": 3.9991978839077174,
+    "accuracy": 0.2470703125,
+    "per_spot_nll": [
+      2.7624192237854004,
+      2.815915584564209,
+      2.7261757850646973,
+      2.7836201190948486
+    ],
+    "per_spot_bpb": [
+      2.92333552963597,
+      2.954550872300168,
+      2.909995124683036,
+      3.0873099850854118
+    ],
+    "per_spot_accuracy": [
+      0.28515625,
+      0.2265625,
+      0.2578125,
+      0.21875
+    ],
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "train_elapsed_sec": 37.3009569644928,
+  "steps_per_sec": 134.04481833427374,
+  "elapsed_sec": 37.786760091781616,
+  "checkpoint": "/tmp/iecnn_work/enwik8_gpu_hybrid3/runs/baseline_s1.pt",
+  "best_checkpoint": "/tmp/iecnn_work/enwik8_gpu_hybrid3/runs/baseline_s1.best.pt",
+  "samples_path": "/tmp/iecnn_work/enwik8_gpu_hybrid3/runs/baseline_s1.samples.json"
+}

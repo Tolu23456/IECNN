@@ -77,16 +77,16 @@ silently rewritten; corrections are recorded as later entries.
 
 | Field | Value |
 |---|---|
-| Current iteration | **006 running (GPU3 queued)** |
-| Next iteration | 007 |
+| Current iteration | **007 complete** |
+| Next iteration | 008 |
 | Target span | 001 → 1000 |
-| Best unconstrained hybrid at matched budget | `m103_claim0` 2.9256 bpb (64,217 params, 5k seed 0; baseline 2.9718) — single-seed diagnostic only |
+| Best unconstrained hybrid at matched budget (equal steps) | `m103_claim0` 3-seed mean 2.9530 bpb (sd 0.0256; baseline 2.9878) — equal-compute FAILS (baseline 2.5135 at equal wall clock) |
 | Best hybrid (over-budget, excluded) | `h_e36_H40_2L104_noscan` 2.9593 bpb (64,363 params, +47 over budget) — diagnostic only |
 | Best strict G4 reference | `z_base_prefix_step` 3.2123 bpb, 62,834 params, 5k seed 0 |
 | Matched baseline anchor | 2.9718 bpb (5k seed 0; 3-seed mean 2.9878) |
 | Protected `main` | `b7d4f02` / tag `g4-stable` — untouched |
 | Latest CPU torch validation | `hybrid-cpu7`: 69 passed, 3 warnings (`results/hybrid_cpu7/`) |
-| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu3` pushed/queued (T4, seed confirmation + claim sweep + multi-dot probe + equal-clock baseline; kernel pending) |
+| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu3` complete (T4, 4,381 s; 3-seed confirmation + claim sweep + N2 probe + equal-clock baseline; `results/hybrid_gpu3/`) |
 
 ---
 
@@ -414,3 +414,96 @@ silently rewritten; corrections are recorded as later entries.
   equal-wall-clock baseline in iteration 007. Equal-compute result is expected
   to be decisive for any success claim; unconstrained experiment-branch
   evidence only, no G4 claim.
+
+
+### Iteration 007 — GPU3 results: 3-seed confirmation, claim curve, multi-dot probe, equal-compute failure
+- **Date:** 2026-12-23 22:17 UTC
+- **Type:** GPU experiment results + analysis (unconstrained experiment branch; no model-code change)
+- **Status:** complete
+- **Hypothesis / purpose:** confirm the GPU2 seed-0 matched-budget wins
+  across seeds 0/1/2 against the matched baseline; measure the claim-loss
+  curve at identical init; test a better-allocated two-dot private-weight
+  probe; and compare hybrid 5,000-step training against a baseline given the
+  same T4 wall-clock training seconds.
+- **Change:** none to model equations; pulled kernel
+  `voidmaster000/iecnn-v0-hybrid-gpu3` (id 154465842) into
+  `results/hybrid_gpu3/` (`results/gpu_hybrid3_summary.json`, per-run
+  `*.metrics.json`/`*.samples.json`, manifest, UBM, full log).
+- **Evidence:** T4, 5,000 steps, batch 32, 256 eval blocks, same enwik8
+  200 KB train-only UBM (vocab 543, fingerprint
+  `20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229`),
+  10 MB train / 500 KB val slices, test never read; manifest train/val
+  hashes match GPU1/GPU2; total kernel **4,381.2 s** (73.0 min). All IE runs
+  completed 5,000 steps; baseline seeds 5,000 steps; equal-clock baseline
+  36,608 steps (`stop_reason=time_limit`). In-kernel prevalidation reproduced
+  every analytic count `<= 64,316`. Seeds 1–2 now set both
+  `model_config.seed` and train/CLI seed (+ generation seed), confirmed in
+  loaded records.
+
+  **3-seed equal-step comparison (seed 0 from GPU2, seeds 1–2 from GPU3):**
+
+  | Variant | params | seed 0 | seed 1 | seed 2 | mean | sd | paired Δ mean vs baseline | wins |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|
+  | matched baseline | 64,316 | 2.9718 | 2.9311 | 3.0605 | **2.9878** | 0.0661 | — | — |
+  | `m103_claim0` | 64,217 | 2.9256 | 2.9764 | 2.9569 | **2.9530** | 0.0256 | **-0.0349** | 2/3 |
+  | `m103_sum` | 61,337 | 2.9619 | 2.9481 | 2.9901 | **2.9667** | 0.0214 | -0.0211 | 2/3 |
+  | `m103_pa8` | 64,237 | 2.9645 | 2.9773 | 2.9866 | **2.9761** | 0.0111 | -0.0117 | 2/3 |
+  | `m_e36H36_ff116` | 64,315 | 2.9550 | 2.9985 | 2.9840 | **2.9792** | 0.0222 | -0.0086 | 2/3 |
+  | `m103_base` | 64,217 | 2.9778 | 2.9926 | 3.0200 | **2.9968** | 0.0214 | +0.0090 | 1/3 |
+
+- **Equal-step finding:** `m103_claim0` has the best 3-seed mean (2.9530) and
+  beats baseline mean by 0.0349 bpb, but loses seed 1 and its settlement
+  rate collapses to 0.043–0.115 with unary bpb 4.88–5.01 (claim and
+  settlement mechanics are effectively unused). `m103_sum` (61,337 params),
+  `m103_pa8`, and `m_e36H36_ff116` beat the baseline mean only by
+  0.009–0.021 bpb (smaller than baseline seed SD 0.066). `m103_base` is worse
+  by +0.0090. The 3-seed evidence supports only a modest equal-step mean edge,
+  not a robust/architecture-level win.
+- **Claim-loss sweep (seed 0, identical `m103_base` model init):**
+
+  | claim weight | bpb | unary bpb | settle | entropy | claims/block/dot |
+  |---:|---:|---:|---:|---:|---:|
+  | 0.00 | **2.9256** | 4.8832 | 0.043 | 5.247 | 16.0 |
+  | 0.05 | 2.9541 | 4.4229 | 0.945 | 4.247 | 15.867 |
+  | 0.10 | 2.9470 | 4.3638 | 0.997 | 4.138 | 15.348 |
+  | 0.15 | **2.9324** | 4.3353 | 1.000 | 4.100 | 15.074 |
+  | 0.25 | 2.9778 | 4.2884 | 1.000 | 4.026 | 13.742 |
+
+  The claim weight strongly affects both calibration and block bpb
+  (non-monotonic); **0.15** is the best nonzero weight yet: -0.0454 bpb vs
+  0.25 while keeping settle_rate 1.000 (single seed; multi-seed confirmation
+  needed). Higher claim weight steadily improves unary bpb/entropy.
+- **Two-dot private-weight probe:** `m_N2_e28H24_ff79` (64,223 params) scores
+  **3.1218** (unary 4.3349, settle 0.939, rounds 3.945, acc 0.120) — +0.144
+  worse than single-dot `m103_base` seed 0 and worse than GPU2 shared-dot
+  `m_N2_e36H40_shared` 2.9800. Telemetry shows both dots active with exact
+  symmetric claim totals (1,986 each) and complementary spot claim shares:
+  dot0 `[267, 378, 593, 748]`, dot1 `[575, 560, 479, 372]`; dot/spot
+  accuracies nearly similar (dot0 `[0.105,0.061,0.093,0.048]`, dot1
+  `[0.127,0.071,0.077,0.038]`). The split is induced partly by deterministic
+  coverage slot assignment (shared-dot also split in GPU2), and it does not
+  improve bpb; private-weight dot specialisation is **not proven**.
+- **Equal-compute failure (decisive):** dynamic equal-wall-clock baseline
+  `baseline_eqclock_s0` trained **36,608 steps** in **251.2 s** on the same
+  T4 and reached **2.5135 bpb** (acc 0.363).
+  - Best seed-0 hybrid `m103_claim0`: 2.9256 bpb, 5,000 steps in 268.4 s
+    training (~18.6 steps/s): **0.4121 bpb worse** than the equal-clock
+    baseline while taking ~1.07× its training seconds.
+  - Baseline seed-0 5,000-step anchor is 2.9718 in ~39 s (145.7 steps/s);
+    baseline gets ~7.3× more steps/tokens in the hybrid's wall-clock budget.
+  - Other seed-0 hybrids: `e36H36_ff116` 2.9550 (257.4 s; -0.4415 gap),
+    `m103_sum` 2.9619 (256.5 s; -0.4484), `m103_pa8` 2.9645 (279.3 s;
+    -0.4511). Equal-step comparisons are valid; **equal-compute comparisons
+    are decisively lost**.
+- **Verdict / next:** GPU3 removes the single-seed ambiguity: at equal steps
+  the best hybrid has only a modest mean edge (0.035 bpb) largely without
+  settlement/claims, no convincing multi-dot specialisation, and at equal
+  compute it loses by >0.41 bpb because IECNN step throughput is ~8× slower
+  than the matched Transformer. G4 not passed; unconstrained evidence only.
+  Iteration 008: efficient implementation audit/optimisations on the
+  experiment branch (remove unused focus math when `focus_dim=0`; exact
+  single-dot full-coverage write-mask fast path `N=1,m>=K` where write_mask
+  equals unresolved; add equivalence tests and Kaggle CPU validation), then
+  GPU4 confirm semantics parity, measure throughput gain, confirm claim 0.15
+  on seeds 1–2, and test compute-efficient `max_rounds=2`/claim-0.15 variants
+  against a re-timed equal-clock baseline.
