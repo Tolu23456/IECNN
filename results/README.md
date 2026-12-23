@@ -41,8 +41,17 @@ are never strict-G4 evidence and never modify `main`.
   test never read; 8 hybrid variants + strict reference + matched baseline;
   queued). One snapshot variant `h_e36_H40_2L104_noscan` is 64,363 params
   (+47 over the 64,316 matched budget) and is excluded from matched-budget
-  claims; local body uses ff=100 (64,071) and asserts the budget before runs.
-  Results pending; pull to `results/hybrid_gpu1/`.
+  claims; local body initially used ff=100 (actual count 63,779) and asserts
+  the budget before runs.
+- GPU diagnostic `voidmaster000/iecnn-v0-hybrid-gpu1` completed (T4, 5,000
+  steps, batch 32, seed 0, 256 eval blocks, same UBM/slices/fingerprint,
+  test never read; `results/hybrid_gpu1/`, total kernel 3,028.1 s). Best
+  overall `h_e36_H40_2L104_noscan` **2.9593 bpb** (64,363 params, +47 over
+  budget — excluded from matched-budget claims); best within budget
+  `h_e36_H36_2L88_scan` **2.9816 bpb** (64,151 params, 0.0098 above the
+  matched baseline 2.9718); strict reference reproduced 3.2123. Hybrid train
+  elapsed 255–323 s vs baseline 37.6 s (compute not yet matched); seed-0
+  diagnostic only, no multi-dot/ablation evidence yet.
 
 ## Synthetic gates (G3)
 

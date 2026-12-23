@@ -77,15 +77,16 @@ silently rewritten; corrections are recorded as later entries.
 
 | Field | Value |
 |---|---|
-| Current iteration | **002 complete** |
-| Next iteration | 003 |
+| Current iteration | **003 complete** |
+| Next iteration | 004 |
 | Target span | 001 → 1000 |
-| Best unconstrained hybrid at matched budget | pending `hybrid-gpu1` (strict reference 3.2123; baseline 2.9718) |
+| Best unconstrained hybrid at matched budget | `h_e36_H36_2L88_scan` 2.9816 bpb (64,151 params, 5k seed 0; baseline 2.9718) — seed-0 diagnostic only |
+| Best hybrid (over-budget, excluded) | `h_e36_H40_2L104_noscan` 2.9593 bpb (64,363 params, +47 over budget) — diagnostic only |
 | Best strict G4 reference | `z_base_prefix_step` 3.2123 bpb, 62,834 params, 5k seed 0 |
 | Matched baseline anchor | 2.9718 bpb (5k seed 0; 3-seed mean 2.9878) |
 | Protected `main` | `b7d4f02` / tag `g4-stable` — untouched |
 | Latest CPU torch validation | `hybrid-cpu7`: 69 passed, 3 warnings (`results/hybrid_cpu7/`) |
-| Running GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu1` — running since ~19:20 UTC |
+| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu1` complete (3,028 s wall; 8 hybrids + strict + baseline; `results/hybrid_gpu1/`) |
 
 ---
 
@@ -163,3 +164,57 @@ silently rewritten; corrections are recorded as later entries.
   diagnostics; single-dot GPU1 result is unaffected (frozen bundle predates
   this change). Iteration 003 will record GPU1 results when it finishes and
   choose the next mechanism/sweep from evidence.
+
+
+### Iteration 003 — GPU1 hybrid results and matched-budget analysis
+- **Date:** 2026-12-23 20:15 UTC
+- **Type:** GPU experiment + analysis (unconstrained experiment branch; no model-code change)
+- **Status:** complete
+- **Hypothesis / purpose:** test whether a causal attention residual
+  (`chain_attn`) over known prefix tokens plus already-observed targets,
+  added to the dot-workspace chain unary log-beliefs under the matched
+  parameter budget, closes the strict-G4 vs baseline gap.
+- **Change:** none to model equations in this iteration; recorded and pulled
+  kernel `voidmaster000/iecnn-v0-hybrid-gpu1` results into
+  `results/hybrid_gpu1/` (`results/gpu_hybrid_summary.json`, per-variant
+  `*.metrics.json`/`*.samples.json`, pilot manifest, UBM, full log).
+- **Evidence:** T4, 5,000 steps, batch 32, seed 0, 256 eval blocks, same
+  enwik8 UBM (200 KB train-only, vocab 543, fingerprint
+  `20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229`), 10 MB
+  train / 500 KB val slices, test never read, `claim=0.25`; total kernel
+  **3,028.1 s**; all runs completed 5,000 steps (`stop_reason=steps`).
+  Matched baseline anchor reproduced **2.9718** (64,316 params, train
+  elapsed 37.6 s); strict reference reproduced **3.2123** (62,834 params,
+  299.1 s).
+
+  | Variant | bpb | params | unary bpb | elapsed s | settle | acc |
+  |---|---:|---:|---:|---:|---:|---:|
+  | `h_e36_H40_2L104_noscan` (over budget) | **2.9593** | 64,363 | 4.2797 | 255.0 | 1.000 | 0.131 |
+  | matched baseline | 2.9718 | 64,316 | — | 37.6 | — | 0.261 |
+  | `h_e36_H36_2L88_scan` | **2.9816** | 64,151 | 4.2726 | 311.2 | 0.999 | 0.130 |
+  | `h_e36_H44_1L192_scan` | 3.0005 | 63,771 | 4.2850 | 290.0 | 0.998 | 0.119 |
+  | `h_e32_H40_3L64_scan` | 3.0140 | 62,931 | 4.2918 | 318.1 | 0.999 | 0.120 |
+  | `h_e36_H40_2L72_scan` | 3.0189 | 63,759 | 4.2502 | 310.0 | 0.999 | 0.114 |
+  | `h_e24_H48_3L176_scan` | 3.0251 | 63,843 | 4.3188 | 312.5 | 0.979 | 0.116 |
+  | `h_e40_H32_2L72_h4_noscan` | 3.0386 | 63,523 | 4.2968 | 256.1 | 0.996 | 0.129 |
+  | `h_e28_H40_3L120_scan` | 3.0421 | 63,187 | 4.2937 | 322.9 | 0.968 | 0.104 |
+  | `z_strict_ref` | 3.2123 | 62,834 | 4.2285 | 299.1 | 1.000 | 0.106 |
+
+- **Correction:** local `kaggle/gpu_hybrid_body.py`'s earlier note that
+  `h_e36_H40_2L100_noscan` is 64,071 params was arithmetic error: exact count
+  is **63,779**; `ff=103` gives **64,217** (within 64,316) and `ff=104`
+  gives 64,363 (+47, over budget). The snapshot's best 2.9593 variant is
+  therefore **over-budget diagnostic only** and is not counted as a
+  matched-budget win.
+- **Interpretation:** adding `chain_attn` improves the strict single-dot
+  chain model by ~0.19–0.25 bpb at equal steps, nearly matching the baseline
+  seed-0 anchor. Among matched-budget variants, the best is 2.9816, 0.0098
+  bpb above baseline; the corrected `ff=103` reallocation is untested. No
+  multi-dot or ablation evidence exists yet (single-dot runs have no
+  specialisation to measure and trivial `m=K` coverage). **Compute caveat:**
+  hybrid runs took 255–323 s train elapsed vs baseline 37.6 s (~6.8–8.6x);
+  equal-compute fairness is not yet met, and no G4 claim is made.
+- **Verdict / next:** attention residual is a promising unconstrained hybrid
+  mechanism; run GPU2 with corrected `ff=103`, capacity/gate/head/prefix-attn
+  variants, a multi-dot per-dot-attention variant, and matched-budget hybrid
+  ablations. All results remain experiment-branch evidence only.

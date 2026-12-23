@@ -312,3 +312,24 @@ Per `AGENTS.md`, all work here is isolated on branch `experiments/unconstrained-
 - Kernel **`voidmaster000/iecnn-v0-hybrid-gpu1`** launched (T4, 5,000 steps, batch 32, seed 0, 256 eval blocks; `nightfury1103/enwik8`, 200 KB train-only UBM/vocab 543/fingerprint `20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229`, 10 MB train / 500 KB val slices, test never read, `claim=0.25`). Eight parameter-matched hybrid splits plus strict reference `z_strict_ref` (62,834) and matched baseline (`d=38,h=2,L=2,ff=200`, 64,316, anchor **2.9718**). All hybrid splits use `N=1,m=4,focus_dim=0,joint_mode=chain,chain_lags=0,chain_recurrent=False,chain_attn=True` and vary e/H/layers/heads/FF/prefix scan.
 - Exact parameter accounting: chain-attention block cost `4e^2 + 2e*ff + 7e + ff` (bias on), plus final RMSNorm `e` and gate `1`; prefix attention `P*(4e*rank + e)`. Valid hybrid variants in GPU1: `h_e36_H40_2L72_scan` 63,759; `h_e36_H44_1L192_scan` 63,771; `h_e36_H36_2L88_scan` 64,151; `h_e40_H32_2L72_h4_noscan` 63,523; `h_e32_H40_3L64_scan` 62,931; `h_e24_H48_3L176_scan` 63,843; `h_e28_H40_3L120_scan` 63,187. **Over-budget diagnostic only:** snapshot variant `h_e36_H40_2L104_noscan` is **64,363** params (+47 over the 64,316 matched budget) and must not be reported as matched-budget evidence; local `kaggle/gpu_hybrid_body.py` now uses `h_e36_H40_2L100_noscan` (64,071) and asserts `params <= 64,316` before every variant run.
 - Status: queued at the time of writing; results pending, pull to `results/hybrid_gpu1/`. Hybrid evidence remains unconstrained only; no G4 claim is made.
+
+
+### 14.3 GPU hybrid diagnostic results (`voidmaster000/iecnn-v0-hybrid-gpu1`)
+- T4, 5,000 steps, batch 32, seed 0, 256 eval blocks, same protocol/UBM/slices/fingerprint (`20486802…`), test never read; 8 hybrid variants + strict reference + matched baseline; total kernel **3,028.1 s**; all runs completed 5,000 steps.
+- Results (bpb, params, unary bpb, train elapsed s, settle, acc):
+
+| Variant | bpb | params | unary | train s | settle | acc |
+|---|---:|---:|---:|---:|---:|---:|
+| `h_e36_H40_2L104_noscan` (**over budget**) | 2.9593 | 64,363 | 4.2797 | 255.0 | 1.000 | 0.131 |
+| matched baseline | 2.9718 | 64,316 | — | 37.6 | — | 0.261 |
+| `h_e36_H36_2L88_scan` | 2.9816 | 64,151 | 4.2726 | 311.2 | 0.999 | 0.130 |
+| `h_e36_H44_1L192_scan` | 3.0005 | 63,771 | 4.2850 | 290.0 | 0.998 | 0.119 |
+| `h_e32_H40_3L64_scan` | 3.0140 | 62,931 | 4.2918 | 318.1 | 0.999 | 0.120 |
+| `h_e36_H40_2L72_scan` | 3.0189 | 63,759 | 4.2502 | 310.0 | 0.999 | 0.114 |
+| `h_e24_H48_3L176_scan` | 3.0251 | 63,843 | 4.3188 | 312.5 | 0.979 | 0.116 |
+| `h_e40_H32_2L72_h4_noscan` | 3.0386 | 63,523 | 4.2968 | 256.1 | 0.996 | 0.129 |
+| `h_e28_H40_3L120_scan` | 3.0421 | 63,187 | 4.2937 | 322.9 | 0.968 | 0.104 |
+| `z_strict_ref` | 3.2123 | 62,834 | 4.2285 | 299.1 | 1.000 | 0.106 |
+
+- Exact parameter accounting: `h_e36_H40_2L104_noscan` is 64,363 (+47 over 64,316) and excluded from matched-budget evidence; corrected `ff=103` is 64,217 and `ff=100` is 63,779 (earlier 64,071 note was arithmetic error).
+- `chain_attn` residual improves strict single-dot chain by ~0.19–0.25 bpb at equal steps; best within-budget hybrid 2.9816 is 0.0098 above baseline anchor 2.9718. Hybrid train wall time 255–323 s vs baseline 37.6 s (compute not matched yet). Single-dot, seed 0 only; no multi-dot specialisation or mechanism ablations yet. **Unconstrained experiment-branch evidence only; G4 not passed.**

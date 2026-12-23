@@ -1,0 +1,167 @@
+{
+  "config_path": "/tmp/iecnn_work/enwik8_gpu_hybrid/configs/diag_h_e28_H40_3L120_scan.json",
+  "model_config": {
+    "num_dots": 1,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 4,
+    "embed_dim": 28,
+    "hidden_dim": 40,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0,
+    "joint_mode": "chain",
+    "chain_lags": 0,
+    "chain_recurrent": false,
+    "chain_attn": true,
+    "chain_attn_layers": 3,
+    "chain_attn_heads": 2,
+    "chain_attn_ff": 120,
+    "prefix_recurrent": true,
+    "prefix_scan_hidden": 28,
+    "focus_dim": 0
+  },
+  "loss_config": {
+    "claim": 0.25,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 5000,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "max_seconds": 450.0,
+    "batch_size": 32,
+    "lr": 0.003,
+    "warmup": 100,
+    "seed": 0,
+    "device": "cuda",
+    "device_type": "cuda",
+    "eval_every": 500,
+    "eval_blocks": 256
+  },
+  "vocab_size": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "params": 63187,
+  "best_bpb": 3.0421164497859574,
+  "best_step": 5000,
+  "best_metrics": {
+    "bpb": 3.0421164497859574,
+    "unary_bpb": 4.293701258393439,
+    "bits_per_token": 4.099727246781857,
+    "unary_bits_per_token": 5.786433336506783,
+    "accuracy": 0.103515625,
+    "settle_rate": 0.9677734375,
+    "mean_rounds": 3.9765625,
+    "claims_per_block_per_dot": [
+      15.15234375
+    ],
+    "claim_accuracy_by_dot": [
+      0.07192575186491013
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.021338362246751785
+    ],
+    "per_spot_nll": [
+      2.8570868968963623,
+      2.911341667175293,
+      2.7700958251953125,
+      2.8283324241638184
+    ],
+    "per_spot_unary_nll": [
+      3.783412218093872,
+      4.032290458679199,
+      4.0507307052612305,
+      4.176966667175293
+    ],
+    "per_spot_bpb": [
+      3.0235177792852497,
+      3.054675044048875,
+      2.9568765852829584,
+      3.1369003530198496
+    ],
+    "per_spot_unary_bpb": [
+      4.003803356558115,
+      4.23081123502572,
+      4.323861530973988,
+      4.6326690953550385
+    ],
+    "mean_belief_entropy": 4.006685256958008,
+    "mean_belief_maxprob": 0.09698325395584106,
+    "per_spot_belief_entropy": [
+      3.9229044914245605,
+      3.9863858222961426,
+      4.041724681854248,
+      4.075727939605713
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "last_metrics": {
+    "bpb": 3.0421164497859574,
+    "unary_bpb": 4.293701258393439,
+    "bits_per_token": 4.099727246781857,
+    "unary_bits_per_token": 5.786433336506783,
+    "accuracy": 0.103515625,
+    "settle_rate": 0.9677734375,
+    "mean_rounds": 3.9765625,
+    "claims_per_block_per_dot": [
+      15.15234375
+    ],
+    "claim_accuracy_by_dot": [
+      0.07192575186491013
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.021338362246751785
+    ],
+    "per_spot_nll": [
+      2.8570868968963623,
+      2.911341667175293,
+      2.7700958251953125,
+      2.8283324241638184
+    ],
+    "per_spot_unary_nll": [
+      3.783412218093872,
+      4.032290458679199,
+      4.0507307052612305,
+      4.176966667175293
+    ],
+    "per_spot_bpb": [
+      3.0235177792852497,
+      3.054675044048875,
+      2.9568765852829584,
+      3.1369003530198496
+    ],
+    "per_spot_unary_bpb": [
+      4.003803356558115,
+      4.23081123502572,
+      4.323861530973988,
+      4.6326690953550385
+    ],
+    "mean_belief_entropy": 4.006685256958008,
+    "mean_belief_maxprob": 0.09698325395584106,
+    "per_spot_belief_entropy": [
+      3.9229044914245605,
+      3.9863858222961426,
+      4.041724681854248,
+      4.075727939605713
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "train_elapsed_sec": 320.20386123657227,
+  "steps_per_sec": 15.615052175482393,
+  "elapsed_sec": 322.8627495765686,
+  "checkpoint": "/tmp/iecnn_work/enwik8_gpu_hybrid/runs/h_e28_H40_3L120_scan.pt",
+  "best_checkpoint": "/tmp/iecnn_work/enwik8_gpu_hybrid/runs/h_e28_H40_3L120_scan.best.pt",
+  "samples_path": "/tmp/iecnn_work/enwik8_gpu_hybrid/runs/h_e28_H40_3L120_scan.samples.json"
+}
