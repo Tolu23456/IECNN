@@ -53,6 +53,20 @@ are never strict-G4 evidence and never modify `main`.
   elapsed 255–323 s vs baseline 37.6 s (compute not yet matched); seed-0
   diagnostic only, no multi-dot/ablation evidence yet.
 
+
+- GPU diagnostic `voidmaster000/iecnn-v0-hybrid-gpu2` pushed/queued (kernel id
+  154452491; T4, 5,000 steps, batch 32, seed 0, 256 eval blocks, same
+  enwik8 UBM/slices/fingerprint, test never read; env `DIAG_TOTAL_SECONDS=5400`,
+  `DIAG_VARIANT_SECONDS=450`). 12 matched-budget variants + matched baseline,
+  all prevalidated `<= 64,316` params against the corrected analytic count
+  formula (verified exact against GPU1). Variants: `m103_base` (64,217),
+  `m103_g0`, `m103_nobias` (ff107, 64,227), `m103_pa8` (64,237),
+  `m_e36H36_ff116` (64,315), `m_N2_e24H24_perdot` (64,227),
+  `m_N2_e36H40_shared` (64,217), `m103_r1` (64,109), `m103_plain`,
+  `m103_sum` (61,337 ablation), `m103_claim0`, `m_noattn_H89` (64,208);
+  baseline d38/h2/L2/ff200 (64,316). Results pending; pull to
+  `results/hybrid_gpu2/`. Unconstrained evidence only.
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,

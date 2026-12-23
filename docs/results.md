@@ -333,3 +333,16 @@ Per `AGENTS.md`, all work here is isolated on branch `experiments/unconstrained-
 
 - Exact parameter accounting: `h_e36_H40_2L104_noscan` is 64,363 (+47 over 64,316) and excluded from matched-budget evidence; corrected `ff=103` is 64,217 and `ff=100` is 63,779 (earlier 64,071 note was arithmetic error).
 - `chain_attn` residual improves strict single-dot chain by ~0.19–0.25 bpb at equal steps; best within-budget hybrid 2.9816 is 0.0098 above baseline anchor 2.9718. Hybrid train wall time 255–323 s vs baseline 37.6 s (compute not matched yet). Single-dot, seed 0 only; no multi-dot specialisation or mechanism ablations yet. **Unconstrained experiment-branch evidence only; G4 not passed.**
+
+### 14.4 GPU hybrid GPU2 diagnostic launched (`voidmaster000/iecnn-v0-hybrid-gpu2`)
+- T4, 5,000 steps, batch 32, seed 0, 256 eval blocks, same enwik8 200 KB train-only UBM (vocab 543, fingerprint `20486802…`), 10 MB train / 500 KB val slices, test never read, `claim=0.25` except `m103_claim0`; kernel id 154452491, env `DIAG_TOTAL_SECONDS=5400`, `DIAG_VARIANT_SECONDS=450`; pushed/queued at time of writing.
+- 12 matched-budget variants + matched baseline (d38/h2/L2/ff200, 64,316, anchor 2.9718). Corrected per-layer chain-attention cost `4e^2 + 2e*ff + 2e + (5e+ff if bias else 0)` verified exactly against all GPU1 metrics; prevalidation asserts `params <= 64,316` before training:
+  - `m103_base` e36/H40/2L/ff103/noscan (64,217; corrected matched-budget top split)
+  - `m103_g0` gate init 0 (64,217); `m103_nobias` bias off + ff107 (64,227)
+  - `m103_pa8` prefix attention rank 8/heads 2/bidir + ff95 (64,237)
+  - `m_e36H36_ff116` H36/ff116 (64,315)
+  - `m_N2_e24H24_perdot` two dots/m2/e24/H24/ff179 + per-dot attention (64,227)
+  - `m_N2_e36H40_shared` two dots/m2/shared weights (64,217)
+  - `m103_r1` max_rounds=1 (64,109); `m103_plain` merge_mode=plain_average (64,217); `m103_sum` prefix_mode=sum (61,337 ablation, fewer params); `m103_claim0` loss claim=0 (64,217)
+  - `m_noattn_H89` chain_attn off, chain_lags=1, H=89 (64,208) matched-budget no-attention control.
+- Purpose: confirm whether `m103_base` beats the matched baseline at the matched budget, measure dot-specialisation telemetry on the multi-dot variants, and quantify contribution of rounds/settlement merge/prefix summary/claim loss/attention/dot weight sharing. Local `pytest -q`: 45 passed, 24 skipped; `py_compile` clean. Results pending pull to `results/hybrid_gpu2/`; evidence remains unconstrained only, no G4 claim.

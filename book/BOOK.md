@@ -77,8 +77,8 @@ silently rewritten; corrections are recorded as later entries.
 
 | Field | Value |
 |---|---|
-| Current iteration | **003 complete** |
-| Next iteration | 004 |
+| Current iteration | **004 running (GPU2 queued)** |
+| Next iteration | 005 |
 | Target span | 001 → 1000 |
 | Best unconstrained hybrid at matched budget | `h_e36_H36_2L88_scan` 2.9816 bpb (64,151 params, 5k seed 0; baseline 2.9718) — seed-0 diagnostic only |
 | Best hybrid (over-budget, excluded) | `h_e36_H40_2L104_noscan` 2.9593 bpb (64,363 params, +47 over budget) — diagnostic only |
@@ -86,7 +86,7 @@ silently rewritten; corrections are recorded as later entries.
 | Matched baseline anchor | 2.9718 bpb (5k seed 0; 3-seed mean 2.9878) |
 | Protected `main` | `b7d4f02` / tag `g4-stable` — untouched |
 | Latest CPU torch validation | `hybrid-cpu7`: 69 passed, 3 warnings (`results/hybrid_cpu7/`) |
-| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu1` complete (3,028 s wall; 8 hybrids + strict + baseline; `results/hybrid_gpu1/`) |
+| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu2` pushed/queued (T4, 5k, 12 matched-budget hybrids + baseline; kernel id 154452491) — results pending |
 
 ---
 
@@ -218,3 +218,63 @@ silently rewritten; corrections are recorded as later entries.
   mechanism; run GPU2 with corrected `ff=103`, capacity/gate/head/prefix-attn
   variants, a multi-dot per-dot-attention variant, and matched-budget hybrid
   ablations. All results remain experiment-branch evidence only.
+
+
+### Iteration 004 — GPU2 corrected hybrid diagnostic: design, budget audit and launch
+- **Date:** 2026-12-23 19:26 UTC
+- **Type:** GPU experiment design + launch (unconstrained experiment branch)
+- **Status:** running (kernel queued)
+- **Hypothesis / purpose:** test the corrected matched-budget top split
+  (`e36/H40/2L/ff103/noscan`, 64,217 params) against the matched baseline
+  anchor 2.9718 bpb; probe attention gate/bias/prefix-attention allocation;
+  add a two-dot per-dot-attention variant for dot specialisation; and measure
+  matched-budget ablations of rounds/settlement merge/prefix summary/claim
+  loss plus a matched-budget no-attention wide-hidden control and a
+  shared-dot control.
+- **Change:**
+  - Finalized `kaggle/gpu_hybrid2_body.py` (committed `9216c77`) with
+    12 variants + matched baseline; removed duplicate `want` filter;
+    default caps `DIAG_TOTAL_SECONDS=5400`, `DIAG_VARIANT_SECONDS=450`.
+  - **Budget audit caught before launch:** the analytic attention-block
+    formula initially omitted the two RMSNorm weight vectors when
+    `chain_attn_bias=False`; corrected per-layer cost is
+    `4e^2 + 2e*ff + 2e + (5e+ff if bias else 0)`. Thus
+    `m103_nobias` with `ff=108` would have been 64,371 params (+55 over
+    budget); changed to `ff=107` = 64,227 params. The corrected formula was
+    verified against all nine GPU1 exact parameter counts (8 hybrids +
+    strict reference), matching exactly.
+  - Kernel `voidmaster000/iecnn-v0-hybrid-gpu2` pushed (kernel id
+    154452491, T4, dataset `nightfury1103/enwik8`, env `DIAG_STEPS=5000`,
+    `DIAG_EVAL_BLOCKS=256`, `DIAG_VARIANT_SECONDS=450`,
+    `DIAG_TOTAL_SECONDS=5400`); status queued. Bundle from commit `9216c77`
+    (includes dot-specialisation telemetry + per-dot attention code).
+- **Evidence:**
+  - Local checks: `py_compile` clean; `python3 -m pytest -q` → **45 passed,
+    24 skipped**.
+  - Variant exact parameter counts (all prevalidated in-kernel by
+    instantiating `IECNNConfig`/`IECNN` and asserting `<= 64,316`):
+
+    | Variant | Key override | Params |
+    |---|---|---:|
+    | `m103_base` | e36/H40/2L/ff103, noscan, off1 | 64,217 |
+    | `m103_g0` | `chain_attn_gate_init=0` | 64,217 |
+    | `m103_nobias` | `chain_attn_bias=False, ff=107` | 64,227 |
+    | `m103_pa8` | `prefix_attn=True, rank=8, heads=2, ff=95` | 64,237 |
+    | `m_e36H36_ff116` | H36, ff116 | 64,315 |
+    | `m_N2_e24H24_perdot` | N2, m2, e24, H24, ff179, per-dot attention | 64,227 |
+    | `m_N2_e36H40_shared` | N2, m2, `share_dot_weights=True` | 64,217 |
+    | `m103_r1` | `max_rounds=1` | 64,109 |
+    | `m103_plain` | `merge_mode=plain_average` | 64,217 |
+    | `m103_sum` | `prefix_mode=sum` (ablation; fewer params) | 61,337 |
+    | `m103_claim0` | loss `claim=0.0` | 64,217 |
+    | `m_noattn_H89` | `chain_attn=False, chain_lags=1, H=89` | 64,208 |
+    | matched baseline | d38/h2/L2/ff200 | 64,316 |
+  - Same protocol as GPU1: enwik8 200 KB train-only UBM (vocab 543,
+    fingerprint `20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229`),
+    10 MB train / 500 KB val slices, test never read, batch 32, seed 0,
+    5,000 steps, 256 eval blocks, `claim=0.25` (except `m103_claim0`).
+- **Verdict / next:** wait for GPU2, pull to `results/hybrid_gpu2/`, record
+  all variants + baseline anchor in iteration 005. Over-budget variants
+  (none in this batch) remain excluded; results remain unconstrained
+  experiment-branch evidence only, with equal-compute fairness still to be
+  addressed.
