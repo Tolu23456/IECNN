@@ -98,43 +98,27 @@ class IECNNConfig:
     stable_rounds: int = 2
     seed: int = 0
     prefix_mode: str = "tagged"        # "tagged" order-aware or "sum" legacy ablation
-    prefix_recent: int = 2             # recent tagged phi vectors after the fold (2 = last+prev)
     merge_mode: str = "settlement"     # "settlement" or ablation "plain_average"
     share_dot_weights: bool = False    # diagnostic ablation only
     extra_write_threshold: float = 0.0  # voluntary extra claims need bid >= threshold
-    read_temperature: float = 1.0      # <1 sharpens beliefs used for spot reads
-    output_bias: bool = False          # per-dot vocabulary bias on q logits
-    readout_skip: bool = False         # direct linear prefix->dot-claim readout skip
-    prefix_lags: int = 0               # local lagged-token transforms in tagged phi
-    prefix_conv_layers: int = 0        # extra causal conv layers after tagged phi
-    prefix_conv_kernel: int = 3        # kernel size of extra causal conv layers
-    prefix_conv_bidir: bool = False    # mix both prefix directions (prefix is fully known)
-    prefix_pair_rank: int = 0          # low-rank projected token-pair pooling (0 disables)
-    prefix_pair_out: int = 8           # output width appended for paired prefix features
-    joint_mode: str = "factorized"     # "factorized", "mrf" or "chain" block joint readout
+    joint_mode: str = "factorized"     # "factorized" or "chain" block joint readout
     chain_lags: int = 1                # previous block spots used by causal chain readout
-    pair_per_dot: bool = False         # per-dot private pair maps averaged in joint logits
     chain_recurrent: bool = False      # causal bounded state over previous tokens in chain readout
     chain_hidden: int = 0              # recurrent chain state width (0 = embed_dim)
     prefix_recurrent: bool = False     # causal bounded scan over prefix token embeddings
     prefix_scan_hidden: int = 0        # prefix scan state width (0 = embed_dim)
     prefix_scan_init_scale: float = 0.5  # init gain for prefix scan recurrence matrix
     chain_rec_init_scale: float = 0.5  # init gain for chain recurrence matrix
-    chain_unary_scale: float = 1.0     # scale on per-spot unary logp inside chain conditionals
-    chain_ctx_every_step: bool = False  # re-inject prefix projection each chain step
-    chain_prefix_residual: bool = False  # add prefix-state chain residual at every spot
     chain_prefix_step: bool = False    # advance chain state with last prefix token before spot 0
-    chain_context: bool = False        # prefix-conditioned low-rank chain transitions
-    chain_context_rank: int = 8        # rank of prefix x previous-token interaction
 
     @property
     def prefix_dim(self) -> int:
         if self.prefix_mode == "tagged":
-            dim = (1 + self.prefix_recent) * self.embed_dim
+            # fold + last + previous valid tagged prefix vectors, optionally
+            # followed by the prefix-scan state.
+            dim = 3 * self.embed_dim
             if self.prefix_recurrent:
                 dim += self.embed_dim
-            if self.prefix_pair_rank > 0:
-                dim += self.prefix_pair_out
             return dim
         return self.embed_dim
 
@@ -156,41 +140,13 @@ class IECNNConfig:
         if self.vocab_size < 1:
             raise ValueError("vocab_size must be >= 1")
         for name in ("num_dots", "block_size", "prefix_window", "max_rounds",
-                     "writes_per_dot", "embed_dim", "hidden_dim", "stable_rounds",
-                     "prefix_recent"):
+                     "writes_per_dot", "embed_dim", "hidden_dim", "stable_rounds"):
             if getattr(self, name) < 1:
                 raise ValueError(f"{name} must be >= 1")
-        if self.prefix_mode == "tagged" and self.prefix_recent > self.prefix_window:
-            raise ValueError("prefix_recent must be <= prefix_window")
         if self.focus_dim < -1:
             raise ValueError("focus_dim must be -1 or >= 0")
-        if self.prefix_lags < 0:
-            raise ValueError("prefix_lags must be >= 0")
-        if self.prefix_lags >= self.prefix_window:
-            raise ValueError("prefix_lags must be < prefix_window")
-        if self.prefix_lags > 0 and self.prefix_mode != "tagged":
-            raise ValueError("prefix_lags requires prefix_mode='tagged'")
-        if self.prefix_conv_layers < 0:
-            raise ValueError("prefix_conv_layers must be >= 0")
-        if self.prefix_conv_kernel < 1:
-            raise ValueError("prefix_conv_kernel must be >= 1")
-        if self.prefix_conv_layers > 0 and self.prefix_mode != "tagged":
-            raise ValueError("prefix_conv_layers requires prefix_mode='tagged'")
-        if self.prefix_conv_layers > 0 and self.prefix_conv_kernel > self.prefix_window:
-            raise ValueError("prefix_conv_kernel must be <= prefix_window")
-        if self.prefix_conv_bidir and self.prefix_conv_layers == 0:
-            raise ValueError("prefix_conv_bidir requires prefix_conv_layers > 0")
-        if self.prefix_pair_rank < 0:
-            raise ValueError("prefix_pair_rank must be >= 0")
-        if self.prefix_pair_rank > 0:
-            if self.prefix_pair_out < 1:
-                raise ValueError("prefix_pair_out must be >= 1")
-            if self.prefix_mode != "tagged":
-                raise ValueError("prefix_pair_rank requires prefix_mode='tagged'")
         if self.num_dots * self.writes_per_dot < self.block_size:
             raise ValueError("coverage requires num_dots * writes_per_dot >= block_size")
-        if not math.isfinite(float(self.read_temperature)) or self.read_temperature <= 0.0:
-            raise ValueError("read_temperature must be finite and > 0")
         for name in ("support_threshold", "conflict_threshold", "change_threshold"):
             val = getattr(self, name)
             if not 0.0 <= val <= 1.0:
@@ -201,13 +157,12 @@ class IECNNConfig:
             raise ValueError("prefix_mode must be 'tagged' or 'sum'")
         if self.merge_mode not in ("settlement", "plain_average"):
             raise ValueError("merge_mode must be 'settlement' or 'plain_average'")
-        if self.joint_mode not in ("factorized", "mrf", "chain"):
-            raise ValueError("joint_mode must be 'factorized', 'mrf' or 'chain'")
+        if self.joint_mode not in ("factorized", "chain"):
+            raise ValueError("joint_mode must be 'factorized' or 'chain'")
         if self.chain_lags < 0:
             raise ValueError("chain_lags must be >= 0")
-        if (self.chain_lags == 0 and not self.chain_recurrent
-                and not self.chain_context):
-            raise ValueError("chain_lags=0 requires chain_recurrent or chain_context")
+        if self.chain_lags == 0 and not self.chain_recurrent:
+            raise ValueError("chain_lags=0 requires chain_recurrent")
         if (self.joint_mode == "chain" and self.block_size > 1
                 and self.chain_lags >= self.block_size):
             raise ValueError("chain_lags must be < block_size in chain mode")
@@ -229,19 +184,8 @@ class IECNNConfig:
         if (not math.isfinite(float(self.chain_rec_init_scale))
                 or self.chain_rec_init_scale < 0.0):
             raise ValueError("chain_rec_init_scale must be finite and >= 0")
-        if (not math.isfinite(float(self.chain_unary_scale))
-                or self.chain_unary_scale <= 0.0):
-            raise ValueError("chain_unary_scale must be finite and > 0")
-        if self.chain_ctx_every_step and not self.chain_recurrent:
-            raise ValueError("chain_ctx_every_step requires chain_recurrent=True")
-        if self.chain_prefix_residual and not self.chain_recurrent:
-            raise ValueError("chain_prefix_residual requires chain_recurrent=True")
         if self.chain_prefix_step and not self.chain_recurrent:
             raise ValueError("chain_prefix_step requires chain_recurrent=True")
-        if self.chain_context and self.joint_mode != "chain":
-            raise ValueError("chain_context requires joint_mode='chain'")
-        if self.chain_context_rank < 1:
-            raise ValueError("chain_context_rank must be >= 1")
 
 
 class IECNN(nn.Module):
@@ -263,29 +207,6 @@ class IECNN(nn.Module):
         # P=1 is only used by the shared-dot diagnostic ablation.
         self.E = randn(P, V, e, scale=0.3)
         self.prefix_tags = randn(P, W, e, scale=0.1)
-        self.prefix_lag_w = (
-            randn(P, cfg.prefix_lags, e, e, scale=0.5 / math.sqrt(e))
-            if cfg.prefix_lags > 0 else None
-        )
-        self.prefix_conv_w = (
-            randn(P, cfg.prefix_conv_layers, cfg.prefix_conv_kernel, e, e,
-                  scale=0.5 / math.sqrt(max(1, e * cfg.prefix_conv_kernel)))
-            if cfg.prefix_conv_layers > 0 else None
-        )
-        if cfg.prefix_pair_rank > 0:
-            q = cfg.prefix_pair_rank
-            self.prefix_pair_a = randn(
-                P, e, q, scale=0.5 / math.sqrt(max(1, e))
-            )
-            self.prefix_pair_b = randn(
-                P, q * q, cfg.prefix_pair_out,
-                scale=0.5 / math.sqrt(max(1, q * q)),
-            )
-            self.prefix_pair_bias = nn.Parameter(torch.zeros(P, cfg.prefix_pair_out))
-        else:
-            self.prefix_pair_a = None
-            self.prefix_pair_b = None
-            self.prefix_pair_bias = None
         if cfg.prefix_recurrent:
             hp = cfg.prefix_scan_hidden if cfg.prefix_scan_hidden > 0 else e
             self.prefix_scan_A = randn(
@@ -321,33 +242,14 @@ class IECNN(nn.Module):
             self.B = None
             self.C = None
             self.b_focus = None
-        self.b_out = (
-            nn.Parameter(torch.zeros(P, V)) if cfg.output_bias else None
-        )
-        self.W_skip = (
-            nn.Parameter(torch.zeros(P, e, cfg.prefix_dim + e))
-            if cfg.readout_skip else None
-        )
-        # Pairwise chain joint block readouts (joint_mode="mrf" or "chain").
-        # The pair table is the mean of the dots' private symbol tables; only
-        # the tiny boundary maps add parameters. Zero init makes the initial
-        # joint equal the product of spot beliefs, then pair statistics are
-        # learned. `mrf` uses undirected pair potentials with exact global Z;
-        # `chain` uses causal conditional normalization p(y_s | y_{s-1}, x).
-        if cfg.joint_mode == "mrf":
-            if K > 1:
-                shape = ((N, K - 1, e, e) if cfg.pair_per_dot
-                         else (K - 1, e, e))
-                self.pair_maps = nn.Parameter(torch.zeros(*shape))
-            else:
-                self.pair_maps = None
-        elif cfg.joint_mode == "chain":
-            if K > 1 and cfg.chain_lags > 0:
-                shape = ((N, K - 1, cfg.chain_lags, e, e) if cfg.pair_per_dot
-                         else (K - 1, cfg.chain_lags, e, e))
-                self.pair_maps = nn.Parameter(torch.zeros(*shape))
-            else:
-                self.pair_maps = None
+        # Pairwise causal chain joint block readout. The pair table is the
+        # mean of the dots' private symbol tables; only the tiny boundary maps
+        # add parameters. Zero init makes the initial chain equal the product
+        # of spot beliefs, then pair statistics are learned.
+        if cfg.joint_mode == "chain" and K > 1 and cfg.chain_lags > 0:
+            self.pair_maps = nn.Parameter(
+                torch.zeros(K - 1, cfg.chain_lags, e, e)
+            )
         else:
             self.pair_maps = None
         # Optional causal recurrent state carried across the K-1 target-token
@@ -372,30 +274,6 @@ class IECNN(nn.Module):
             self.chain_C = None
             self.chain_b = None
             self.chain_ctx = None
-        # Prefix-conditioned low-rank interaction between earlier target
-        # tokens and the known prefix. For spot s and lag l, the previous
-        # token embedding is projected with a dot-private map, multiplied by
-        # a bounded prefix feature, and mapped back into an embedding-space
-        # logit residual. The zero-initialized output map keeps the initial
-        # law identical to the plain chain conditional; forward uses only the
-        # prefix, while targets only select earlier tokens in loss/decode.
-        if cfg.joint_mode == "chain" and cfg.chain_context and K > 1:
-            r = cfg.chain_context_rank
-            ctx_lags = max(1, cfg.chain_lags)
-            self.chain_cond_a = randn(
-                P, r, cfg.prefix_dim,
-                scale=1.0 / math.sqrt(max(1, cfg.prefix_dim)),
-            )
-            self.chain_cond_b = randn(
-                P, r, e, scale=1.0 / math.sqrt(max(1, e))
-            )
-            self.chain_cond_c = nn.Parameter(
-                torch.zeros(P, K - 1, ctx_lags, r, e)
-            )
-        else:
-            self.chain_cond_a = None
-            self.chain_cond_b = None
-            self.chain_cond_c = None
 
     def forward(
         self,
@@ -432,34 +310,6 @@ class IECNN(nn.Module):
         shared = cfg.share_dot_weights
         E = self.E.expand(N, V, e) if shared else self.E
         prefix_tags = self.prefix_tags.expand(N, W, e) if shared else self.prefix_tags
-        prefix_lag_w = None
-        if self.prefix_lag_w is not None:
-            prefix_lag_w = (
-                self.prefix_lag_w.expand(N, cfg.prefix_lags, e, e)
-                if shared else self.prefix_lag_w
-            )
-        prefix_conv_w = None
-        if self.prefix_conv_w is not None:
-            prefix_conv_w = (
-                self.prefix_conv_w.expand(
-                    N, cfg.prefix_conv_layers, cfg.prefix_conv_kernel, e, e
-                ) if shared else self.prefix_conv_w
-            )
-        prefix_pair_a = prefix_pair_b = prefix_pair_bias = None
-        if self.prefix_pair_a is not None:
-            q_pair = cfg.prefix_pair_rank
-            prefix_pair_a = (
-                self.prefix_pair_a.expand(N, e, q_pair)
-                if shared else self.prefix_pair_a
-            )
-            prefix_pair_b = (
-                self.prefix_pair_b.expand(N, q_pair * q_pair, cfg.prefix_pair_out)
-                if shared else self.prefix_pair_b
-            )
-            prefix_pair_bias = (
-                self.prefix_pair_bias.expand(N, cfg.prefix_pair_out)
-                if shared else self.prefix_pair_bias
-            )
         prefix_scan_A = prefix_scan_B = prefix_scan_b = prefix_scan_out = None
         if self.prefix_scan_A is not None:
             hp = self.prefix_scan_A.shape[1]
@@ -493,86 +343,19 @@ class IECNN(nn.Module):
             Bmat = self.B.expand(N, F, e) if shared else self.B
             C = self.C.expand(N, F, e) if shared else self.C
             b_focus = self.b_focus.expand(N, F) if shared else self.b_focus
-        b_out = None
-        if self.b_out is not None:
-            b_out = self.b_out.expand(N, V) if shared else self.b_out
-        W_skip = None
-        if self.W_skip is not None:
-            W_skip = (
-                self.W_skip.expand(N, e, cfg.prefix_dim + e)
-                if shared else self.W_skip
-            )
-        chain_cond_a = chain_cond_b = chain_cond_c = None
-        if self.chain_cond_a is not None:
-            r = self.chain_cond_a.shape[1]
-            chain_cond_a = (
-                self.chain_cond_a.expand(N, r, cfg.prefix_dim)
-                if shared else self.chain_cond_a
-            )
-            chain_cond_b = (
-                self.chain_cond_b.expand(N, r, e)
-                if shared else self.chain_cond_b
-            )
-            chain_cond_c = (
-                self.chain_cond_c.expand(N, K - 1, max(1, cfg.chain_lags), r, e)
-                if shared else self.chain_cond_c
-            )
 
         # ---- order-aware prefix summary per dot [B,N,prefix_dim]
         tok_emb = E[:, ids].permute(1, 0, 2, 3)  # [B,N,W,e]
         denom = mask.sum(dim=1).clamp(min=1.0).sqrt().view(B, 1, 1)
         if cfg.prefix_mode == "tagged":
             # Per-position nonlinear tagged features preserve order when pooled.
-            # Optional causal local lag maps form order-sensitive token n-gram
-            # features before the bounded nonlinearity (no token-mixing softmax).
-            pre = tok_emb + prefix_tags.unsqueeze(0)
-            if prefix_lag_w is not None:
-                for lag in range(1, cfg.prefix_lags + 1):
-                    shifted = torch.zeros_like(tok_emb)
-                    shifted[:, :, lag:, :] = tok_emb[:, :, : W - lag, :]
-                    shifted_mask = torch.zeros_like(mask)
-                    shifted_mask[:, lag:] = mask[:, : W - lag]
-                    lagged = torch.einsum(
-                        "bnwe,nfe->bnwf", shifted, prefix_lag_w[:, lag - 1]
-                    )
-                    pre = pre + lagged * shifted_mask[:, None, :, None]
-            phi = torch.tanh(pre) * mask[:, None, :, None]
-            if prefix_conv_w is not None:
-                # Nonlinear causal convolution stack over the per-position
-                # tagged features (no softmax token mixing). Residual updates
-                # preserve the initial phi features while adding local context.
-                for layer_idx in range(cfg.prefix_conv_layers):
-                    acc = torch.zeros_like(phi)
-                    for lag in range(cfg.prefix_conv_kernel):
-                        if lag == 0:
-                            acc = acc + torch.einsum(
-                                "bnwe,nfe->bnwf", phi,
-                                prefix_conv_w[:, layer_idx, lag],
-                            )
-                            continue
-                        src = torch.zeros_like(phi)
-                        src[:, :, lag:, :] = phi[:, :, : W - lag, :]
-                        acc = acc + torch.einsum(
-                            "bnwe,nfe->bnwf", src,
-                            prefix_conv_w[:, layer_idx, lag],
-                        )
-                        if cfg.prefix_conv_bidir:
-                            # Prefix tokens are all known, so layers may mix
-                            # both directions without any target information.
-                            src = torch.zeros_like(phi)
-                            src[:, :, : W - lag, :] = phi[:, :, lag:, :]
-                            acc = acc + torch.einsum(
-                                "bnwe,nfe->bnwf", src,
-                                prefix_conv_w[:, layer_idx, lag],
-                            )
-                    phi = (phi + torch.tanh(acc)) * mask[:, None, :, None]
+            phi = torch.tanh(tok_emb + prefix_tags.unsqueeze(0)) * mask[:, None, :, None]
             fold = torch.tanh(phi.sum(dim=2) / denom)  # [B,N,e]
-            positions = torch.arange(W, device=device).unsqueeze(0).expand(B, W)
             valid = mask > 0.5
             rank = valid.long().cumsum(dim=1)  # valid position count up to j
             length = valid.long().sum(dim=1, keepdim=True)
             recent = []
-            for k in range(cfg.prefix_recent):
+            for k in range(2):
                 # k=0 is the newest valid position, then previous, ...
                 sel = valid & (rank == (length - k))
                 vec = torch.einsum("bw,bnwe->bne", sel.to(dtype), phi)
@@ -599,30 +382,6 @@ class IECNN(nn.Module):
                 else:
                     recent.append(scan_h)
             prefix_repr = torch.cat([fold] + recent, dim=-1)
-            if prefix_pair_a is not None:
-                # Low-rank pooled pairwise interaction between masked
-                # position-tagged prefix features (no query/key weights or
-                # softmax mixing). Order enters through phi and position tags.
-                q_pair = cfg.prefix_pair_rank
-                u_pair = torch.einsum(
-                    "bnwe,neq->bnwq", phi, prefix_pair_a
-                ) * mask[:, None, :, None]
-                s_pair = u_pair.sum(dim=2)  # [B,N,q]
-                cross = (
-                    torch.einsum("bnq,bnr->bnqr", s_pair, s_pair)
-                    - torch.einsum("bnwq,bnwr->bnqr", u_pair, u_pair)
-                )
-                l_sq = mask.sum(dim=1).clamp(min=1.0).view(B, 1, 1, 1) ** 2
-                cross = cross / l_sq
-                pair_feat = torch.tanh(
-                    torch.einsum(
-                        "bnx,nxo->bno",
-                        cross.reshape(B, N, q_pair * q_pair),
-                        prefix_pair_b,
-                    )
-                    + prefix_pair_bias.unsqueeze(0)
-                )
-                prefix_repr = torch.cat([prefix_repr, pair_feat], dim=-1)
         else:
             # Legacy order-blind ablation: positional tags only add a per-length bias.
             tagged = (tok_emb + prefix_tags.unsqueeze(0)) * mask[:, None, :, None]
@@ -649,13 +408,7 @@ class IECNN(nn.Module):
             unresolved_bool = ~settled  # blank and filled-unsettled spots are both refinable
             unresolved = unresolved_bool.to(dtype)
 
-            def read_dist(beliefs: torch.Tensor) -> torch.Tensor:
-                if cfg.read_temperature == 1.0:
-                    return beliefs
-                sharp = beliefs.clamp_min(eps).pow(1.0 / float(cfg.read_temperature))
-                return sharp / sharp.sum(dim=-1, keepdim=True).clamp_min(eps)
-
-            reads = torch.einsum("bkv,nve->bnke", read_dist(p), E)
+            reads = torch.einsum("bkv,nve->bnke", p, E)
             reads = reads * filled.to(dtype)[:, None, :, None]
             status = torch.stack([u, c, settled.to(dtype)], dim=-1)  # [B,K,3]
             left = torch.zeros_like(reads)
@@ -691,20 +444,7 @@ class IECNN(nn.Module):
                 + b_conf.unsqueeze(0).unsqueeze(-1)
             )
             g = torch.matmul(z, W_out.transpose(1, 2).unsqueeze(0))
-            if W_skip is not None:
-                # Direct linear shortcut from the dot's prefix summary and spot
-                # tag to its claim vector g (residual around the tanh cell).
-                suffix = torch.cat(
-                    [
-                        prefix_repr.unsqueeze(2).expand(B, N, K, cfg.prefix_dim),
-                        spot_tags.unsqueeze(0).expand(B, N, K, e),
-                    ],
-                    dim=-1,
-                )
-                g = g + torch.einsum("bnkd,ned->bnke", suffix, W_skip)
             logits = torch.matmul(g, E.transpose(1, 2).unsqueeze(0))
-            if b_out is not None:
-                logits = logits + b_out.unsqueeze(0).unsqueeze(2)
             q = torch.softmax(logits, dim=-1)
 
             # ---- discrete coverage / top-m writes (batched on device)
@@ -774,8 +514,8 @@ class IECNN(nn.Module):
             claim_weighted = claim_vec * claim_w.unsqueeze(-1)
             count = write_mask.sum(dim=2)  # [B,N]
             claim_summary = claim_weighted.sum(dim=2) / count.clamp(min=1.0).unsqueeze(-1)
-            old_read = torch.einsum("bkv,nve->bnke", read_dist(p_prev), E) * filled_prev.to(dtype)[:, None, :, None]
-            new_read = torch.einsum("bkv,nve->bnke", read_dist(p_new), E) * filled_new.to(dtype)[:, None, :, None]
+            old_read = torch.einsum("bkv,nve->bnke", p_prev, E) * filled_prev.to(dtype)[:, None, :, None]
+            new_read = torch.einsum("bkv,nve->bnke", p_new, E) * filled_new.to(dtype)[:, None, :, None]
             draft_change = (new_read - old_read).mean(dim=2)  # [B,N,e]
             if h is not None:
                 h_new = torch.tanh(
@@ -798,67 +538,15 @@ class IECNN(nn.Module):
             )
 
         joint: Optional[dict[str, torch.Tensor]] = None
-        if cfg.joint_mode == "mrf":
+        if cfg.joint_mode == "chain":
             unary_logp = torch.log(p.clamp_min(eps))  # [B,K,V]
-            if K > 1 and self.pair_maps is not None:
-                # Rank-e bilinear pair potential from the dots' symbol tables.
-                # With pair_per_dot, average N private rank-e potentials, so
-                # the resulting transition can have rank up to N*e.
-                if cfg.pair_per_dot:
-                    e_pair = E  # [N,V,e]
-                    pair_pot = torch.einsum(
-                        "nvi,nsij,nuj->svu", E, self.pair_maps, E
-                    ) / float(N)
-                else:
-                    e_pair = E.mean(dim=0)  # [V,e]
-                    pair_pot = torch.einsum(
-                        "vi,sij,uj->svu", e_pair, self.pair_maps, e_pair
-                    )  # [K-1,V,V] shared across batch
-                logf = unary_logp[:, 0, :]  # [B,V]
-                for s in range(K - 1):
-                    logf = (
-                        torch.logsumexp(
-                            logf.unsqueeze(2) + pair_pot[s].unsqueeze(0), dim=1
-                        )
-                        + unary_logp[:, s + 1, :]
-                    )
-                log_z = torch.logsumexp(logf, dim=-1)  # [B]
-            else:
-                e_pair = E.mean(dim=0)
-                pair_pot = torch.zeros(
-                    (0, V, V), device=device, dtype=dtype
-                )
-                log_z = torch.logsumexp(unary_logp[:, 0, :], dim=-1)
-            joint = {
-                "mode": "mrf",
-                "unary_logp": unary_logp,
-                "e_pair": e_pair,
-                "pair_pot": pair_pot,
-                "pair_maps": self.pair_maps,
-                "pair_per_dot": cfg.pair_per_dot,
-                "log_z": log_z,
-            }
-        elif cfg.joint_mode == "chain":
-            unary_logp = torch.log(p.clamp_min(eps))  # [B,K,V]
-            e_pair = E if cfg.pair_per_dot else E.mean(dim=0)
             joint = {
                 "mode": "chain",
                 "unary_logp": unary_logp,
-                "e_pair": e_pair,
-                "pair_maps": self.pair_maps,
-                "pair_per_dot": cfg.pair_per_dot,
-                "chain_e": E,                 # [N,V,e]
+                "e_pair": E.mean(dim=0),  # [V,e]
+                "chain_e": E,             # [N,V,e]
+                "pair_maps": self.pair_maps,  # [K-1,L,e,e] or None
             }
-            if cfg.chain_context and K > 1:
-                # Prefix-only conditioned feature; no target enters forward.
-                cond_feat = torch.tanh(
-                    torch.einsum("bnf,nrf->bnr", prefix_repr, chain_cond_a)
-                )
-                joint.update({
-                    "chain_cond_feat": cond_feat.permute(1, 0, 2),  # [N,B,r]
-                    "chain_cond_b": chain_cond_b,  # [N,r,e]
-                    "chain_cond_c": chain_cond_c,  # [N,K-1,lags,r,e]
-                })
             if cfg.chain_recurrent and K > 1:
                 chain_A = self.chain_A
                 chain_B = self.chain_B
@@ -880,8 +568,6 @@ class IECNN(nn.Module):
                     "chain_C": chain_C,
                     "chain_b": chain_b,
                     "chain_ctx": chain_ctx,
-                    "chain_ctx_every_step": bool(cfg.chain_ctx_every_step),
-                    "chain_prefix_residual": bool(cfg.chain_prefix_residual),
                     "chain_prefix_step": bool(cfg.chain_prefix_step),
                 })
                 valid_long = (mask > 0.5).long()
@@ -889,8 +575,6 @@ class IECNN(nn.Module):
                 last_pos = (valid_long * pos).max(dim=1).values
                 last_tok = torch.gather(ids, 1, last_pos.unsqueeze(1)).squeeze(1)
                 joint["chain_last_prefix"] = last_tok
-        if cfg.joint_mode == "chain" and joint is not None:
-            joint["chain_unary_scale"] = float(cfg.chain_unary_scale)
 
         return {
             "final_beliefs": p,      # [B,K,V]
@@ -905,56 +589,6 @@ class IECNN(nn.Module):
         }
 
     @staticmethod
-    def _decode_mrf_block(
-        unary_logp: torch.Tensor,
-        pair_pot: torch.Tensor,
-        *,
-        temperature: float,
-        generator: Optional[torch.Generator] = None,
-    ) -> list[int]:
-        """Exact MAP (temp<=0) or forward-message conditional sampling for MRF."""
-        U = unary_logp.detach().to("cpu", dtype=torch.float32)
-        P = pair_pot.detach().to("cpu", dtype=torch.float32)
-        K, V = U.shape
-        if K == 1:
-            if temperature <= 0.0:
-                return [int(U[0].argmax())]
-            probs = torch.softmax(U[0] / float(temperature), dim=-1)
-            return [int(torch.multinomial(probs, 1, generator=generator))]
-        if temperature <= 0.0:
-            # Viterbi MAP over the chain.
-            delta = U[0].clone()
-            back: list[torch.Tensor] = []
-            for s in range(K - 1):
-                scores = delta.unsqueeze(1) + P[s]  # [prev, next]
-                best_val, best_idx = scores.max(dim=0)
-                delta = best_val + U[s + 1]
-                back.append(best_idx)
-            seq = [0] * K
-            seq[K - 1] = int(delta.argmax())
-            for s in range(K - 2, -1, -1):
-                seq[s] = int(back[s][seq[s + 1]])
-            return seq
-        # Tempered joint energy -> sequential conditional sampling using
-        # backward messages (no targets involved).
-        t = float(temperature)
-        Ut, Pt = U / t, P / t
-        back_msg: list[torch.Tensor] = [torch.zeros(V)] * K
-        for s in range(K - 2, -1, -1):
-            back_msg[s] = torch.logsumexp(
-                Pt[s] + (Ut[s + 1] + back_msg[s + 1]).unsqueeze(0), dim=1
-            )
-        probs = torch.softmax(Ut[0] + back_msg[0], dim=-1)
-        y = int(torch.multinomial(probs, 1, generator=generator))
-        seq = [y]
-        for s in range(1, K):
-            logits = Pt[s - 1][y] + Ut[s] + back_msg[s]
-            probs = torch.softmax(logits, dim=-1)
-            y = int(torch.multinomial(probs, 1, generator=generator))
-            seq.append(y)
-        return seq
-
-    @staticmethod
     def _decode_chain_block(
         joint: dict[str, Any],
         *,
@@ -966,16 +600,6 @@ class IECNN(nn.Module):
         E = joint["e_pair"].detach().to("cpu", dtype=torch.float32)
         P = joint.get("pair_maps")
         P = None if P is None else P.detach().to("cpu", dtype=torch.float32)
-        per_dot = bool(joint.get("pair_per_dot", False))
-        cond_c = joint.get("chain_cond_c")
-        cond_on = cond_c is not None
-        cond_b = cond_cpu = cond_feat = None
-        if cond_on:
-            cond_b = joint["chain_cond_b"].detach().to("cpu", dtype=torch.float32)
-            cond_c = cond_c.detach().to("cpu", dtype=torch.float32)
-            cond_feat = joint["chain_cond_feat"][:, 0, :].detach().to(
-                "cpu", dtype=torch.float32
-            )  # [N,r]
         K = int(U.shape[0])
         t = float(temperature)
 
@@ -985,10 +609,7 @@ class IECNN(nn.Module):
             probs = torch.softmax(logits / t, dim=-1)
             return int(torch.multinomial(probs, 1, generator=generator))
 
-        chain_lags = (
-            int(P.shape[2]) if per_dot and P is not None
-            else int(P.shape[1]) if P is not None else 0
-        )
+        chain_lags = int(P.shape[1]) if P is not None else 0
         rec_on = bool(joint.get("chain_recurrent", False))
         rec_state = None
         rec_e = rec_A = rec_B = rec_C = rec_b = None
@@ -1000,77 +621,33 @@ class IECNN(nn.Module):
             rec_b = joint["chain_b"].detach().to("cpu", dtype=torch.float32)
             pref = joint["chain_prefix"][:, 0, :].detach().to("cpu", dtype=torch.float32)
             ctx = joint["chain_ctx"].detach().to("cpu", dtype=torch.float32)
-            ctx_proj = torch.einsum("nd,nrd->nr", pref, ctx)
-            rec_state = torch.tanh(ctx_proj)
-            ctx_every = bool(joint.get("chain_ctx_every_step", False))
-        if cond_on:
-            cond_e = joint["chain_e"].detach().to("cpu", dtype=torch.float32)
-            cond_lags = int(cond_c.shape[2])
-        unary_scale = float(joint.get("chain_unary_scale", 1.0))
-        prefix_res = None
-        if rec_on and bool(joint.get("chain_prefix_residual", False)):
-            q0 = torch.einsum("nr,nre->ne", rec_state, rec_C)
-            prefix_res = torch.einsum("ne,nve->nv", q0, rec_e).mean(dim=0)
-        first_logits = U[0].clone() * unary_scale
-        if prefix_res is not None:
-            first_logits = first_logits + prefix_res
-        if rec_on and bool(joint.get("chain_prefix_step", False)):
-            last_tok = int(joint["chain_last_prefix"][0])
-            prev_emb = rec_e[:, last_tok, :]
-            rec_pre = (
-                torch.einsum("nr,nrs->ns", rec_state, rec_A)
-                + torch.einsum("ne,nes->ns", prev_emb, rec_B)
-                + rec_b
-            )
-            if ctx_every:
-                rec_pre = rec_pre + ctx_proj
-            rec_state = torch.tanh(rec_pre)
-            q = torch.einsum("nr,nre->ne", rec_state, rec_C)
-            first_logits = first_logits + torch.einsum(
-                "ne,nve->nv", q, rec_e
-            ).mean(dim=0)
-        seq = [pick(first_logits)]
-        for s in range(1, K):
-            logits = U[s].clone() * unary_scale
-            if prefix_res is not None:
-                logits = logits + prefix_res
+            rec_state = torch.tanh(torch.einsum("nd,nrd->nr", pref, ctx))
+        seq: list[int] = []
+        for s in range(K):
+            logits = U[s].clone()
             if rec_on:
-                prev_emb = rec_e[:, seq[s - 1], :]  # [N,e]
-                rec_pre = (
-                    torch.einsum("nr,nrs->ns", rec_state, rec_A)
-                    + torch.einsum("ne,nes->ns", prev_emb, rec_B)
-                    + rec_b
-                )
-                if ctx_every:
-                    rec_pre = rec_pre + ctx_proj
-                rec_state = torch.tanh(rec_pre)
-                q = torch.einsum("nr,nre->ne", rec_state, rec_C)
-                logits = logits + torch.einsum("ne,nve->nv", q, rec_e).mean(dim=0)
+                if s == 0:
+                    if bool(joint.get("chain_prefix_step", False)):
+                        last_tok = int(joint["chain_last_prefix"][0])
+                        step_tok = torch.tensor([last_tok], dtype=torch.long)
+                    else:
+                        step_tok = None
+                else:
+                    step_tok = torch.tensor([seq[s - 1]], dtype=torch.long)
+                if step_tok is not None:
+                    prev_emb = rec_e[:, step_tok[0], :]  # [N,e]
+                    rec_pre = (
+                        torch.einsum("nr,nrs->ns", rec_state, rec_A)
+                        + torch.einsum("ne,nes->ns", prev_emb, rec_B)
+                        + rec_b
+                    )
+                    rec_state = torch.tanh(rec_pre)
+                    q = torch.einsum("nr,nre->ne", rec_state, rec_C)
+                    logits = logits + torch.einsum("ne,nve->nv", q, rec_e).mean(dim=0)
             if P is not None:
                 for lag in range(1, min(chain_lags, s) + 1):
-                    if per_dot:
-                        # E [N,V,e], P [N,K-1,lags,e,e]
-                        left = torch.einsum(
-                            "ne,ner->nr", E[:, seq[s - lag], :],
-                            P[:, s - 1, lag - 1],
-                        )
-                        logits = logits + torch.einsum(
-                            "nr,nvr->nv", left, E
-                        ).mean(dim=0)
-                    else:
-                        left = torch.matmul(E[seq[s - lag]], P[s - 1, lag - 1])
-                        logits = logits + torch.matmul(left, E.transpose(0, 1))
-            if cond_on:
-                for lag in range(1, min(cond_lags, s) + 1):
-                    prev_emb = cond_e[:, seq[s - lag], :]  # [N,e]
-                    prev_r = torch.einsum("ne,nre->nr", prev_emb, cond_b)
-                    inter = prev_r * cond_feat
-                    add = torch.einsum(
-                        "nr,nre->ne", inter, cond_c[:, s - 1, lag - 1]
-                    )
-                    logits = logits + torch.einsum(
-                        "ne,nve->nv", add, cond_e
-                    ).mean(dim=0)
+                    left = torch.matmul(E[seq[s - lag]], P[s - 1, lag - 1])
+                    logits = logits + torch.matmul(left, E.transpose(0, 1))
             seq.append(pick(logits))
         return seq
 
@@ -1106,7 +683,7 @@ class IECNN(nn.Module):
         self.eval()
         joint_mode = cfg.joint_mode
         cpu_gen = None
-        if joint_mode in ("mrf", "chain") and temperature > 0.0:
+        if joint_mode == "chain" and temperature > 0.0:
             cpu_gen = torch.Generator()
             cpu_gen.manual_seed(
                 int(generator.initial_seed()) if generator is not None else 0
@@ -1122,21 +699,12 @@ class IECNN(nn.Module):
                 ids = ids_cpu.to(device)
                 mask = mask_cpu.to(device)
                 out = self.forward(ids, mask)
-                if joint_mode in ("mrf", "chain") and out.get("joint") is not None:
-                    joint = out["joint"]
-                    if joint_mode == "mrf":
-                        block = self._decode_mrf_block(
-                            joint["unary_logp"][0],
-                            joint["pair_pot"],
-                            temperature=float(temperature),
-                            generator=cpu_gen if temperature > 0.0 else None,
-                        )
-                    else:
-                        block = self._decode_chain_block(
-                            joint,
-                            temperature=float(temperature),
-                            generator=cpu_gen if temperature > 0.0 else None,
-                        )
+                if joint_mode == "chain" and out.get("joint") is not None:
+                    block = self._decode_chain_block(
+                        out["joint"],
+                        temperature=float(temperature),
+                        generator=cpu_gen if temperature > 0.0 else None,
+                    )
                 elif temperature <= 0.0:
                     beliefs = out["final_beliefs"][0]  # [K,V]
                     block = beliefs.argmax(dim=-1).tolist()

@@ -6,10 +6,21 @@ small JSON records from `/kaggle/working/results`; checkpoints stay on Kaggle.
 
 ## Kernel verification
 
-- `voidmaster000/iecnn-v0-foundation-cpu` (CPU, torch preinstalled):
-  `pytest -q` reported **46 passed, 1 warning** (includes all torch model/loss,
-  ablation, STE-gradient, tiny-batch-overfit and baseline tests).
-  The smoke reference script also passed.
+- **Current cleaned stable G4 tree** — `voidmaster000/iecnn-v0-foundation-cpu29`
+  (CPU, torch 2.11.0+cpu, 2026-12-23): `pytest -q` reported **61 passed,
+  3 warnings** (`results/foundation_cpu29/iecnn-v0-foundation-cpu29.log`).
+  Covers pure-Python plus torch forward/backward, retained chain/prefix
+  recurrence and scan, focus allocation, coverage masks, ablations,
+  STE cost gradient, shared-dot parameter count, tiny-batch overfit, baseline
+  causality/padding, IECNN/baseline generation and the train time-cap +
+  prompt-samples smoke test. The smoke reference and 30-step copy stage-1
+  gate also passed (`STAGE1_DONE`; stage-1 records in the same directory).
+  Local pure-Python: `python3 -m pytest -q` → 40 passed, 21 skipped.
+- Initial foundation kernel `voidmaster000/iecnn-v0-foundation-cpu` (CPU,
+  torch preinstalled) reported 46 passed, 1 warning; later history records
+  below are archived evidence. Historical sections may name mechanisms since
+  removed from stable G4; the documented current surface is `docs/protocol.md`
+  §6 and `AGENTS.md`.
 
 ## Synthetic gates (G3)
 
@@ -146,42 +157,6 @@ protocol.
 - `results/gpu_diag_arch7/` — 5,000-step strict-IECNN shape tweaks around
   `z_base_prefix_step` (`w_step_e40_ch48` 3.2157 best, 63,178 params; no
   variant beat 3.2123). Strict-IECNN plateau at ~3.21-3.26 bpb -> G4 still
-  NOT passed; constraints subsequently removed.
-- `results/foundation_cpu26/` — 73 passed, 2 failed (new attention model
-  tests caught padding+conv leak and a test shape bug).
-- `results/foundation_cpu27/` — **75 passed, 3 warnings**, including
-  `tests/test_attn_model.py` (RoPE/RMSNorm/SwiGLU/QK-norm/prefix-bidir/
-  causal-conv attention LM: leakage, padding, param-count, generation and
-  end-to-end `train_baseline.py` `arch=attn_lm`).
-- `results/foundation_cpu28/` — **75 passed, 3 warnings** current tree
-  (bigram/output_bias/layer_tie + cosine schedule covered).
-- `results/gpu_diag_attn/` — run1 failed after baseline (config-builder bug:
-  `arch` leaked into `AttnLMConfig`); baseline reproduced 2.9718 bpb.
-- `results/gpu_diag_attn2/` — unconstrained attention LM diagnostic (T4, 5k
-  steps, seed 0, baseline anchor + 12 budget-matched attention variants):
-  **`attn_rope_rms` 2.9100 bpb vs matched baseline 2.9718** (-0.0618 bpb,
-  RMSNorm+RoPE+GELU d36/h2/L2/ff231, 64,182 params); LN+RoPE 2.9489,
-  LN+learned 2.9866; SwiGLU/QK-norm/embed-scale/prefix-bidir variants
-  2.976-3.032 at ff~151-158. Full table in `docs/results.md` §14.
-- `results/gpu_diag_attn3/` — attention round 3 (T4, 17 runs, same protocol):
-  3-seed 5k rope_rms mean **2.9281** vs baseline **2.9878** (wins on all
-  seeds); rope_rms 20k **2.5252** vs baseline 20k 2.5935; best 5k shape
-  `d40/h4/L2` 2.8936; ablations learned-pos 2.9847, wd0 2.8945, cosine
-  2.9345, bidir 2.9347, qknorm 2.9429, swiglu 2.9573, embedscale 3.0583.
-  Table in `docs/results.md` §15.
-- `results/gpu_diag_attn4/` — attention round 4 (T4, 13 runs, total kernel
-  1326.0 s): d40/h4/L2 5k 3-seed mean 2.9320 vs baseline 2.9878 (loses seed 1);
-  20k d40/h4 seed0 2.5463 vs baseline seed0 2.5935 (baseline seed1 2.5417,
-  d36/h2 seed0 2.5252); LR 0.003 best, wd0 neutral, other shapes worse.
-  Table in `docs/results.md` §16. Pure-attention sweep saturating; next is
-  unrestricted dot-based IECNN hybrid.
-
-CPU fallback diagnostic records are in `results/cpu_diag3/`,
-`results/cpu_diag4/`, `results/cpu_diag7/`, `results/cpu_diag_rec/`; full
-findings and tables are in `docs/results.md` §7-9 and `.context/decisions.md`.
-
-- `results/gpu_diag_longer20k/` — 20,000-step longer diagnostic (20k steps,
-  batch 32, seed 0, baseline + `y_f0_rec48_pref36` + `y_f0_e40H48`):
-  IECNN best `y_f0_rec48_pref36` **3.0753 bpb** (62,834 params) vs matched
-  baseline **2.5935 bpb** (64,316 params); gap widened to ~0.482 bpb ->
-  longer training alone does not close G4.
+  NOT passed. Stable G4 was subsequently frozen as pure documented IECNN;
+  obsolete non-dot extensions and unconstrained diagnostics were removed from
+  `main` and preserved on separate experiment branches.

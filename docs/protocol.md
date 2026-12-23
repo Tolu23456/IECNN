@@ -36,7 +36,10 @@ Report mean and standard deviation over seeds. Use at least 3 seeds for final co
   3. `no_cost.json`: `lambda_cost = 0`,
   4. `no_bid_loss.json`: `lambda_bid = 0` (no comparative-advantage bid target),
   5. `shared_dots.json`: one parameter set broadcast to all dot slots (diagnostic only; violates the independent-dot design),
-  6. UBM versus atomic-only encoding (`max_compounds = 0`).
+  6. `single_dot.json`: `N = 1`, `m = 4`,
+  7. `voluntary_extras.json`: `m = 2` with `extra_write_threshold = 0.5`,
+  8. `order_blind_prefix.json`: `prefix_mode = "sum"` (permutation-invariant prefix ablation),
+  9. UBM versus atomic-only encoding (`max_compounds = 0`).
 - No old IECNN results are reused as evidence; all comparisons are rerun under this protocol.
 
 ## 5. Gates before scale
@@ -63,12 +66,15 @@ Only after G4 passes: longer runs, larger `N/K/W`, and validation of compute sca
 
 All of the following are configurable, selected on validation only:
 
-- `N` dots, `K` spots per block, `W` prefix window, `m` max writes per dot (`N*m >= K`), `extra_write_threshold` (voluntary extra claims must have bid at least this threshold; default `0`), `prefix_mode` (`"tagged"` order-aware default, `"sum"` legacy order-blind ablation), `prefix_recent` (recent tagged prefix vectors included after the fold; default 2 = last + previous),
-- `Rmax` rounds, dot width `e`, hidden width `H`, `read_temperature` (belief sharpening used only when reading draft beliefs, default 1.0), `output_bias` (per-dot vocabulary bias on claim logits, default false),
+- `N` dots, `K` spots per block, `W` prefix window, `m` max writes per dot (`N*m >= K`), `extra_write_threshold` (voluntary extra claims must have bid at least this threshold; default `0`), `prefix_mode` (`"tagged"` order-aware default with fold/last/prev, `"sum"` legacy order-blind ablation), `prefix_recurrent` (bounded causal prefix scan), `prefix_scan_hidden` (scan state width; `0` = `e`), `prefix_scan_init_scale`,
+- `Rmax` rounds, dot width `e`, hidden width `H`, effective focus width `focus_dim` (`-1` = `H`, `0` disables focus),
+- `joint_mode` (`"factorized"` default block product, `"chain"` causal chain listener), `chain_lags` (pair-map lags; `0` requires the recurrence), `chain_recurrent`, `chain_hidden` (`0` = `e`), `chain_rec_init_scale`, `chain_prefix_step` (advance the chain state with the last prefix token before spot 0),
 - tokenizer target and UBM base-learning parameters,
 - settlement thresholds `theta_u`, `theta_c`, `theta_delta`, `q_req`,
-- loss weights `lambda_claim`, `lambda_conf`, `lambda_bid`, `lambda_cost`, `lambda_proposal` (optional dense unresolved-claim supervision, default 0), `tau`,
+- loss weights `lambda_claim`, `lambda_conf`, `lambda_bid`, `lambda_cost`, `tau`,
 - optimiser learning rate, schedule, batch tokens and seed.
+
+Ablation-only switches (`prefix_mode="sum"`, `merge_mode="plain_average"`, `share_dot_weights`) reuse the same surface and do not add new mechanisms.
 
 ## 7. Reproducibility
 

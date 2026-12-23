@@ -24,7 +24,6 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from iecnn.attn_model import AttnLM, AttnLMConfig  # noqa: E402
 from iecnn.baseline import BaselineTransformer, TransformerConfig, count_parameters  # noqa: E402
 from iecnn.devices import (  # noqa: E402
     clip_grad_norm,
@@ -156,14 +155,9 @@ def train(args: argparse.Namespace) -> None:
         mcfg["context_length"] = window + block - 1
     if int(mcfg["context_length"]) < window + block - 1:
         raise SystemExit("model.context_length must be >= prefix_window + block_size - 1")
-    if arch == "transformer":
-        cfg = TransformerConfig(**mcfg)
-    elif arch == "attn_lm":
-        if "prefix_len" not in mcfg:
-            mcfg["prefix_len"] = window
-        cfg = AttnLMConfig(**mcfg)
-    else:
+    if arch != "transformer":
         raise SystemExit(f"unknown model.arch {arch!r}")
+    cfg = TransformerConfig(**mcfg)
     steps = args.steps if args.steps is not None else int(tr.get("steps", 100))
     batch_size = args.batch_size if args.batch_size is not None else int(tr.get("batch_size", 8))
     lr = args.lr if args.lr is not None else float(tr.get("lr", 1e-3))
@@ -194,9 +188,7 @@ def train(args: argparse.Namespace) -> None:
     val_tokens_t = torch.tensor(val_tokens, dtype=torch.long).to(device)
     n_train_tokens = int(train_tokens_t.numel())
     max_start = n_train_tokens - block + 1
-    model = (
-        AttnLM(cfg) if arch == "attn_lm" else BaselineTransformer(cfg)
-    ).to(device)
+    model = BaselineTransformer(cfg).to(device)
     opt = AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     warm = max(1, warmup)
     decay_steps = max(1, steps - warm)

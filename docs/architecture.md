@@ -2,12 +2,6 @@
 
 IECNN is a population of independent tiny networks (**dots**) that jointly fill and refine a block of future token spots in a shared workspace. It is not a stack of layers and does not use attention, softmax token-mixing, GRU/LSTM, MLP blocks or transformer blocks.
 
-> **Constraint-removal phase note:** the strict bans above define the original
-> IECNN v0 core and all results through `docs/results.md` §12. After those
-> diagnostics plateaued, the bans were lifted; see `docs/attention.md` for the
-> unconstrained attention block LM evaluated on the same matched protocol.
-> Unconstrained results are reported separately and are not strict-IECNN claims.
-
 ## 1. Workspace
 
 - A sequence is a known **prefix** followed by a **block** of `K` blank future spots.
@@ -48,13 +42,29 @@ previous valid positions (in increasing position order). The default
 
 If no prefix token is valid, all three blocks are zero. Per-position `tanh`
 before pooling plus the last/previous vectors preserve token order, unlike a
-single outer sum. The legacy order-blind ablation `prefix_mode = "sum"` uses
-only
+single outer sum. The default summary has dimension `3e`. If `prefix_recurrent=True`, a bounded
+causal scan over the valid prefix positions adds a running perspective. With
+state width `R` (`prefix_scan_hidden > 0`, otherwise `R = e`) and parameters
+`A_scan in R^{R x R}`, `B_scan in R^{e x R}`, `b_scan in R^R`:
+
+    s_0 = 0
+    s_j = tanh(s_{j-1} A_scan + (E_d[x_j] + P_d[j]) B_scan + b_scan)  for mu_j = 1
+    s_j = s_{j-1}                                                    for mu_j = 0
+    a_d^scan = s_W O_scan        (O_scan in R^{e x R} when R != e; else s_W)
+
+The scan state `a_d^scan in R^e` is appended to the summary:
+`a_d = [ a_d^fold ; a_d^last ; a_d^prev ; a_d^scan ]` in `R^{4e}`
+(`prefix_dim = 4e`). `prefix_scan_init_scale` scales the initialization of
+`A_scan`.
+
+The legacy order-blind ablation `prefix_mode = "sum"` uses only
 
     a_d = tanh( (1 / sqrt(max(1, L))) * sum_j mu_j * (E_d[x_j] + P_d[j]) )
 
 which is invariant to permutation of equal-length prefixes and has dimension
 `e`. (In that permutation, positional tags only add a per-length bias.)
+`share_dot_weights=True` is a diagnostic ablation that broadcasts one dot's
+parameter set to all `N` dots.
 
 ### 2.2 Spot reading
 
@@ -74,11 +84,16 @@ For every unresolved spot `s`, dot `d` builds:
                 r_{d,s-1}, r_{d,s+1} ;
                 S_d[s] ; T_d[r] ; h_d ; sigma_s ]
 
-With the default order-aware prefix, the view has dimension
-`D = (K + 7)e + H + 3K + 3` (the legacy `prefix_mode="sum"` uses
-`D = (K + 5)e + H + 3K + 3`). Dot `d` sees the whole block, its local
-neighbours, statuses, position/round tags and its own focus. Spots are
-processed with the same dot weights in parallel.
+Let `P = prefix_dim` (`3e` default tagged, `4e` with `prefix_recurrent`, `e`
+for the `sum` ablation) and let `F` be the effective focus width (`hidden_dim`
+by default, or `focus_dim` when `focus_dim >= 0`; `focus_dim = 0` disables the
+focus state and its update maps). The view has dimension
+
+    D = P + (K + 4)e + F + 3K + 3
+
+(the default tagged, focus-on view is `(K + 7)e + H + 3K + 3`). Dot `d` sees
+the whole block, its local neighbours, statuses, position/round tags and its
+own focus. Spots are processed with the same dot weights in parallel.
 
 ### 2.4 Dot cell
 
@@ -101,11 +116,14 @@ Let `C_d^r` be the set of claims dot `d` actually submitted in round `r` (volunt
     read_d(q, s)    = sum_v q(v) E_d[v]
     draft_change_d  = (1/K) * sum_k (read_d(p'_k) - read_d(p_k))
 
-where the old read of a blank spot is zero and `p'_k` is the post-merge belief. With private maps `A_d in R^{H x H}`, `B_d, C_d in R^{H x e}`, bias `b_f in R^H`:
+With effective focus width `F` and private maps `A_d in R^{F x F}`, `B_d, C_d in R^{F x e}`, bias `b_f in R^F`:
 
     h_d^{r+1} = tanh(A_d h_d^r + B_d claim_summary_d + C_d draft_change_d + b_f)
 
 Initial `h_d^0 = 0`. Focus carries only across rounds of the current block.
+`focus_dim = 0` disables the focus state and maps entirely (no `H` term in the
+view or focus parameters); `focus_dim = -1` uses `hidden_dim`; a positive
+`focus_dim` sets `F`.
 
 ## 3. Write selection and coverage rule
 
@@ -179,56 +197,30 @@ For no-claim spots the previous state and `delta = 0` are preserved. Freezing, s
 
 Reference implementation: `src/iecnn/settlement.py`, `src/iecnn/reference_model.py`; PyTorch model: `src/iecnn/torch_model.py`; tests: `tests/test_settlement.py`, `tests/test_model.py`.
 
-## 6. Optional prefix/joint-readout extensions (implemented and ablated)
+## 6. Optional causal chain joint readout
 
-The core equations above remain the default factorized law. The PyTorch model additionally supports the following bounded extensions, all of which keep `forward(prefix, mask)` independent of targets:
+The core equations above define the default factorized law (`joint_mode="factorized"`): the block distribution is the product of the `K` final spot beliefs. The PyTorch model also supports `joint_mode="chain"`, which keeps `forward(prefix, mask)` target-free and changes only how the block law is evaluated from prefix-only factors.
 
-### 6.1 Prefix feature extensions
+`s` indexes spots `0..K-1` (spot 0 is the immediate next token). Let `U_s = log p_s` be the final unary log-beliefs from the dot workspace, `E = mean_d E_d in R^{V x e}`, and `P_{s-1,l-1} in R^{e x e}` zero-initialized pair maps (`s=1..K-1`, lag `l=1..chain_lags`; `pair_maps` has shape `[K-1, chain_lags, e, e]`, created when `K > 1` and `chain_lags > 0`). Let `y_{s-l}` be an earlier target token, used only in loss/evaluation/decoding, never in `forward`. Then
 
-Starting from per-position `phi_{d,j}` (§2.1):
+    logits_0 = U_0                         (+ rec_0 if chain_prefix_step=True)
+    logits_s = U_s
+               + sum_{l=1..min(chain_lags, s)} E[y_{s-l}] P_{s-1,l-1} E^T
+               + rec_s                     (if chain_recurrent=True)
 
-- `prefix_lags = L`: for each lag `ell = 1..L`, add the causal shifted transform `1[j>ell] * (phi_{d,j-ell} @ V_{d,ell})` (or the corresponding token embedding shifted before the nonlinearity) inside the pre-`tanh` feature. This gives order-sensitive local n-gram detectors without attention or softmax mixing.
-- `prefix_conv_layers > 0` with kernel `Kc`: apply `prefix_conv_layers` residual causal convolution layers over `phi`, `acc = sum_{lag=0}^{Kc-1} shift_right(phi, lag) @ W_layer_lag`, update `phi <- mask * (phi + tanh(acc))`. With `prefix_conv_bidir=True`, the same kernel also reads the right-shifted prefix tokens (prefix is fully known), mixing both directions.
-- `prefix_pair_rank=q > 0`: project valid `phi` positions to `q` dimensions with `U = (phi @ A_pair) * mask`, pool `s = sum_j U_j`, and form the low-rank pair interaction `C = (s s^T - sum_j U_j U_j^T) / max(1, L^2)`. A bounded map `tanh(vec(C) @ B_pair + b_pair)` appends `prefix_pair_out` features to the prefix summary.
-- `prefix_recurrent=True`: run a bounded causal scan `h_j = tanh(h_{j-1} A_scan + (E[x_j] + P[j]) B_scan + b_scan)` over valid prefix positions (padding preserves state). The final state, optionally projected by `prefix_scan_out` when `prefix_scan_hidden != e`, is appended to the summary alongside fold/recent vectors.
-- `prefix_recent = r`: include the last `r` valid `phi` vectors individually (`r=2` gives last+previous; default).
-
-### 6.2 Causal chain joint readout
-
-`s` indexes spots `0..K-1` (spot 0 is immediate next token). Let `U_s = log p_s` be the detached-free final unary log-beliefs from the dot workspace, `E` the (mean or per-dot) symbol table, and `y_{s-1}` the earlier target token (used only in loss/evaluation/decoding, never in `forward`). With `joint_mode="chain"`:
-
-    logits_0 = s_u * U_0
-    logits_s = s_u * U_s
-               + sum_{ell=1..min(L,s)} E[y_{s-ell}] P_{s-1,ell-1} E^T
-               + rec_s
-               + ctx_s
-
-where `s_u = chain_unary_scale > 0`, `P` are zero-initialized low-rank pair maps (`chain_lags=L`; `pair_per_dot` keeps private maps averaged over dots), `rec_s` is the optional bounded recurrence (below), and `ctx_s` is optional prefix-conditioned interaction. Each spot conditional is normalized with a softmax over `V`:
+with
 
     log p(y_s | y_<s, x) = log softmax(logits_s)[y_s]
 
-so the block log-probability is the sum over `s` and is exactly normalized (`sum_{y_1..y_K} prod_s p(y_s|y_<s,x) = 1`). Decoding and greedy `block_argmax` evaluate the same conditionals sequentially.
+over the vocabulary `V`. The block log-probability is the sum over `s` and is exactly normalized (`sum_{y_1..y_K} prod_s p(y_s | y_<s, x) = 1`). `block_logprob`, `block_spot_logprob`, `block_argmax`, chain decoding in `generate`, and greedy block decoding evaluate these same conditionals sequentially.
 
-**Bounded chain recurrence.** With prefix context vector `c = chain_prefix`:
+**Bounded chain recurrence.** With `chain_recurrent=True`, prefix context vector `c = prefix_repr in R^{prefix_dim}` per dot, and state width `R` (`chain_hidden > 0`, otherwise `R = e`):
 
-    state_0 = tanh(c @ Ctx)
-    pre_s  = state_{s-1} A + E[y_{s-1}] B + b       (+ c Ctx if chain_ctx_every_step)
+    state_0 = tanh(c Ctx)                         in R^R per dot
+    pre_s   = state_{s-1} A + E_d[y_{s-1}] B + b   (s >= 1, per dot)
     state_s = tanh(pre_s)
-    rec_s   = mean_d (state_s C_d E_d^T)
+    rec_s   = mean_d (state_s C_d E_d^T)          in R^V
 
-Parameters `A in R^{R x R}`, `B in R^{e x R}`, `C in R^{R x e}`, `chain_hidden=R` (default `e`), `chain_rec_init_scale` initialization gain. If `chain_prefix_residual=True`, the prefix-only initial residual `mean_d ((state_0 C_d) E_d^T)` is added to **every** spot, including spot 0, before the per-spot softmax; this uses no extra parameters and no target information. If `chain_prefix_step=True`, spot 0 first advances the same recurrence with the last valid prefix token `x_W` (a prefix token already visible in `forward`, stored as `joint["chain_last_prefix"]`) before forming `rec_0`, and later spots advance from `y_{s-1}` as above; this uses no extra parameters and no target information. `chain_unary_scale=s_u>0` scales the unary log-belief term in every conditional.
+Parameters `A in R^{R x R}`, `B in R^{e x R}`, `C in R^{R x e}`, `b in R^R`, `Ctx in R^{R x prefix_dim}` per dot, with `chain_rec_init_scale` initialization gain. If `chain_prefix_step=True`, spot 0 first advances the same recurrence with the last valid prefix token `x_W` (a prefix token already visible in `forward`, stored as `joint["chain_last_prefix"]`) before forming `rec_0`; later spots advance from `y_{s-1}` as above. No target token enters `forward`. `chain_lags=0` and `chain_prefix_step=True` both require `chain_recurrent=True`; `chain_prefix_step` adds no parameters.
 
-**Prefix-conditioned pair interaction.** With `chain_context=True` and rank `r=chain_context_rank`:
-
-    f = tanh(c @ A_ctx)                                  [N,B,r]
-    ctx_s = mean_d sum_{ell} ((f * (E_d[y_{s-ell}] G_d)) @ C_{s-1,ell-1,d}) E_d^T
-
-where `G_d in R^{r x e}` projects the previous token, `C` is zero-initialized, and `f` depends only on the known prefix. This provides rank-`r` modulation of target transitions by prefix context without token-mixing softmax.
-
-### 6.3 Undirected MRF readout
-
-`joint_mode="mrf"` stores zero-initialized bilinear pair potentials `Pair_s = E P_s E^T` (`s=0..K-2`). The joint block energy is `sum_s U_s[y_s] + sum_s Pair_s[y_s, y_{s+1}]`, with exact partition `log Z(x)` computed by forward messages in `O(K V^2)` (or O(KV) per message using factorized logits). Targets only enter evaluation of the energy and partition; Viterbi/conditional decoding uses the same factors.
-
-### 6.4 Budget knobs
-
-`focus_dim` (`-1`=use H, `0` disables focus state and its `A/B/C` maps, `>0` sets focus width) and `readout_skip` (direct linear skip from prefix+spot tag to claim embedding `g`) allow parameter reallocation across dot/view/recurrence capacity while keeping independent dot ownership.
+**Zero-init behavior.** Because `pair_maps` are initialized to zero, the initial chain conditionals equal `softmax(U_s)` at each spot; pair statistics and recurrence residuals are then learned.

@@ -9,4 +9,4 @@ Read in this order:
 5. [milestones.md](milestones.md) — build order, deliverables and acceptance checks.
 6. [results.md](results.md) — recorded Kaggle verification, synthetic gate and enwik8 pilot results with limitations.
 
-Status: **v0 specification and reference implementation complete; PyTorch mechanics tests pass on Kaggle (49 tests). Synthetic gates are a partial pass; the enwik8 short pilot and the longer ≤1-hour seed-0 run did not beat the matched Transformer (see results.md, including prompted completion records).**
+Status: **v0 specification and pure documented IECNN reference implementation complete; stable G4 is frozen on protected `main` (`AGENTS.md`). PyTorch mechanics tests pass on Kaggle CPU (current cleaned-G4 validation: 61 passed, 3 warnings; see `results/README.md`). Synthetic gates are a partial pass; the enwik8 short pilot, the longer ≤1-hour seed-0 run, and later recorded diagnostics did not beat the matched Transformer on the documented protocol (see results.md, including prompted completion records). G4 remains not passed; unconstrained experiments belong on separate branches cloned from stable G4.**

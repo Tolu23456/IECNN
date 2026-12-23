@@ -78,11 +78,6 @@ i.e. average number of claims submitted per dot per block (across rounds). With 
 
     L = L_block + lambda_claim * L_claim + lambda_conf * L_conf
                + lambda_bid * L_bid + lambda_cost * L_cost
-               + lambda_proposal * L_prop
-
-The optional dense proposal term (`lambda_proposal`, default 0) supervises every unresolved dot/spot/round belief and not only submitted claims:
-
-    L_prop = mean_{r,d,s unresolved} CE(q_{d,s}^r, y_s)
 
 All lambdas are configuration values selected on validation data; no fixed magic values are part of the definition. `tau` is also configurable.
 
@@ -126,9 +121,6 @@ Generation stops at `END`, a requested token/byte limit or a time limit. At the 
 
 ### 6.2 Readout convention
 
-The default factorised block distribution given the prefix normalises each spot's final belief over the vocabulary and takes the block probability as their product; training uses summed per-spot CE (mean over K spots). Optional joint readouts change only how the block law is formed from prefix-only factors:
+The default factorised block distribution given the prefix normalises each spot's final belief over the vocabulary and takes the block probability as their product; training uses summed per-spot CE (mean over K spots). The optional `joint_mode="chain"` readout changes only how the block law is formed from prefix-only factors: causal conditionals `logits_s = U_s + sum_{l=1..min(chain_lags,s)} E[y_{s-l}] P_{s-1,l-1} E^T + rec_s` where `U_s = log p_s`, `E = mean_d E_d`, `P` are zero-initialized low-rank pair maps, and `rec_s` is the bounded recurrent state over earlier target tokens. With `chain_recurrent=True`, the state starts from the prefix-only context `tanh(prefix_repr Ctx)` and advances per dot with `tanh(state A + E_d[y_{s-1}] B + b)`; `chain_prefix_step=True` prepends the last valid prefix token to that recurrence before spot 0 (still prefix-only), and `chain_lags=0` disables pair maps while requiring the recurrence. Each conditional is softmax-normalized over `V`, so `L_block = -(1/K) sum_s log softmax(logits_s)[y_s]` is exact and per-spot decomposable. Previous target tokens enter only loss/eval/decoding; `forward` produces all joint factors from prefix and masks alone. Greedy block decoding and `block_argmax` evaluate the same conditionals sequentially. See `docs/architecture.md` §6 for equations and `src/iecnn/torch_model.py`/`losses.py` for implementation.
 
-- `joint_mode="mrf"`: unary log-beliefs plus undirected rank-e pair potentials define a joint energy with exact partition `log Z(x)` computed from prefix-only factors; `L_block = -(sum_s U_s[y_s] + sum_{s<K-1} Pair_s[y_s,y_{s+1}] - log Z(x))/K`, and targets enter only this evaluation. MAP/conditional decoding uses Viterbi/backward messages.
-- `joint_mode="chain"`: causal conditionals `logits_s = s_u*U_s + sum_ell E[y_{s-ell}]P E^T + rec_s + ctx_s (+ prefix_res)` where `rec_s` is the bounded recurrent state over earlier target tokens (`chain_prefix_step=True` prepends the last valid prefix token to that recurrence before spot 0; it is still prefix-only), `ctx_s` is prefix-conditioned low-rank transition modulation, `s_u=chain_unary_scale>0`, and `prefix_res` optionally adds the prefix-initialized recurrent-state residual to every spot including spot 0. Each conditional is softmax-normalized over `V`, so `L_block = -(1/K) sum_s log softmax(logits_s)[y_s]` is exact and per-spot decomposable. Previous target tokens enter only loss/eval/decoding; `forward` produces all joint factors from prefix and masks alone. Greedy block decoding and `block_argmax` evaluate the same conditionals sequentially.
-
-The optional `chain_prefix_residual` and prefix feature knobs (`prefix_lags`, `prefix_conv_layers/kernel/bidir`, `prefix_pair_rank/out`, `prefix_recurrent/scan_hidden`) add no target leakage; see `docs/architecture.md` §6 for equations and `src/iecnn/torch_model.py`/`losses.py` for implementation.
+The `prefix_recurrent` bounded causal prefix scan is part of the order-aware prefix summary (`docs/architecture.md` §2.1); it introduces no target leakage. Ablation switches (`prefix_mode="sum"`, `merge_mode="plain_average"`, `share_dot_weights`) and the `extra_write_threshold` write rule are documented in `docs/architecture.md` §2–4.

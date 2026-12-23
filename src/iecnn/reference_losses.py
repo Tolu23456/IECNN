@@ -18,11 +18,10 @@ class ObjectiveWeights:
     conf: float = 0.2
     bid: float = 0.2
     cost: float = 0.01
-    proposal: float = 0.0
     bid_tau: float = 0.25
 
     def __post_init__(self) -> None:
-        for name in ("claim", "conf", "bid", "cost", "proposal"):
+        for name in ("claim", "conf", "bid", "cost"):
             if not math.isfinite(float(getattr(self, name))):
                 raise ValueError(f"{name} weight must be finite")
         if not math.isfinite(float(self.bid_tau)) or float(self.bid_tau) <= 0.0:
@@ -36,7 +35,6 @@ class LossBreakdown:
     conf: float
     bid: float
     cost: float
-    proposal: float = 0.0
     total: float = 0.0
 
     def as_dict(self) -> dict[str, float]:
@@ -46,7 +44,6 @@ class LossBreakdown:
             "conf": self.conf,
             "bid": self.bid,
             "cost": self.cost,
-            "proposal": self.proposal,
             "total": self.total,
         }
 
@@ -106,15 +103,8 @@ def reference_loss(
     claims_per_dot = [0] * N
     conf_terms = 0.0
     total_claims = 0
-    proposal_terms = 0.0
-    proposal_count = 0
     vocab_size = len(output.final_beliefs[0])
     for rec in histories:
-        for s in rec.unresolved:
-            for d in range(N):
-                ce_all = _ce(rec.beliefs[d][s], y[s])
-                proposal_terms += ce_all
-                proposal_count += 1
         for d, s in rec.writes:
             ce = _ce(rec.beliefs[d][s], y[s])
             skill = _skill(ce, vocab_size)
@@ -128,7 +118,6 @@ def reference_loss(
         per_dot_ce[d] / max(1, claims_per_dot[d]) for d in range(N)
     ) / N
     L_conf = conf_terms / max(1, total_claims)
-    L_proposal = proposal_terms / max(1, proposal_count)
 
     bid_err = 0.0
     unresolved_count = 0
@@ -158,7 +147,6 @@ def reference_loss(
         + w.conf * L_conf
         + w.bid * L_bid
         + w.cost * L_cost
-        + w.proposal * L_proposal
     )
     return LossBreakdown(
         block=L_block,
@@ -166,6 +154,5 @@ def reference_loss(
         conf=L_conf,
         bid=L_bid,
         cost=L_cost,
-        proposal=L_proposal,
         total=total,
     )

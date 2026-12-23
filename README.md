@@ -2,7 +2,7 @@
 
 IECNN v0 is a ground-up research architecture in which a population of independent tiny networks (**dots**) jointly fills and refines a block of future token spots. It is not a stack of layers and deliberately uses no attention, softmax token-mixing, GRU/LSTM, MLP blocks or transformer blocks in its core.
 
-**Status:** v0 specification, pure-Python reference implementation (UBM, settlement, dots/workspace, losses, metrics, generation) and tests are in place. The PyTorch model, losses, training/eval CLIs (with `--max-seconds` wall-clock caps and prompted completion output), matched Transformer baseline, synthetic gates and enwik8 scripts are implemented and exercised on Kaggle (torch preinstalled; no local PyTorch install). On Kaggle: all 49 tests pass; synthetic G3 is a partial pass (full learns, multi-round helps pattern/repair, settling and dot specialization observed, full beats the tiny baseline on repair); the short enwik8 G4 pilot did **not** beat the matched Transformer (4.480 vs 4.364 bpb, 3 seeds), and a longer seed-0 run (40,000 equal steps, 10 MB train slice, total wall clock 43.9 min < 1 h) also did **not** pass G4 (4.263 vs 2.708 bpb) while producing prompted completions. See [docs/results.md](docs/results.md) for records, prompt outputs and limitations, and [docs/milestones.md](docs/milestones.md) for gates M0–M6.
+**Status:** v0 specification, pure-Python reference implementation (UBM, settlement, dots/workspace, losses, metrics, generation) and tests are in place. The PyTorch model, losses, training/eval CLIs (with `--max-seconds` wall-clock caps and prompted completion output), matched Transformer baseline, synthetic gates and enwik8 scripts are implemented and exercised on Kaggle (torch preinstalled; no local PyTorch install). Stable G4 is frozen as pure documented IECNN on protected `main`; see [AGENTS.md](AGENTS.md) for the protection/experiment contract and [results/README.md](results/README.md) for current validation. On Kaggle: synthetic G3 is a partial pass (full learns, multi-round helps pattern/repair, settling and dot specialization observed, full beats the tiny baseline on repair); the short enwik8 G4 pilot did **not** beat the matched Transformer (4.480 vs 4.364 bpb, 3 seeds), and a longer seed-0 run (40,000 equal steps, 10 MB train slice, total wall clock 43.9 min < 1 h) also did **not** pass G4 (4.263 vs 2.708 bpb) while producing prompted completions. Strict-IECNN GPU diagnostics later reached 3.2123 bpb at 5k (62,834 params) vs matched baseline 2.9718, and 3.0753 at 20k vs 2.5935; **G4 remains not passed**. Unconstrained experiments run on separate branches cloned from stable G4 and are never mixed with strict-G4 evidence. See [docs/results.md](docs/results.md) for records, prompt outputs and limitations, [docs/milestones.md](docs/milestones.md) for gates M0–M6, and [AGENTS.md](AGENTS.md) before changing anything.
 
 ## The idea in one minute
 
@@ -61,6 +61,7 @@ Target tokens enter only the loss, never the forward pass.
 ## Repository layout
 
 ```
+AGENTS.md                   protected-main / stable-G4 contract and experiment workflow
 summary.md                  context map — read this first in future sessions
 .context/                   decisions and session notes (overflow context)
 docs/                       complete v0 specification with equations
@@ -151,8 +152,8 @@ Protocol: train on bytes `[0, 90 MB)`, validate `[90, 95 MB)`, test `[95, 100 MB
 
 ## What v0 deliberately leaves out
 
-Cross-block dot memory, context beyond the `W`-token prefix window, multi-block planning, a correlated joint block sampler (v0 uses the product of final spot beliefs), and a custom optimiser/loss. These are later research steps; see `.context/decisions.md` and `docs/milestones.md`.
+Cross-block dot memory, context beyond the `W`-token prefix window, multi-block planning, a custom optimiser/loss, and joint block factorizations beyond the documented optional causal chain readout (the default block law remains the product of final spot beliefs). These are later research steps; see `.context/decisions.md` and `docs/milestones.md`.
 
 ## Context protocol
 
-This repository follows the `summary.md`-first context protocol. Future sessions should read [summary.md](summary.md) first; deep design rationale lives in `.context/decisions.md` and the docs above. Keep `summary.md` small, current and true.
+This repository follows the `summary.md`-first context protocol. Read [AGENTS.md](AGENTS.md) first, then [summary.md](summary.md); deep design rationale lives in `.context/decisions.md` and the docs above. Stable `main` is protected: experimental work belongs on separate branches/worktrees cloned from frozen G4. Keep `summary.md` small, current and true.
