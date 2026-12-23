@@ -77,8 +77,8 @@ silently rewritten; corrections are recorded as later entries.
 
 | Field | Value |
 |---|---|
-| Current iteration | **005 complete** |
-| Next iteration | 006 |
+| Current iteration | **006 running (GPU3 queued)** |
+| Next iteration | 007 |
 | Target span | 001 → 1000 |
 | Best unconstrained hybrid at matched budget | `m103_claim0` 2.9256 bpb (64,217 params, 5k seed 0; baseline 2.9718) — single-seed diagnostic only |
 | Best hybrid (over-budget, excluded) | `h_e36_H40_2L104_noscan` 2.9593 bpb (64,363 params, +47 over budget) — diagnostic only |
@@ -86,7 +86,7 @@ silently rewritten; corrections are recorded as later entries.
 | Matched baseline anchor | 2.9718 bpb (5k seed 0; 3-seed mean 2.9878) |
 | Protected `main` | `b7d4f02` / tag `g4-stable` — untouched |
 | Latest CPU torch validation | `hybrid-cpu7`: 69 passed, 3 warnings (`results/hybrid_cpu7/`) |
-| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu2` complete (T4, 5k, 12 matched-budget variants + baseline; 3,449.9 s; `results/hybrid_gpu2/`) |
+| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu3` pushed/queued (T4, seed confirmation + claim sweep + multi-dot probe + equal-clock baseline; kernel pending) |
 
 ---
 
@@ -365,3 +365,52 @@ silently rewritten; corrections are recorded as later entries.
   plus claim-weight sweep (0 / 0.05 / 0.1 / 0.25), a same-init settlement /
   rounds ablation where feasible, and equal-compute baseline run (~same
   wall-clock as one hybrid) to report honest equal-compute comparison.
+
+
+### Iteration 006 — GPU3 seed confirmation, claim sweep, multi-dot probe and equal-compute baseline: design + launch
+- **Date:** 2026-12-23 20:45 UTC
+- **Type:** GPU experiment design + launch (unconstrained experiment branch)
+- **Status:** running (kernel queued)
+- **Hypothesis / purpose:** (1) confirm the seed-0 matched-budget wins across
+  seeds 0/1/2 against the matched baseline; (2) measure the claim-loss curve at
+  identical init (0, 0.05, 0.10, 0.15, 0.25) to see whether intermediate claim
+  weight preserves settlement/dot mechanics while keeping block bpb; (3) test
+  a better-allocated two-dot private-weight hybrid at matched budget
+  (`N2/e28/H24/ff79`, 64,223) to probe dot specialisation; and (4) run a
+  baseline for the same T4 wall-clock training seconds as the hybrids to
+  report the honest equal-compute comparison.
+- **Change:**
+  - Added `kaggle/gpu_hybrid3_body.py`: prevalidates every IECNN config and
+    exact parameter count `<= 64,316` before GPU training; sets the seed in
+    **model config (`seed`), train config/CLI seed and generation seed** so
+    seeds 1–2 change both initialization and sampling order (GPU1/GPU2 used
+    model seed 0 for all hybrid variants; seed 0 behavior is unchanged).
+  - Seed confirmation runs seeds 1–2 for `m103_claim0`, `m_e36H36_ff116`,
+    `m103_pa8`, `m103_base`, `m103_sum` + matched baseline seeds 1–2 (seed-0
+    values from GPU2: 2.9256 / 2.9550 / 2.9645 / 2.9778 / 2.9619; baseline
+    2.9718).
+  - Claim sweep seed 0 at `m103_base` init: `m103_claim05` (0.05),
+    `m103_claim10` (0.10), `m103_claim15` (0.15); GPU2 has same-shape
+    `claim0` 2.9256 and `m103_base` 0.25 = 2.9778.
+  - Multi-dot private probe `m_N2_e28H24_ff79` (N=2, m=2, e28, H24, ff79,
+    shared attention block, analytic 64,223 params).
+  - Dynamic equal-wall-clock baseline `baseline_eqclock_s0`: after the seeds
+    1–2 finalist runs, budget = mean hybrid `train_elapsed_sec` on the same
+    T4 (expected ~265–270 s; `--steps 100000 --max-seconds <mean>`); records
+    actual steps completed and train elapsed.
+  - Protocol unchanged: enwik8 200 KB train-only UBM (vocab 543, fingerprint
+    `20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229`),
+    10 MB train / 500 KB val, test never read, batch 32, 5,000 steps, 256 eval
+    blocks, `claim=0.25` except sweep/claim0. Env `DIAG_TOTAL_SECONDS=7200`,
+    `DIAG_VARIANT_SECONDS=450`.
+- **Evidence:**
+  - Local `py_compile` clean (`kaggle/gpu_hybrid3_body.py`); pure-Python
+    analytic parameter counts confirm 64,217 (`m103_base`), 64,237 (`pa8`),
+    64,315 (`H36/ff116`), 61,337 (`m103_sum`), 64,223 (`N2/e28/H24/ff79`),
+    all `<= 64,316`.
+  - `python3 -m pytest -q` → 45 passed, 24 skipped.
+- **Verdict / next:** wait for GPU3; pull to `results/hybrid_gpu3/`; record
+  3-seed means/SD, claim curve, multi-dot specialisation telemetry and
+  equal-wall-clock baseline in iteration 007. Equal-compute result is expected
+  to be decisive for any success claim; unconstrained experiment-branch
+  evidence only, no G4 claim.

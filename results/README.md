@@ -83,6 +83,20 @@ are never strict-G4 evidence and never modify `main`.
   Hybrid train 245–282 s vs baseline 39.8 s (~6.2–7.1x) → equal-compute not yet
   matched. Unconstrained evidence only; no G4 claim.
 
+
+- GPU diagnostic `voidmaster000/iecnn-v0-hybrid-gpu3` pushed/queued (T4,
+  5,000 steps, batch 32, 256 eval blocks, same enwik8 UBM/slices/fingerprint,
+  test never read; env `DIAG_TOTAL_SECONDS=7200`, `DIAG_VARIANT_SECONDS=450`).
+  Seeds 1–2 for matched-budget finalists `m103_claim0`, `m_e36H36_ff116`,
+  `m103_pa8`, `m103_base`, `m103_sum` plus matched baseline seeds 1–2, with
+  model seed + train seed + generation seed all set together (seed 0 values
+  come from GPU2); seed-0 paired claim sweep `m103_claim05`/`claim10`/`claim15`
+  (claim 0.05/0.10/0.15; claim0/0.25 already in GPU2); two-dot private probe
+  `m_N2_e28H24_ff79` (64,223); then dynamic equal-wall-clock baseline
+  `baseline_eqclock_s0` trained for the mean hybrid `train_elapsed_sec`
+  (~270 s, up to 100,000 steps). Results pending; pull to `results/hybrid_gpu3/`.
+  Unconstrained evidence only.
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,
