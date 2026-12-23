@@ -129,6 +129,7 @@ class IECNNConfig:
     chain_attn_ff: int = 64
     chain_attn_bias: bool = True
     chain_attn_gate_init: float = 1.0
+    chain_attn_per_dot: bool = False  # per-dot private token tables in attention
 
     @property
     def prefix_dim(self) -> int:
@@ -229,6 +230,8 @@ class IECNNConfig:
                 raise ValueError("chain_attn requires even head_dim for RoPE")
         if not math.isfinite(float(self.chain_attn_gate_init)):
             raise ValueError("chain_attn_gate_init must be finite")
+        if self.chain_attn_per_dot and not self.chain_attn:
+            raise ValueError("chain_attn_per_dot requires chain_attn=True")
 
 
 class IECNN(nn.Module):
@@ -656,9 +659,15 @@ class IECNN(nn.Module):
                 joint["attn_prefix_ids"] = ids
                 joint["attn_prefix_mask"] = mask
                 joint["attn_module"] = self.chain_attn_module
-                joint["attn_token_emb"] = (
-                    self.E[0] if self.E.shape[0] == 1 else E.mean(dim=0)
-                )
+                joint["attn_per_dot"] = bool(cfg.chain_attn_per_dot)
+                if cfg.chain_attn_per_dot:
+                    # E is [N,V,e] (already expanded for the shared-dot
+                    # ablation); each dot reads/writes its own token table.
+                    joint["attn_token_embs"] = E
+                else:
+                    joint["attn_token_emb"] = (
+                        self.E[0] if self.E.shape[0] == 1 else E.mean(dim=0)
+                    )
                 joint["attn_gate"] = self.chain_attn_gate
 
         return {

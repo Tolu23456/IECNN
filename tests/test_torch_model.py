@@ -802,6 +802,77 @@ class TestTorchModel(unittest.TestCase):
                 chain_attn_heads=1,
             ))
 
+    def test_chain_attention_per_dot_multidot_parity_and_gradients(self) -> None:
+        from iecnn.torch_model import IECNN, IECNNConfig
+        from iecnn.losses import LossWeights, block_argmax, block_logprob, iecnn_loss
+        V, K = 5, 3
+        base = dict(
+            vocab_size=V, num_dots=1, block_size=K, prefix_window=5,
+            max_rounds=2, writes_per_dot=K, embed_dim=4, hidden_dim=4,
+            joint_mode="chain", chain_lags=0, chain_attn=True,
+            chain_attn_layers=1, chain_attn_heads=1, chain_attn_ff=8, seed=13,
+        )
+        prefix = torch.tensor([[0, 1, 2, 3, 4]])
+        mask = torch.tensor([[0, 1, 1, 1, 1]], dtype=torch.float)
+        off = IECNN(IECNNConfig(**base))
+        on = IECNN(IECNNConfig(**base, chain_attn_per_dot=True))
+        self.assertEqual(
+            sum(p.numel() for p in off.parameters()),
+            sum(p.numel() for p in on.parameters()),
+        )
+        out_off = off(prefix, mask)
+        out_on = on(prefix, mask)
+        self.assertFalse(out_off["joint"]["attn_per_dot"])
+        self.assertTrue(out_on["joint"]["attn_per_dot"])
+        tgt = torch.tensor([[1, 2, 3]])
+        self.assertTrue(torch.allclose(
+            out_off["final_beliefs"], out_on["final_beliefs"], atol=1e-6
+        ))
+        self.assertTrue(torch.allclose(
+            block_logprob(out_off, tgt), block_logprob(out_on, tgt), atol=1e-6
+        ))
+        # Multi-dot per-dot attention: exact normalization and gradients to
+        # every dot's private token table.
+        cfg2 = IECNNConfig(
+            vocab_size=V, num_dots=2, block_size=K, prefix_window=5,
+            max_rounds=2, writes_per_dot=2, embed_dim=4, hidden_dim=4,
+            joint_mode="chain", chain_lags=0, chain_attn=True,
+            chain_attn_per_dot=True, chain_attn_layers=1,
+            chain_attn_heads=1, chain_attn_ff=8, seed=13,
+        )
+        model = IECNN(cfg2)
+        out = model(prefix, mask)
+        all_tgts = torch.tensor(
+            [[a, b, c] for a in range(V) for b in range(V) for c in range(V)]
+        )
+        big = model(prefix.expand(len(all_tgts), -1), mask.expand(len(all_tgts), -1))
+        logp = block_logprob(big, all_tgts)
+        self.assertAlmostEqual(
+            float(torch.logsumexp(logp.detach(), dim=0)), 0.0, places=4
+        )
+        loss, _ = iecnn_loss(out, tgt, LossWeights())
+        loss.backward()
+        self.assertIsNotNone(model.E.grad)
+        for d in range(2):
+            self.assertGreater(float(model.E.grad[d].abs().sum()), 0.0)
+        attn_grads = [
+            p.grad for name, p in model.named_parameters()
+            if name.startswith("chain_attn_module") and p.grad is not None
+        ]
+        self.assertGreater(len(attn_grads), 0)
+        self.assertTrue(all(torch.isfinite(g).all() for g in attn_grads))
+        self.assertGreater(sum(float(g.abs().sum()) for g in attn_grads), 0.0)
+        model.eval()
+        with torch.no_grad():
+            pred = block_argmax(out)
+            gen = model.generate([1, 2, 3, 4], K, eos_ids=(), temperature=0.0)
+        self.assertEqual(tuple(pred[0].tolist()), tuple(gen))
+        bad = dict(base)
+        bad.update(chain_attn=False, chain_attn_per_dot=True, chain_lags=1,
+                   chain_recurrent=True)
+        with self.assertRaises(ValueError):
+            IECNN(IECNNConfig(**bad))
+
     def test_prefix_low_rank_attention_parity_padding_causality_and_gradients(self) -> None:
         from iecnn.attn_blocks import PrefixLowRankAttention
         from iecnn.torch_model import IECNN, IECNNConfig

@@ -77,14 +77,14 @@ silently rewritten; corrections are recorded as later entries.
 
 | Field | Value |
 |---|---|
-| Current iteration | **001 complete** |
-| Next iteration | 002 |
+| Current iteration | **002 complete** |
+| Next iteration | 003 |
 | Target span | 001 → 1000 |
 | Best unconstrained hybrid at matched budget | pending `hybrid-gpu1` (strict reference 3.2123; baseline 2.9718) |
 | Best strict G4 reference | `z_base_prefix_step` 3.2123 bpb, 62,834 params, 5k seed 0 |
 | Matched baseline anchor | 2.9718 bpb (5k seed 0; 3-seed mean 2.9878) |
 | Protected `main` | `b7d4f02` / tag `g4-stable` — untouched |
-| Latest CPU torch validation | `hybrid-cpu4`: 63 passed, 3 warnings (`results/hybrid_cpu4/`) |
+| Latest CPU torch validation | `hybrid-cpu7`: 69 passed, 3 warnings (`results/hybrid_cpu7/`) |
 | Running GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu1` — running since ~19:20 UTC |
 
 ---
@@ -123,3 +123,43 @@ silently rewritten; corrections are recorded as later entries.
   multi-dot hybrid report specialisation and catch dot collapse. Iteration 002
   will use it in the next GPU diagnostic once `hybrid-gpu1` finishes, or add a
   mechanism-level improvement while GPU1 is still running.
+
+### Iteration 002 — Per-dot private token tables in chain attention
+- **Date:** 2026-12-23 20:00 UTC
+- **Type:** mechanism (experiment-branch hybrid, config-gated)
+- **Status:** complete
+- **Hypothesis / purpose:** a multi-dot hybrid's chain-attention readout should
+  use each dot's private tied token table `E_d` rather than only the mean
+  embedding, so dots can specialise inside the attention readout at zero
+  extra parameters. Single-dot behavior must stay bit-compatible.
+- **Change:**
+  - `src/iecnn/attn_blocks.py`: added
+    `CausalChainAttention.forward_per_dot(token_ids, valid_mask, token_embs)`
+    returning causal logits `[N,B,L,V]` with the same causal+validity mask and
+    shared attention/FFN parameters but per-dot input embedding and tied
+    output table. `teacher_logits`/`next_logits` average the per-dot logits
+    when `joint["attn_per_dot"]` is set.
+  - `src/iecnn/torch_model.py`: added config flag
+    `chain_attn_per_dot: bool = False` (validation requires `chain_attn=True`).
+    In `forward`, per-dot mode exports `attn_token_embs = E` (`[N,V,e]`,
+    already expanded for the shared-dot ablation); default mode keeps the
+    existing mean-embedding export. No new parameters; all targets remain
+    excluded from `forward`.
+  - `tests/test_torch_model.py`: added
+    `test_chain_attention_per_dot_multidot_parity_and_gradients` covering
+    single-dot exact parity between per-dot on/off, equal parameter counts,
+    multi-dot exact normalization over all `V^K` blocks, nonzero gradients to
+    every dot's `E_d`, finite attention gradients, decode/argmax agreement,
+    and config validation.
+- **Evidence:**
+  - Local: py_compile clean; `pytest -q` → **45 passed, 24 skipped**.
+  - Kaggle CPU torch validation `hybrid-cpu6` failed one new test at the
+    validation assertion due to duplicate keyword construction (test bug, not
+    model code); fixed in test.
+  - Kaggle CPU torch validation `voidmaster000/iecnn-v0-hybrid-cpu7`: pytest
+    **69 passed, 3 warnings** in 10.81 s, `PYTEST_RC 0`, stage-1 gate
+    `STAGE1_DONE`; evidence under `results/hybrid_cpu7/`.
+- **Verdict / next:** keep the config-gated option for multi-dot GPU
+  diagnostics; single-dot GPU1 result is unaffected (frozen bundle predates
+  this change). Iteration 003 will record GPU1 results when it finishes and
+  choose the next mechanism/sweep from evidence.
