@@ -346,3 +346,24 @@ Per `AGENTS.md`, all work here is isolated on branch `experiments/unconstrained-
   - `m103_r1` max_rounds=1 (64,109); `m103_plain` merge_mode=plain_average (64,217); `m103_sum` prefix_mode=sum (61,337 ablation, fewer params); `m103_claim0` loss claim=0 (64,217)
   - `m_noattn_H89` chain_attn off, chain_lags=1, H=89 (64,208) matched-budget no-attention control.
 - Purpose: confirm whether `m103_base` beats the matched baseline at the matched budget, measure dot-specialisation telemetry on the multi-dot variants, and quantify contribution of rounds/settlement merge/prefix summary/claim loss/attention/dot weight sharing. Local `pytest -q`: 45 passed, 24 skipped; `py_compile` clean. Results pending pull to `results/hybrid_gpu2/`; evidence remains unconstrained only, no G4 claim.
+
+### 14.5 GPU2 hybrid results (`voidmaster000/iecnn-v0-hybrid-gpu2`)
+- T4, 5,000 steps, batch 32, seed 0, 256 eval blocks, same enwik8 200 KB train-only UBM (vocab 543, fingerprint `20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229`), 10 MB train / 500 KB val slices, test never read, `claim=0.25` except `m103_claim0`; total kernel **3,449.9 s**; all 13 runs completed 5,000 steps; manifest train/val hashes match GPU1; prevalidation reproduced all analytic counts `<= 64,316`.
+- Results (bpb, params, unary bpb, train elapsed s, settle, acc):
+  - `m103_claim0` **2.9256**, 64,217, unary 4.8832, 270.8 s, settle 0.043, acc 0.135 (claim loss weight 0)
+  - `m_e36H36_ff116` **2.9550**, 64,315, 4.2901, 259.7 s, 1.000, 0.105
+  - `m103_sum` **2.9619**, 61,337, 4.3863, 258.8 s, 0.994, 0.132 (`prefix_mode=sum`)
+  - `m103_pa8` **2.9645**, 64,237, 4.2923, 281.8 s, 1.000, 0.143 (`prefix_attn` rank 8)
+  - matched baseline 2.9718, 64,316, train 39.8 s, acc 0.261
+  - `m103_base` 2.9778, 64,217, 4.2884, 267.4 s, 1.000, 0.118 (corrected ff103)
+  - `m_N2_e36H40_shared` 2.9800, 64,217, 4.2868, 269.8 s, 1.000, 0.117
+  - `m103_g0` 2.9815, 64,217, 4.3053, 265.1 s, 0.998, 0.124
+  - `m103_plain` 2.9864, 64,217, 4.2853, 245.1 s, 0.000, 0.125 (`merge_mode=plain_average`)
+  - `m103_nobias` 2.9893, 64,227, 4.2688, 258.4 s, 1.000, 0.122
+  - `m103_r1` 2.9921, 64,109, 4.2883, 115.1 s, 0.000, 0.132 (`max_rounds=1`)
+  - `m_N2_e24H24_perdot` 3.0339, 64,227, 4.3569, 261.0 s, 0.912, 0.125
+  - `m_noattn_H89` 3.4152, 64,208, 4.0841, 241.3 s, 0.880, 0.086 (no chain attention, H89)
+- Four matched-budget hybrids beat the 2.9718 baseline on seed 0 (`m103_claim0` by 0.0462; `m_e36H36_ff116` by 0.0168; `m103_sum` by 0.0099 with fewer params; `m103_pa8` by 0.0073); `m103_base` is +0.0060. Single seed only.
+- Same-init paired deltas vs `m103_base`: claim0 -0.0522 bpb (but settle 1.0→0.043, unary 4.288→4.883), plain_average +0.0086, g0 +0.0037, shared-dot N2 +0.0022. Shape-changing variants shift the shared RNG init stream, so single-seed deltas confound capacity and init noise.
+- Ablations: no-attention `m_noattn_H89` 3.4152 is +0.4374 worse than `m103_base` (and worse than strict 3.2123), supporting attention-residual contribution; multi-round (`m103_r1`) and settlement merge (`m103_plain`) help at this seed; `prefix_mode=sum` and `prefix_attn` single-seed probes challenge the tagged-prefix advantage (need seeds). Multi-dot `m_N2_e24H24_perdot` shows structural + accuracy dot-spot split (dot0 claims `[785,443,302,479]`, dot1 `[35,618,750,606]`), but shared-dot control also splits due coverage/tie-breaking, so skew alone is not proof of private-weight specialisation; private variant is worse than base/shared at this budget.
+- **Compute caveat:** hybrid train 245–282 s vs baseline 39.8 s (~6.2–7.1x); comparisons are equal-token/steps only; equal-compute not yet met/measured. **Unconstrained experiment-branch evidence only; G4 not passed.**

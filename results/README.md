@@ -67,6 +67,22 @@ are never strict-G4 evidence and never modify `main`.
   baseline d38/h2/L2/ff200 (64,316). Results pending; pull to
   `results/hybrid_gpu2/`. Unconstrained evidence only.
 
+
+- GPU diagnostic `voidmaster000/iecnn-v0-hybrid-gpu2` completed (T4, 5,000 steps,
+  batch 32, seed 0, 256 eval blocks, same UBM/slices/fingerprint as GPU1, test
+  never read; `results/hybrid_gpu2/`, total kernel **3,449.9 s**; all 13 runs
+  completed 5,000 steps; manifest train/val hashes match GPU1). Matched-budget
+  seed-0 results sorted by bpb: `m103_claim0` **2.9256** (64,217; claim loss 0;
+  settle 0.043), `m_e36H36_ff116` **2.9550** (64,315), `m103_sum` 2.9619
+  (61,337 ablation), `m103_pa8` 2.9645 (64,237), baseline 2.9718 (64,316),
+  `m103_base` 2.9778 (64,217), `m_N2_e36H40_shared` 2.9800, `m103_g0`
+  2.9815, `m103_plain` 2.9864, `m103_nobias` 2.9893, `m103_r1` 2.9921,
+  `m_N2_e24H24_perdot` 3.0339, `m_noattn_H89` 3.4152. Single seed; paired
+  same-init vs base: claim-lost gives -0.0522 bpb (but settle 1.0→0.043 and
+  unary 4.288→4.883), plain_average +0.0086, g0 +0.0037, shared-dot N2 +0.0022.
+  Hybrid train 245–282 s vs baseline 39.8 s (~6.2–7.1x) → equal-compute not yet
+  matched. Unconstrained evidence only; no G4 claim.
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,

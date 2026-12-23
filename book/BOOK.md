@@ -77,16 +77,16 @@ silently rewritten; corrections are recorded as later entries.
 
 | Field | Value |
 |---|---|
-| Current iteration | **004 running (GPU2 queued)** |
-| Next iteration | 005 |
+| Current iteration | **005 complete** |
+| Next iteration | 006 |
 | Target span | 001 → 1000 |
-| Best unconstrained hybrid at matched budget | `h_e36_H36_2L88_scan` 2.9816 bpb (64,151 params, 5k seed 0; baseline 2.9718) — seed-0 diagnostic only |
+| Best unconstrained hybrid at matched budget | `m103_claim0` 2.9256 bpb (64,217 params, 5k seed 0; baseline 2.9718) — single-seed diagnostic only |
 | Best hybrid (over-budget, excluded) | `h_e36_H40_2L104_noscan` 2.9593 bpb (64,363 params, +47 over budget) — diagnostic only |
 | Best strict G4 reference | `z_base_prefix_step` 3.2123 bpb, 62,834 params, 5k seed 0 |
 | Matched baseline anchor | 2.9718 bpb (5k seed 0; 3-seed mean 2.9878) |
 | Protected `main` | `b7d4f02` / tag `g4-stable` — untouched |
 | Latest CPU torch validation | `hybrid-cpu7`: 69 passed, 3 warnings (`results/hybrid_cpu7/`) |
-| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu2` pushed/queued (T4, 5k, 12 matched-budget hybrids + baseline; kernel id 154452491) — results pending |
+| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu2` complete (T4, 5k, 12 matched-budget variants + baseline; 3,449.9 s; `results/hybrid_gpu2/`) |
 
 ---
 
@@ -278,3 +278,90 @@ silently rewritten; corrections are recorded as later entries.
   (none in this batch) remain excluded; results remain unconstrained
   experiment-branch evidence only, with equal-compute fairness still to be
   addressed.
+
+
+### Iteration 005 — GPU2 results: matched-budget seed-0 wins and mechanism ablations
+- **Date:** 2026-12-23 20:39 UTC
+- **Type:** GPU experiment results + analysis (unconstrained experiment branch; no model-code change)
+- **Status:** complete
+- **Hypothesis / purpose:** test the corrected matched-budget top split
+  (`e36/H40/2L/ff103/noscan`), attention gate/bias/prefix-attention and
+  capacity allocations, a two-dot per-dot-attention variant + shared-dot
+  control, and matched-budget ablations of rounds, settlement merge, prefix
+  summary, claim loss and a no-attention wide-hidden control.
+- **Change:** none to model equations; pulled kernel
+  `voidmaster000/iecnn-v0-hybrid-gpu2` (id 154452491) into
+  `results/hybrid_gpu2/` (`results/gpu_hybrid_summary.json`, per-variant
+  `*.metrics.json`/`*.samples.json`, pilot manifest, UBM, full log).
+- **Evidence:** T4, 5,000 steps, batch 32, seed 0, 256 eval blocks, same
+  enwik8 200 KB train-only UBM (vocab 543, fingerprint
+  `20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229`),
+  10 MB train / 500 KB val slices, test never read, `claim=0.25` except
+  `m103_claim0`; manifest train/val hashes match GPU1; total kernel
+  **3,449.9 s** (57.5 min); all 13 runs completed 5,000 steps
+  (`stop_reason=steps`). In-kernel prevalidation reproduced all analytic
+  parameter counts (`<= 64,316`).
+
+  | Variant | bpb | params | unary bpb | train s | settle | acc | note |
+  |---|---:|---:|---:|---:|---:|---:|---|
+  | `m103_claim0` | **2.9256** | 64,217 | 4.8832 | 270.8 | 0.043 | 0.135 | claim loss weight 0 |
+  | `m_e36H36_ff116` | **2.9550** | 64,315 | 4.2901 | 259.7 | 1.000 | 0.105 | H36, ff116 |
+  | `m103_sum` | **2.9619** | 61,337 | 4.3863 | 258.8 | 0.994 | 0.132 | prefix_mode=sum ablation |
+  | `m103_pa8` | **2.9645** | 64,237 | 4.2923 | 281.8 | 1.000 | 0.143 | prefix_attn rank 8 |
+  | matched baseline | 2.9718 | 64,316 | — | 39.8 | — | 0.261 | anchor reproduced |
+  | `m103_base` | 2.9778 | 64,217 | 4.2884 | 267.4 | 1.000 | 0.118 | corrected ff103 top split |
+  | `m_N2_e36H40_shared` | 2.9800 | 64,217 | 4.2868 | 269.8 | 1.000 | 0.117 | N2 shared weights |
+  | `m103_g0` | 2.9815 | 64,217 | 4.3053 | 265.1 | 0.998 | 0.124 | gate init 0 |
+  | `m103_plain` | 2.9864 | 64,217 | 4.2853 | 245.1 | 0.000 | 0.125 | merge plain_average |
+  | `m103_nobias` | 2.9893 | 64,227 | 4.2688 | 258.4 | 1.000 | 0.122 | bias off, ff107 |
+  | `m103_r1` | 2.9921 | 64,109 | 4.2883 | 115.1 | 0.000 | 0.132 | max_rounds=1 |
+  | `m_N2_e24H24_perdot` | 3.0339 | 64,227 | 4.3569 | 261.0 | 0.912 | 0.125 | N2 e24/H24/ff179 per-dot attn |
+  | `m_noattn_H89` | 3.4152 | 64,208 | 4.0841 | 241.3 | 0.880 | 0.086 | no chain attention, H89 |
+
+- **Matched-budget seed-0 wins:** four hybrids are below the 2.9718 baseline
+  anchor: `m103_claim0` by **0.0462**, `m_e36H36_ff116` by 0.0168,
+  `m103_sum` by 0.0099 (at 61,337 params), `m103_pa8` by 0.0073. The
+  corrected `m103_base` (2.9778) is 0.0060 above baseline. `m103_claim0`
+  also beats baseline on all four per-spot bpb values
+  `[2.861, 2.973, 2.868, 3.003]` vs `[2.870, 3.017, 2.903, 3.102]`.
+  These are **single-seed** (seed 0), unconstrained experiment-branch results.
+- **Same-init paired comparisons vs `m103_base`** (identical parameter
+  shapes/init draws): removing claim loss improves bpb by **-0.0522** while
+  settle rate collapses 1.000 -> 0.043 and unary bpb worsens 4.288 ->
+  4.883 (claim loss weight 0.25 appears to hurt block bpb here); gate init 0
+  is +0.0037; `plain_average` is +0.0086 (settlement merge helps at this
+  init); shared-dot N2 is +0.0022. Shape-changing variants shift the shared
+  RNG init stream, so their single-seed deltas mix capacity and init noise.
+- **Ablations / interpretation:**
+  - No-attention wide-hidden control `m_noattn_H89` is 3.4152, **+0.4374**
+    worse than `m103_base` (and worse than strict `z_strict_ref` 3.2123):
+    the causal attention residual contributes strongly at matched budget.
+  - `m103_r1` 2.9921 (+0.0143 vs base; max_rounds=1) and `m103_plain`
+    2.9864 (+0.0086): multi-round refinement and settlement merging help
+    at this seed (r1 also changes round_tags init draws).
+  - `m103_nobias` 2.9893 (+0.0115), `m103_g0` 2.9815 (+0.0037),
+    `m_e36H36_ff116` 2.9550 (-0.0228) are capacity/bias/gate allocation
+    probes with init-stream shifts.
+  - `m103_pa8` 2.9645 (-0.0133 vs base; prefix attention helps this seed) and
+    `m103_sum` 2.9619 (-0.0159; fewer params) do **not** support the
+    order-aware tagged prefix advantage on this single seed; multi-seed
+    control needed before claiming either.
+  - Multi-dot specialisation: `m_N2_e24H24_perdot` (3.0339) shows dot-spot
+    claim split dot0 `[785,443,302,479]`, dot1 `[35,618,750,606]` with
+    accuracy `[0.112,0.063,0.073,0.042]` vs `[0,0.063,0.085,0.046]`, and
+    two active dots; but shared-dot `m_N2_e36H40_shared` (2.9800) also
+    shows strong claim split (`[4,33,947,937]` vs `[822,849,77,173]`)
+    because coverage slot assignment/tie-breaks break symmetry, so skew
+    alone is not proof of private-weight specialisation. Private per-dot
+    attention did not beat base/shared at this budget.
+  - **Compute caveat:** hybrid train elapsed 245–282 s vs baseline 39.8 s
+    (~6.2–7.1x). Comparisons are equal-token/equal-step only; equal-compute
+    match not yet met or measured.
+- **Verdict / next:** first matched-budget seed-0 wins exist (largest
+  `m103_claim0` 2.9256, but its claim loss is disabled and dot/workspace
+  accuracy is weak; `m_e36H36_ff116` 2.9550 keeps claim mechanics), while
+  single-seed init noise, mixed ablations and equal-compute gap prevent any
+  G4/success claim. Iteration 006: GPU3 3-seed confirmation of top candidates
+  plus claim-weight sweep (0 / 0.05 / 0.1 / 0.25), a same-init settlement /
+  rounds ablation where feasible, and equal-compute baseline run (~same
+  wall-clock as one hybrid) to report honest equal-compute comparison.
