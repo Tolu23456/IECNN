@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="960" viewBox="0 0 1280 960" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,4 L0,8 z" fill="#111827"/>
+    </marker>
+    <marker id="arrg" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,4 L0,8 z" fill="#1f9d68"/>
+    </marker>
+    <style>
+      .panel { fill:#eef4fc; stroke:#c9dcef; stroke-width:1.2; }
+      .graypanel { fill:#edf1f6; stroke:none; }
+      .bluebox { fill:#ffffff; stroke:#2673d0; stroke-width:2; }
+      .greenbox { fill:#e9f7f0; stroke:#1f9d68; stroke-width:2; }
+      .title { font-size:23px; font-weight:700; fill:#10233d; }
+      .sub { font-size:11.5px; fill:#5b6b80; }
+      .boxtitle { font-size:13.5px; font-weight:700; fill:#10233d; text-anchor:middle; }
+      .boxsub { font-size:10.8px; fill:#35475e; text-anchor:middle; }
+      .eq { font-size:11.8px; fill:#1f5fbf; font-weight:500; text-anchor:middle; }
+      .greenhead { font-size:14.5px; font-weight:700; fill:#147a53; text-anchor:middle; }
+      .greensub { font-size:10.8px; fill:#1f5f4f; text-anchor:middle; }
+      .bracketlabel { font-size:11px; fill:#1f9d68; }
+      .flow { stroke:#111827; stroke-width:2.2; fill:none; marker-end:url(#arr); }
+      .flowg { stroke:#1f9d68; stroke-width:2.2; fill:none; marker-end:url(#arrg); }
+    </style>
+  </defs>
+
+  <rect width="1280" height="960" fill="#ffffff"/>
+
+  <!-- header -->
+  <text x="42" y="26" font-size="17" font-weight="700" fill="#10233d">IECNN — Independent-dot Encoder</text>
+  <text x="390" y="26" font-size="11.5" fill="#5b6b80">unconstrained hybrid experiment · target-free forward</text>
+
+  <!-- ================= PRELUDE ================= -->
+  <rect class="panel" x="40" y="412" width="360" height="405" rx="7"/>
+  <text class="title" x="58" y="446">Prelude</text>
+  <text class="sub" x="386" y="446" text-anchor="end">order-aware prefix summary</text>
+  <text class="sub" x="58" y="468">E_d[v] private tied symbol table · V=543 · e=36</text>
+
+  <path d="M330 510 L348 510 L348 752 L330 752" fill="none" stroke="#1f9d68" stroke-width="2"/>
+  <text class="bracketlabel" x="360" y="625" transform="rotate(90 360 625)">private per dot</text>
+
+  <rect class="bluebox" x="68" y="722" width="256" height="42" rx="3"/>
+  <text class="boxtitle" x="196" y="739">P_d[1..W] · S_d[1..K] · T_d[r]</text>
+  <text class="boxsub" x="196" y="756">private position · block · round tags</text>
+
+  <rect class="bluebox" x="68" y="660" width="256" height="42" rx="3"/>
+  <text class="boxtitle" x="196" y="677">Fold + last + previous valid</text>
+  <text class="boxsub" x="196" y="694">φ_j = μ_j · tanh(E_d[x_j] + P_d[j])</text>
+
+  <rect class="bluebox" x="68" y="598" width="256" height="42" rx="3"/>
+  <text class="boxtitle" x="196" y="615">Optional recurrent prefix scan</text>
+  <text class="boxsub" x="196" y="632">bounded causal scan over valid positions</text>
+
+  <rect class="bluebox" x="68" y="536" width="256" height="42" rx="3"/>
+  <text class="boxtitle" x="196" y="553">Prefix summary a_d ∈ R^(4e)</text>
+  <text class="boxsub" x="196" y="570">fold · last · prev · optional scan</text>
+
+  <!-- ================= INPUT ================= -->
+  <rect class="graypanel" x="40" y="850" width="360" height="78" rx="4"/>
+  <text class="boxtitle" x="220" y="883" style="font-size:18px">Input Embedding</text>
+  <text class="boxsub" x="220" y="903">Known prefix tokens · UBM vocab V=543 · W=12 window</text>
+  <text class="boxsub" x="220" y="919">+ K=4 blank future spots · validity mask μ</text>
+
+  <!-- ================= ROUND 1 ================= -->
+  <rect class="panel" x="40" y="95" width="360" height="285" rx="7"/>
+  <text class="title" x="58" y="128">Round 1</text>
+  <text class="sub" x="386" y="128" text-anchor="end">independent dots · private weights</text>
+
+  <rect class="bluebox" x="68" y="152" width="278" height="46" rx="3"/>
+  <text class="boxtitle" x="207" y="171">06 · Dot claim readout</text>
+  <text class="eq" x="207" y="189">q = Bel(E_d g) · bid, conf = σ(·)</text>
+
+  <rect class="bluebox" x="68" y="210" width="278" height="46" rx="3"/>
+  <text class="boxtitle" x="207" y="229">04 · Writes &amp; coverage rule</text>
+  <text class="eq" x="207" y="247">N·m ≥ K · ≥1 claim per unresolved spot</text>
+
+  <rect class="bluebox" x="68" y="268" width="278" height="46" rx="3"/>
+  <text class="boxtitle" x="207" y="287">03 · Settlement calculus</text>
+  <text class="eq" x="207" y="305">p′ = (r p + Σ wᵢqᵢ)/(r+W) · δ = 1 − O(p,p′)</text>
+
+  <rect class="bluebox" x="68" y="326" width="278" height="40" rx="3"/>
+  <text class="boxtitle" x="207" y="351">01 · Freeze gate 1</text>
+
+  <path d="M58 355 L58 158" fill="none" stroke="#111827" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M352 160 L366 160 L366 320 L352 320" fill="none" stroke="#1f9d68" stroke-width="2"/>
+  <text class="bracketlabel" x="380" y="240" transform="rotate(90 380 240)">shared workspace</text>
+
+  <!-- ================= MIDDLE ================= -->
+  <rect class="greenbox" x="512" y="444" width="166" height="142" rx="3"/>
+  <text class="greenhead" x="595" y="472">Shared Workspace</text>
+  <text class="greensub" x="595" y="493">p ∈ Δ^543 · support u</text>
+  <text class="greensub" x="595" y="510">conflict c · streak</text>
+  <text class="greensub" x="595" y="527">settled / filled flags</text>
+  <text class="greensub" x="595" y="553">persistent state</text>
+  <text class="greensub" x="595" y="570">across rounds</text>
+
+  <rect x="556" y="318" width="132" height="46" rx="3" fill="#ffffff" stroke="#10233d" stroke-width="2"/>
+  <text class="boxtitle" x="622" y="338">State x_t</text>
+  <text class="boxsub" x="622" y="354">(p,u,c,settled)</text>
+
+  <!-- independent vertical flow -->
+  <path d="M220 850 L220 817" class="flow"/>
+  <path d="M220 412 L220 380" class="flow"/>
+  <path d="M220 95 L220 68 L760 68" class="flow"/>
+  <path d="M622 364 L622 444" class="flow"/>
+
+  <!-- round 1 -> shared workspace -->
+  <path d="M346 272 L512 500" class="flowg"/>
+  <!-- workspace -> round 2 -->
+  <path d="M678 515 L760 612" class="flowg"/>
+
+  <!-- ================= CODA ================= -->
+  <rect class="panel" x="760" y="222" width="480" height="282" rx="7"/>
+  <text class="title" x="780" y="256">Coda</text>
+  <text class="sub" x="1220" y="256" text-anchor="end">causal chain readout · target-free</text>
+
+  <path d="M1126 292 L1142 292 L1142 438 L1126 438" fill="none" stroke="#1f9d68" stroke-width="2"/>
+  <text class="bracketlabel" x="1160" y="365" transform="rotate(90 1160 365)">bounded recurrence</text>
+
+  <rect class="bluebox" x="806" y="270" width="300" height="42" rx="3"/>
+  <text class="boxtitle" x="956" y="287">Per-spot belief readout</text>
+  <text class="boxsub" x="956" y="303">unary logits p_s ∈ Δ^543 · factorized factors</text>
+
+  <rect class="bluebox" x="806" y="322" width="300" height="42" rx="3"/>
+  <text class="boxtitle" x="956" y="339">Pair lags + position tags</text>
+  <text class="boxsub" x="956" y="355">block logits over K spots × V=543 · causal mask</text>
+
+  <rect class="bluebox" x="806" y="374" width="300" height="42" rx="3"/>
+  <text class="boxtitle" x="956" y="391">Causal chain readout · 2 layers</text>
+  <text class="boxsub" x="956" y="407">affine causal readout · 2 heads · d=36 · ff=104</text>
+
+  <rect class="greenbox" x="850" y="440" width="250" height="50" rx="3"/>
+  <text class="greenhead" x="975" y="460">Dense prefix-token aux loss</text>
+  <text class="greensub" x="975" y="478">training only · 0 extra params · λ_aux = 0.25</text>
+
+  <!-- ================= ROUND 2 ================= -->
+  <rect class="panel" x="760" y="520" width="480" height="355" rx="7"/>
+  <text class="title" x="780" y="553">Round 2</text>
+  <text class="sub" x="1220" y="553" text-anchor="end">refine unresolved spots · shared dot weights</text>
+
+  <rect class="bluebox" x="784" y="572" width="300" height="42" rx="3"/>
+  <text class="boxtitle" x="934" y="589">01 · Freeze gate 2</text>
+  <text class="boxsub" x="934" y="606">settled spots stay frozen · unresolved are refined</text>
+
+  <rect class="bluebox" x="784" y="624" width="300" height="42" rx="3"/>
+  <text class="boxtitle" x="934" y="641">02 · Re-read workspace + prefix</text>
+  <text class="boxsub" x="934" y="658">focus h_d updated from claims and draft change</text>
+
+  <rect class="bluebox" x="784" y="676" width="300" height="42" rx="3"/>
+  <text class="boxtitle" x="934" y="693">03 · Claim → coverage → settlement</text>
+  <text class="eq" x="934" y="710">u′ = sat(r+W)(1−k) · c′ = k · δ ≤ 0.15 → freeze</text>
+
+  <rect class="greenbox" x="784" y="736" width="300" height="94" rx="3"/>
+  <text class="greenhead" x="934" y="758">Delta-rule fast-weight dot memory</text>
+  <text class="greensub" x="934" y="776">experimental DFM · rank 8 · λ = 0.05</text>
+  <text class="eq" x="934" y="798" style="fill:#147a53">M ← M + Σ_s β_s (v_s − M k_s) k_sᵀ</text>
+  <text class="greensub" x="934" y="817">β_s = settled + u_s(1−settled) · unresolved only</text>
+
+  <path d="M1060 572 L1060 504" class="flow"/>
+  <path d="M784 520 L760 520" fill="none" stroke="none"/>
+  <text class="sub" x="784" y="854">optional ETS/C2 gate: r_eff = r(1 − η·d) · η=0.5 fixed · 0 extra params</text>
+
+  <!-- ================= FINAL + LM HEAD ================= -->
+  <rect class="bluebox" x="850" y="136" width="260" height="42" rx="3"/>
+  <text class="boxtitle" x="980" y="154">Final belief normalization</text>
+  <text class="boxsub" x="980" y="170">per-spot p ∈ Δ^543 → argmax commit</text>
+
+  <rect x="760" y="42" width="480" height="52" fill="#0b2545" rx="3"/>
+  <text x="1000" y="78" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">LM Head</text>
+
+  <path d="M980 222 L980 178" class="flow"/>
+  <path d="M980 136 L980 94" class="flow"/>
+
+  <!-- ================= BOTTOM STRIP ================= -->
+  <rect class="graypanel" x="760" y="892" width="480" height="46" rx="4"/>
+  <text class="boxsub" x="1000" y="911" style="font-weight:700;fill:#10233d">Matched protocol: ≤ 64,316 params · 5,000 steps · batch 32 · 256 eval blocks</text>
+  <text class="boxsub" x="1000" y="928">strict-G4 architecture untouched · unconstrained experiments isolated on branch</text>
+
+  <text class="sub" x="42" y="943" style="font-size:11px">Schematic of unconstrained IECNN hybrid (dots + settlement + chain readout + experimental DFM/ETS). Forward is target-free; targets enter loss/eval only.</text>
+</svg>

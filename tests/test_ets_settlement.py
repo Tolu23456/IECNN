@@ -47,8 +47,8 @@ class TestEraseThenSettle(unittest.TestCase):
         """Independent closed-form round-1 settlement from round-0 claims."""
         eps = 1e-12
         h0, h1 = out["histories"]
-        w0, q0 = h0["write_mask_st"], h0["q"]
-        w1, q1 = h1["write_mask_st"], h1["q"]
+        w0, q0 = h0["write_mask_st"] * h0["conf"], h0["q"]
+        w1, q1 = h1["write_mask_st"] * h1["conf"], h1["q"]
         W0 = w0.sum(dim=1)
         num0 = torch.einsum("bns,bnsv->bsv", w0, q0)
         p0 = num0 / W0.clamp(min=eps).unsqueeze(-1)

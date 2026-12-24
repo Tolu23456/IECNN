@@ -359,3 +359,12 @@ protocol.
   2×2 over 3 seeds (`ctrl115`, `dfm90`, `ctrl115_aux`, `dfm90_aux`), plus
   `ctrl90`/`dfm90_r4` probes and compiled/equal-wall baselines;
   `scripts/analyze_hybrid8.py`, CPU24 pytest log `results/hybrid_cpu24/`.
+
+
+### Iteration 015c–016 — Holds on record (2026-12-24)
+- `results/hybrid_cpu26/` renders earlier stale-log note; CPU27–30 are the current ETS/C2 pytest trail: CPU27 78p/3f, CPU28 79p/2f, CPU29 80p/1f (all fixture expected-value errors fixed), **CPU30 81 passed, 1 warning, `PYTEST_RC 0`** (`results/hybrid_cpu30/`).
+- `results/hybrid_gpu9/` (`voidmaster000/iecnn-v0-hybrid-gpu9-dfm-v2`, T4 5k, batch 32, 256 eval blocks, same UBM/vocab 543/fingerprint, test never read, 1516.96 s):
+  - Dense aux replication 3/3 at ff104: `ctrl104_aux` 2.8979 ± 0.0388 vs `ctrl104` 2.9697 ± 0.0120, paired **−0.07179 bpb**, 3/3 full-5k.
+  - DFM not promoted: `dfm91` 2.9854 vs `dfm91_l0` 2.9872 (same-parameter lambda delta **−0.00181**, 3/3, below 0.03); `dfm91` vs `ctrl91` (62,393) mean −0.01489 but 1/3; `dfm91_aux` vs `ctrl91_aux` +0.00199. Approx counts `ctrl104` 64,291; `ctrl91` 62,393; `dfm91_l0`/`dfm91` 64,198; baseline 64,316. Equal-wall baseline (90.83 s / 12,901 steps) 2.67125; no robust equal-wall win (hybrid train 18–20 s vs baseline 15.0 s).
+- `results/hybrid_gpu10/` (`voidmaster000/iecnn-v0-hybrid-gpu10-ets-c2-v2`, T4 5k target, same protocol, 2687.95 s): **ETS/C2 rejected** (no ≤−0.03 mean; full-5k pairs neutral/worse; ~38–42 sps vs ~267–278 sps C, 6.5× slower; several time-truncated runs: C_aux025_s2 4314 steps, Es/Ev_aux025_s2 632/609, Evlearn_aux025_s2 605, Ev_aux0_s2 621, E0/E0v 4451/4381 steps). `ets_activity` random probe `[0.0, 1.0]` (pre-update histories); settle_rate not restored; no new best.
+- `docs/iecnn_architecture.svg` / `docs/iecnn_architecture.png`: IECNN unconstrained-hybrid schematic in the reference infographic style (Prelude, Round 1, workspace state, Round 2 + DFM, Coda + dense aux, LM head).

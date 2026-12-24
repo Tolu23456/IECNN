@@ -1,0 +1,37 @@
+{
+  "dataset": "enwik8",
+  "sizes": {
+    "train": 90000000,
+    "val": 5000000,
+    "test": 5000000
+  },
+  "sha256": {
+    "train": "f8978bd9ca51fbea387d5145d310652ab39904bcbc8ab2647932c8c2e0539e64",
+    "val": "16b8b889f05ebeb5684d497d49383e8e55eb3634cee2f9a023dcab68cbf64f17",
+    "test": "86f62c0adeb6c27763f308b8913bec743626421a4d2b4010f1e177a40eef7750"
+  },
+  "ubm": {
+    "path": "ubm.json",
+    "vocab_size": 543,
+    "atoms": 252,
+    "compounds": 32,
+    "training_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+    "config": {
+      "max_compounds": 32,
+      "max_len": 6,
+      "min_occ": 3,
+      "mu": 2.0,
+      "min_gain": 0.0
+    },
+    "trained_on_bytes": 200000
+  },
+  "gpu_hybrid_run": {
+    "purpose": "unconstrained dot-based IECNN hybrid GPU10 ETS/C2 targeted settlement + dense aux",
+    "pilot_train_bytes": 10000000,
+    "pilot_val_bytes": 500000,
+    "ubm_trained_on_bytes": 200000,
+    "test_used": false,
+    "pilot_train_sha256": "5985c81c39d927ae0e169625790ca4d9e7d1531270c8b09ad73176a375bb3d97",
+    "pilot_val_sha256": "8fcfb3cdafe6e400bed6c978706863765b5f33f0e883e795838ba3a9180c1977"
+  }
+}

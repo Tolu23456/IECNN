@@ -1,0 +1,486 @@
+{
+  "config_path": "/tmp/iecnn_work/enwik8_gpu_hybrid9/configs/diag_dfm91_s1.json",
+  "model_config": {
+    "num_dots": 1,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 2,
+    "writes_per_dot": 4,
+    "embed_dim": 36,
+    "hidden_dim": 40,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 1,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 1,
+    "joint_mode": "chain",
+    "chain_lags": 0,
+    "chain_recurrent": false,
+    "chain_attn": true,
+    "chain_attn_layers": 2,
+    "chain_attn_heads": 2,
+    "chain_attn_ff": 91,
+    "chain_attn_bias": true,
+    "chain_attn_gate_init": 1.0,
+    "chain_attn_per_dot": false,
+    "prefix_recurrent": false,
+    "prefix_attn": false,
+    "focus_dim": 0,
+    "dfm_fast": true,
+    "dfm_rank": 8,
+    "dfm_lambda_init": 0.05
+  },
+  "loss_config": {
+    "claim": 0.15,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25,
+    "aux_prefix": 0.0
+  },
+  "train_config": {
+    "steps": 5000,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "max_seconds": 420.0,
+    "batch_size": 32,
+    "lr": 0.003,
+    "warmup": 100,
+    "seed": 1,
+    "device": "cuda",
+    "device_type": "cuda",
+    "eval_every": 500,
+    "eval_blocks": 256,
+    "compile": true,
+    "compile_requested": true,
+    "compile_mode": "reduce-overhead",
+    "compile_fullgraph": false,
+    "compile_warmup_sec": 3.9707748889923096
+  },
+  "vocab_size": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "params": 64198,
+  "best_bpb": 2.9984592331219417,
+  "best_step": 4500,
+  "best_metrics": {
+    "bpb": 2.9984592331219417,
+    "unary_bpb": 4.343036626342317,
+    "bits_per_token": 4.0408923258869915,
+    "unary_bits_per_token": 5.852920453469138,
+    "accuracy": 0.1240234375,
+    "settle_rate": 0.400390625,
+    "mean_rounds": 2.0,
+    "claims_per_block_per_dot": [
+      8.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.07568359375
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.02372601255774498
+    ],
+    "claims_per_block_by_dot_spot": [
+      [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ]
+    ],
+    "dot_spot_claim_accuracy": [
+      [
+        0.115234375,
+        0.05859375,
+        0.08984375,
+        0.0390625
+      ]
+    ],
+    "dot_spot_claim_calibration_mse": [
+      [
+        0.024119751527905464,
+        0.022584663704037666,
+        0.02338346093893051,
+        0.02481616660952568
+      ]
+    ],
+    "dot_specialisation": {
+      "num_dots": 1,
+      "num_spots": 4,
+      "total_claims": 2048.0,
+      "active_dots": 1,
+      "claims_by_dot": [
+        2048.0
+      ],
+      "claims_by_spot": [
+        512.0,
+        512.0,
+        512.0,
+        512.0
+      ],
+      "dot_spot_claims": [
+        [
+          512.0,
+          512.0,
+          512.0,
+          512.0
+        ]
+      ],
+      "dot_spot_claim_accuracy": [
+        [
+          0.115234375,
+          0.05859375,
+          0.08984375,
+          0.0390625
+        ]
+      ],
+      "dot_spot_claim_calibration_mse": [
+        [
+          0.024119751527905464,
+          0.022584663704037666,
+          0.02338346093893051,
+          0.02481616660952568
+        ]
+      ],
+      "dot_spot_shares": [
+        [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ]
+      ],
+      "spot_dot_shares": [
+        [
+          1.0
+        ],
+        [
+          1.0
+        ],
+        [
+          1.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "dot_spot_entropy": [
+        1.0
+      ],
+      "dot_spot_concentration": [
+        0.0
+      ],
+      "mean_dot_spot_concentration": 0.0,
+      "dominant_spot_by_dot": [
+        0
+      ],
+      "spot_purity": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mean_spot_purity": 1.0,
+      "spot_purity_excess": 0.0,
+      "dots_per_spot": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "comparative_accuracy_advantage": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    "per_spot_nll": [
+      2.7368648052215576,
+      2.8942363262176514,
+      2.74721360206604,
+      2.8254170417785645
+    ],
+    "per_spot_unary_nll": [
+      3.901872396469116,
+      4.041048526763916,
+      4.053529739379883,
+      4.231289386749268
+    ],
+    "per_spot_bpb": [
+      2.8962925163657025,
+      3.0367275599962893,
+      2.9324514700307107,
+      3.1336669056515842
+    ],
+    "per_spot_unary_bpb": [
+      4.129164071293088,
+      4.24000048694833,
+      4.326849297090804,
+      4.6929183633522324
+    ],
+    "mean_belief_entropy": 4.022256851196289,
+    "mean_belief_maxprob": 0.08635339140892029,
+    "per_spot_belief_entropy": [
+      3.97731876373291,
+      4.014422416687012,
+      4.041465759277344,
+      4.055820941925049
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "last_metrics": {
+    "bpb": 3.0253022613405873,
+    "unary_bpb": 4.34664101580808,
+    "bits_per_token": 4.077067500634776,
+    "unary_bits_per_token": 5.857777931460108,
+    "accuracy": 0.09765625,
+    "settle_rate": 0.185546875,
+    "mean_rounds": 2.0,
+    "claims_per_block_per_dot": [
+      8.0
+    ],
+    "claim_accuracy_by_dot": [
+      0.07421875
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.022936906665563583
+    ],
+    "claims_per_block_by_dot_spot": [
+      [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ]
+    ],
+    "dot_spot_claim_accuracy": [
+      [
+        0.109375,
+        0.0625,
+        0.08203125,
+        0.04296875
+      ]
+    ],
+    "dot_spot_claim_calibration_mse": [
+      [
+        0.023778161033988,
+        0.020605208352208138,
+        0.02328789047896862,
+        0.02407635934650898
+      ]
+    ],
+    "dot_specialisation": {
+      "num_dots": 1,
+      "num_spots": 4,
+      "total_claims": 2048.0,
+      "active_dots": 1,
+      "claims_by_dot": [
+        2048.0
+      ],
+      "claims_by_spot": [
+        512.0,
+        512.0,
+        512.0,
+        512.0
+      ],
+      "dot_spot_claims": [
+        [
+          512.0,
+          512.0,
+          512.0,
+          512.0
+        ]
+      ],
+      "dot_spot_claim_accuracy": [
+        [
+          0.109375,
+          0.0625,
+          0.08203125,
+          0.04296875
+        ]
+      ],
+      "dot_spot_claim_calibration_mse": [
+        [
+          0.023778161033988,
+          0.020605208352208138,
+          0.02328789047896862,
+          0.02407635934650898
+        ]
+      ],
+      "dot_spot_shares": [
+        [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ]
+      ],
+      "spot_dot_shares": [
+        [
+          1.0
+        ],
+        [
+          1.0
+        ],
+        [
+          1.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "dot_spot_entropy": [
+        1.0
+      ],
+      "dot_spot_concentration": [
+        0.0
+      ],
+      "mean_dot_spot_concentration": 0.0,
+      "dominant_spot_by_dot": [
+        0
+      ],
+      "spot_purity": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mean_spot_purity": 1.0,
+      "spot_purity_excess": 0.0,
+      "dots_per_spot": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "comparative_accuracy_advantage": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    "per_spot_nll": [
+      2.8270726203918457,
+      2.9054923057556152,
+      2.748380661010742,
+      2.8230862617492676
+    ],
+    "per_spot_unary_nll": [
+      3.9125137329101562,
+      4.0498366355896,
+      4.061450004577637,
+      4.217408657073975
+    ],
+    "per_spot_bpb": [
+      2.9917551126535944,
+      3.0485377024397575,
+      2.9336972208945786,
+      3.1310818401075746
+    ],
+    "per_spot_unary_bpb": [
+      4.140425286329911,
+      4.249221258600407,
+      4.3353036063242465,
+      4.677523261472908
+    ],
+    "mean_belief_entropy": 4.034719944000244,
+    "mean_belief_maxprob": 0.09053009748458862,
+    "per_spot_belief_entropy": [
+      4.006828784942627,
+      4.032026767730713,
+      4.039165496826172,
+      4.060858726501465
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "eval_history": [
+    {
+      "step": 500,
+      "elapsed_sec": 2.6613173484802246,
+      "bpb": 3.679189097456703,
+      "best_bpb": 3.679189097456703,
+      "best_step": 500
+    },
+    {
+      "step": 1000,
+      "elapsed_sec": 4.642781972885132,
+      "bpb": 3.494766204673341,
+      "best_bpb": 3.494766204673341,
+      "best_step": 1000
+    },
+    {
+      "step": 1500,
+      "elapsed_sec": 6.61764121055603,
+      "bpb": 3.366241466011719,
+      "best_bpb": 3.366241466011719,
+      "best_step": 1500
+    },
+    {
+      "step": 2000,
+      "elapsed_sec": 8.658374071121216,
+      "bpb": 3.2530344892668044,
+      "best_bpb": 3.2530344892668044,
+      "best_step": 2000
+    },
+    {
+      "step": 2500,
+      "elapsed_sec": 10.617126226425171,
+      "bpb": 3.1778201052089097,
+      "best_bpb": 3.1778201052089097,
+      "best_step": 2500
+    },
+    {
+      "step": 3000,
+      "elapsed_sec": 12.603267431259155,
+      "bpb": 3.184496724953626,
+      "best_bpb": 3.1778201052089097,
+      "best_step": 2500
+    },
+    {
+      "step": 3500,
+      "elapsed_sec": 14.573858261108398,
+      "bpb": 3.1163729473075956,
+      "best_bpb": 3.1163729473075956,
+      "best_step": 3500
+    },
+    {
+      "step": 4000,
+      "elapsed_sec": 16.504685640335083,
+      "bpb": 3.088212920813682,
+      "best_bpb": 3.088212920813682,
+      "best_step": 4000
+    },
+    {
+      "step": 4500,
+      "elapsed_sec": 18.461750984191895,
+      "bpb": 2.9984592331219417,
+      "best_bpb": 2.9984592331219417,
+      "best_step": 4500
+    },
+    {
+      "step": 5000,
+      "elapsed_sec": 20.414169788360596,
+      "bpb": 3.0253022613405873,
+      "best_bpb": 2.9984592331219417,
+      "best_step": 4500
+    }
+  ],
+  "train_elapsed_sec": 20.417800903320312,
+  "steps_per_sec": 244.88435476843676,
+  "compile_warmup_sec": 3.9707748889923096,
+  "elapsed_sec": 21.589216947555542,
+  "checkpoint": "/tmp/iecnn_work/enwik8_gpu_hybrid9/runs/dfm91_s1.pt",
+  "best_checkpoint": "/tmp/iecnn_work/enwik8_gpu_hybrid9/runs/dfm91_s1.best.pt",
+  "samples_path": "/tmp/iecnn_work/enwik8_gpu_hybrid9/runs/dfm91_s1.samples.json"
+}

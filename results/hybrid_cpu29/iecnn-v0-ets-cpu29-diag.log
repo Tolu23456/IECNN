@@ -1,0 +1,57 @@
+[{"stream_name":"stderr","time":1.266068043,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.266128476,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":7.715058773,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":7.715103366,"data":"\n"}
+,{"stream_name":"stdout","time":7.7151080069999995,"data":"+ /usr/bin/python3 -m pytest -q\n"}
+,{"stream_name":"stdout","time":18.237537543,"data":"....F................................................................... [ 88%]\n"}
+,{"stream_name":"stdout","time":23.27791723,"data":".........                                                                [100%]\n"}
+,{"stream_name":"stdout","time":23.277953862,"data":"=================================== FAILURES ===================================\n"}
+,{"stream_name":"stdout","time":23.277959489,"data":"____________ TestEraseThenSettle.test_scalar_and_vector_closed_form ____________\n"}
+,{"stream_name":"stdout","time":23.277976151,"data":"\n"}
+,{"stream_name":"stdout","time":23.277994072,"data":"self = \u003ctest_ets_settlement.TestEraseThenSettle testMethod=test_scalar_and_vector_closed_form\u003e\n"}
+,{"stream_name":"stdout","time":23.27800054,"data":"\n"}
+,{"stream_name":"stdout","time":23.278318033,"data":"    def test_scalar_and_vector_closed_form(self):\n"}
+,{"stream_name":"stdout","time":23.278344194,"data":"        \"\"\"Hand-computed ETS/C2 settlement matches the model exactly.\"\"\"\n"}
+,{"stream_name":"stdout","time":23.278351915000002,"data":"        ids, mask = self._fixture()\n"}
+,{"stream_name":"stdout","time":23.278356791,"data":"        for mode in (\"scalar\", \"vector\"):\n"}
+,{"stream_name":"stdout","time":23.278367452,"data":"            for eta in (0.0, 0.25, 0.5, 1.0):\n"}
+,{"stream_name":"stdout","time":23.278371837999998,"data":"                m = self._model(ets_mode=mode, ets_eta_init=eta)\n"}
+,{"stream_name":"stdout","time":23.278376043,"data":"                out = m(ids, mask)\n"}
+,{"stream_name":"stdout","time":23.278379906,"data":"                p, u, c = self._round1_expected(out, eta, mode)\n"}
+,{"stream_name":"stdout","time":23.278384396,"data":"\u003e               self.assertTrue(torch.allclose(out[\"final_beliefs\"], p, atol=1e-6),\n"}
+,{"stream_name":"stdout","time":23.278389008,"data":"                                (mode, eta))\n"}
+,{"stream_name":"stdout","time":23.278393237,"data":"E               AssertionError: False is not true : ('scalar', 0.0)\n"}
+,{"stream_name":"stdout","time":23.278399305,"data":"\n"}
+,{"stream_name":"stdout","time":23.278403351,"data":"tests/test_ets_settlement.py:120: AssertionError\n"}
+,{"stream_name":"stdout","time":23.278690955,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":23.278701551,"data":"tests/test_torch_model.py::TestTorchModel::test_chain_recurrent_joint_readout_and_decode\n"}
+,{"stream_name":"stdout","time":23.278706804,"data":"  /tmp/iecnn_work/iecnn/tests/test_torch_model.py:257: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stdout","time":23.278711599,"data":"  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stdout","time":23.278716785,"data":"    self.assertAlmostEqual(float(torch.logsumexp(logp_all, dim=0)), 0.0, places=4)\n"}
+,{"stream_name":"stdout","time":23.278720557,"data":"\n"}
+,{"stream_name":"stdout","time":23.278742307,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":23.279087665,"data":"=========================== short test summary info ============================\n"}
+,{"stream_name":"stdout","time":23.279101759,"data":"FAILED tests/test_ets_settlement.py::TestEraseThenSettle::test_scalar_and_vector_closed_form\n"}
+,{"stream_name":"stdout","time":23.27927166,"data":"1 failed, 80 passed, 1 warning in 12.88s\n"}
+,{"stream_name":"stdout","time":25.219418054,"data":"[exit 1]\n"}
+,{"stream_name":"stdout","time":25.219452544,"data":"PYTEST_RC 1\n"}
+,{"stream_name":"stdout","time":25.219827510000002,"data":"\n"}
+,{"stream_name":"stdout","time":25.219851626,"data":"+ /usr/bin/python3 scripts/ets_diag.py\n"}
+,{"stream_name":"stdout","time":26.985056698,"data":"ROUND_DIAG\n"}
+,{"stream_name":"stderr","time":27.001116499,"data":"/tmp/iecnn_work/iecnn/scripts/ets_diag.py:18: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stderr","time":27.001189262,"data":"Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stderr","time":27.0012002,"data":"  \"p_maxdiff\", float((out[\"final_beliefs\"] - p).abs().max()),\n"}
+,{"stream_name":"stdout","time":27.004267917,"data":"DIAG scalar 0.0 p_maxdiff 0.0008939951658248901 u_maxdiff 0.1401175856590271 c_maxdiff 0.0 W0 [1.0, 1.0, 1.0, 1.0, 1.0, 1.0] W1 [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]\n"}
+,{"stream_name":"stdout","time":27.010617307,"data":"DIAG scalar 0.5 p_maxdiff 0.0008895397186279297 u_maxdiff 0.14034590125083923 c_maxdiff 0.0 W0 [1.0, 1.0, 1.0, 1.0, 1.0, 1.0] W1 [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]\n"}
+,{"stream_name":"stdout","time":27.016592023,"data":"DIAG vector 0.0 p_maxdiff 0.0008939951658248901 u_maxdiff 0.1401175856590271 c_maxdiff 0.0 W0 [1.0, 1.0, 1.0, 1.0, 1.0, 1.0] W1 [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]\n"}
+,{"stream_name":"stdout","time":27.022924877,"data":"DIAG vector 0.5 p_maxdiff 0.0010402798652648926 u_maxdiff 0.1405564844608307 c_maxdiff 0.0 W0 [1.0, 1.0, 1.0, 1.0, 1.0, 1.0] W1 [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]\n"}
+,{"stream_name":"stdout","time":27.509003319,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":27.509039482,"data":"ETS_DIAG_RC 0\n"}
+,{"stream_name":"stdout","time":27.509044628,"data":"CPU28_DONE\n"}
+,{"stream_name":"stderr","time":30.809063955,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":30.80910773,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":31.151681574,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":31.151714384,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":32.170239491,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":33.544048611,"data":"[NbConvertApp] Writing 499300 bytes to __results__.html\n"}
+]
