@@ -778,11 +778,54 @@ silently rewritten; corrections are recorded as later entries.
     tensorized-mask fullgraph hit the next PyTorch fullgraph break
     (`warnings.warn` in `F._canonical_mask` for mismatched bool/float masks)
     and fell back to eager with exact bpb 11.321269 (`results/hybrid_cpu16/`).
-  - `voidmaster000/iecnn-v0-hybrid-cpu17` launched (bool `_causal` mask to
-    avoid that warning); results pending.
-- **Verdict / next:** dot-context mechanism is implemented, target-free and
-  CPU-validated; it needs a matched-budget GPU test (e.g. ff=102 gives
-  64,071 + 181 = 64,252 ≤ 64,316) with same-seed paired control. GPU5 v2
-  results (pass-2 parity, compile throughput, settlement contribution, merge
-  ablation, profile, equal-clock curve) will be appended here and drive GPU6.
-  Unconstrained experiment-branch evidence only; G4 not passed; `main` frozen.
+  - `voidmaster000/iecnn-v0-hybrid-cpu17` (bool `_causal` mask): **2 failed,
+    71 passed** (`PYTEST_RC 1`); bool additive mask broke baseline causal
+    parity test and baseline fullgraph hit `AssertionError: ((2, 5), (5, 2))`.
+    Reverted `_causal` to float `-inf` (kept tensorized padded-row fallback).
+  - `voidmaster000/iecnn-v0-hybrid-cpu18` → **73 passed, 1 warning**,
+    `PYTEST_RC 0`; IECNN dot-context fullgraph compiled (warmup 61.44 s,
+    bpb 7.555543 exact parity); baseline fullgraph still hits
+    `AssertionError: ((2, 5), (5, 2))` and falls back to eager with exact bpb
+    11.321269 (`results/hybrid_cpu18/`). Eager baseline is already faster
+    than eager/compiled IECNN per step, so no baseline semantic changes made.
+  - **GPU5 v2 (`voidmaster000/iecnn-v0-hybrid-gpu5`, T4, 5,000 steps, batch
+    32, 256 eval blocks, same UBM/slices/fingerprint, test never read,
+    2,110.3 s; `results/hybrid_gpu5/`):**
+    - Exact pass-2 parity: `m103_claim15_s0` 2.932365 vs GPU4 2.9324
+      (delta -0.000035).
+    - `torch.compile` (default, fullgraph=False) gives exact bpb parity
+      2.932365 and **3.577x** train-loop speedup (46.06 s / 108.6 sps vs
+      164.77 s / 30.3 sps), warmup 47.03 s.
+    - Settlement contribution: active freeze `r3sr1` (freeze after round 1)
+      mean 2.9766 ± 0.0288 vs `r3sr2` (final-round-only settlement)
+      2.9951 ± 0.0159; paired delta -0.02551 / -0.02630 / -0.00362
+      (mean **-0.01848**, 3/3 seeds). `plain_average` ablation 2.97910
+      (+0.04674 vs 2.93237, settle_rate 0.0) confirms settlement/merge
+      contributes. `r2sr1` matches 4-round quality (2.93292 vs 2.93237,
+      +0.00055) at 117.29 s vs 164.77 s (**1.41x** faster); `r4sr1`
+      2.95295 (+0.02059).
+    - Component profile (ms): data 1.169, forward 9.732, forward+loss
+      14.354, forward+loss+backward 33.451, full step 34.653,
+      teacher_logits 2.304.
+    - Equal-clock baseline (eager, 166.63 s / 23,542 steps, eval history)
+      best 2.55811; compiled hybrid at 46.06 s is 2.93237 vs
+      baseline@43.9 s 2.9080 (gap +0.0243), while full-round eager hybrid
+      at 164.77 s is +0.3541 worse. Equal-compute gap remains large.
+- **Verdict / next:** pass-2 parity, compile parity/speedup and settlement/
+  merge contribution are confirmed, but equal-clock/equal-compute remains
+  unpassed. Iteration 012 (GPU6 `voidmaster000/iecnn-v0-hybrid-gpu6-dotctx-compile`
+  running, T4, 5,000 steps, `DIAG_TOTAL_SECONDS=3400`) tests the matched-budget
+  paired `chain_attn_dot_ctx` ablation (ff=102: off 64,071 / on 64,252 params,
+  3 seeds), compiled 2-round speed/parity, `reduce-overhead` compile mode,
+  compiled baseline speed/parity and equal-clock curve including compile
+  warmup. Unconstrained experiment-branch evidence only; G4 not passed;
+  `main` frozen.
+
+### Iteration 012 — Matched-budget dot-workspace context paired ablation, compiled 2-round speed/parity and compile-mode probes (GPU6 running)
+- **Date:** 2026-12-24 12:30 UTC
+- **Type:** mechanism ablation + efficiency/compile experiment (unconstrained experiment branch; authoritative docs unchanged)
+- **Status:** GPU6 `voidmaster000/iecnn-v0-hybrid-gpu6-dotctx-compile` running (T4, 5,000 steps, batch 32, 256 eval blocks, same UBM/vocab 543/fingerprint, test never read, `DIAG_TOTAL_SECONDS=3400`, `DIAG_VARIANT_SECONDS=500`); verdict pending
+- **Hypothesis / purpose:** test whether target-free dot-workspace context injection (`chain_attn_dot_ctx`) improves quality at matched budget, whether compiled 2-round `r2sr1` combines GPU5's 1.41x round saving with 3.58x compile speedup, whether `reduce-overhead` helps, and whether the matched baseline compiles faster on GPU (fairness check).
+- **Change:** `kaggle/gpu_hybrid6_body.py` (prevalidates every variant `<=64,316` params and exact seed), `scripts/analyze_hybrid6.py` (pure-Python paired ablation/speed/equal-clock analyzer). All IECNN variants use config `train.compile=True` (GPU5 exact eager/compile parity). Planned runs: `dc_off_ff102` / `dc_on_ff102` paired seeds 0/1/2 (ff=102: off 64,071, on 64,252), `dc_on_g025` (gate_init 0.25), `dc_off_r2` / `dc_on_r2` (2-round), `r2_ff103_compile` (parity vs GPU5 `r2sr1` 2.93292), `dc_on_ff102_ro` (`compile_mode=reduce-overhead`), `baseline_compile_s0`, and equal-clock eager baseline to max full-round hybrid wall seconds (including compile warmup).
+- **Evidence:** pending GPU6 completion.
+- **Verdict / next:** append GPU6 verdict; if dot-context helps across seeds and compiled 2-round closes the equal-clock gap, run 3-seed confirmation + longer-step check; otherwise investigate dot-speed or a stronger dot-mechanism candidate. Unconstrained experiment-branch evidence only; G4 not passed; `main` frozen.

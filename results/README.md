@@ -173,21 +173,33 @@ are never strict-G4 evidence and never modify `main`.
   Unconstrained experiment-branch evidence only; G4 not passed; protected
   `main` untouched.
 
-**2026-12-24 12:17 UTC**: iteration 011 prep — config-gated target-free
+**2026-12-24 12:17 UTC**: iteration 011 — config-gated target-free
   `chain_attn_dot_ctx` (prefix-only spot belief read + support/conflict/
   settled/filled/entropy stats injected into chain-attention query positions;
   zero-init gate/basis, +1+5e params), `--compile-mode` /
   `--compile-fullgraph` for IECNN and baseline, compile-friendly baseline
-  tensorized padded-row fallback + bool `_causal` mask, new dot-context and
-  baseline padding tests, `scripts/analyze_hybrid5.py` and
-  `kaggle/compile_smoke_body.py`. Kaggle CPU: CPU12 1 failed/71 passed (fixed
-  stats-shape bug), CPU13 **73 passed, 3 warnings** (`STAGE1_DONE`), CPU14
-  compile smoke (IECNN fullgraph compiled; baseline eager fallback on
-  `bool(all_masked.any())`), CPU15 **73 passed, 3 warnings**, CPU16
-  **73 passed, 4 warnings** (baseline fullgraph reached PyTorch
-  `F._canonical_mask` warning; bool-mask fix CPU17 pending). GPU5 v2 still
-  running; its verdict and the dot-context matched-budget GPU test are next.
-  Unconstrained experiment-branch evidence only; G4 not passed; `main` frozen.
+  tensorized padded-row fallback (bool `_causal` mask reverted after CPU17
+  broke baseline causal parity), new dot-context and baseline padding tests,
+  `scripts/analyze_hybrid5.py` and `kaggle/compile_smoke_body.py`. Kaggle CPU:
+  CPU12 1 failed/71 passed (fixed stats-shape bug), CPU13/15 **73 passed, 3
+  warnings**, CPU14/16/18 compile smokes (IECNN dot-context fullgraph compiled
+  with exact bpb parity 7.555543; baseline eager fallback with exact bpb
+  11.321269), CPU17 2 failed/71 passed (bool causal mask reverted).
+  **GPU5 v2 (`results/hybrid_gpu5/`, T4, 5k, 2,110.3 s)** exact pass-2 parity
+  2.932365 vs GPU4 2.9324; `torch.compile` exact parity + **3.577x** train-loop
+  speedup (108.6 sps, warmup 47.03 s); settlement contribution confirmed
+  (`r3sr1` 2.9766 vs `r3sr2` 2.9951, paired delta -0.01848 3/3 seeds;
+  `plain_average` +0.04674); `r2sr1` parity 2.93292 at 1.41x speed; profile
+  full step 34.653 ms; equal-clock eager baseline (166.63 s / 23,542 steps)
+  2.55811 with compiled hybrid at 46.06 s +0.0243 vs baseline@time and full
+  round eager +0.3541 -> equal-compute still unpassed.
+  **Iteration 012 (12:30 UTC)**: GPU6
+  `voidmaster000/iecnn-v0-hybrid-gpu6-dotctx-compile` running (`kaggle/
+  gpu_hybrid6_body.py`, `scripts/analyze_hybrid6.py`): matched-budget paired
+  `dc_off_ff102` / `dc_on_ff102` dot-context ablation (64,071 / 64,252 params,
+  3 seeds), compiled 2-round speed/parity, `reduce-overhead` mode, compiled
+  baseline and equal-clock baseline including compile warmup. Unconstrained
+  experiment-branch evidence only; G4 not passed; `main` frozen.
 
 ## Synthetic gates (G3)
 

@@ -1,0 +1,57 @@
+[{"stream_name":"stderr","time":1.20322421,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.203278478,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":7.109907543,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":7.109947963,"data":"\n"}
+,{"stream_name":"stdout","time":7.109953043,"data":"+ /usr/bin/python3 -m pytest -q\n"}
+,{"stream_name":"stdout","time":21.50139895,"data":"........................................................................ [ 98%]\n"}
+,{"stream_name":"stdout","time":21.504735401,"data":".                                                                        [100%]\n"}
+,{"stream_name":"stdout","time":21.504762344,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":21.504767725,"data":"tests/test_torch_model.py::TestTorchModel::test_chain_recurrent_joint_readout_and_decode\n"}
+,{"stream_name":"stdout","time":21.504771905,"data":"  /tmp/iecnn_work/iecnn/tests/test_torch_model.py:257: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stdout","time":21.504775165,"data":"  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stdout","time":21.504778195,"data":"    self.assertAlmostEqual(float(torch.logsumexp(logp_all, dim=0)), 0.0, places=4)\n"}
+,{"stream_name":"stdout","time":21.504781224,"data":"\n"}
+,{"stream_name":"stdout","time":21.504783535,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":21.505052517,"data":"73 passed, 1 warning in 11.86s\n"}
+,{"stream_name":"stdout","time":23.321891924,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":23.321941235,"data":"PYTEST_RC 0\n"}
+,{"stream_name":"stdout","time":23.325829864,"data":"=== ie_dotctx_compile_fullgraph ===\n"}
+,{"stream_name":"stdout","time":23.325857013,"data":"\n"}
+,{"stream_name":"stdout","time":23.325867201,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/compile_smoke_ilacuudc/ie_dotctx_compile_fullgraph.json --ubm /tmp/compile_smoke_ilacuudc/ubm.json --train /tmp/compile_smoke_ilacuudc/train.bin --val /tmp/compile_smoke_ilacuudc/val.bin --out /tmp/compile_smoke_ilacuudc/ie_dotctx_compile_fullgraph.pt --device cpu --steps 3 --seed 0 --compile --compile-fullgraph\n"}
+,{"stream_name":"stdout","time":89.455215028,"data":"torch.compile enabled (dynamic=False mode=default fullgraph=True) warmup 61.44s\n"}
+,{"stream_name":"stdout","time":89.463422979,"data":"step 1/3 loss 11.2773 (block 5.5146 claim 5.6542 conf 0.1800 bid 0.1625 cost 4.00) 0.0079s/step 126.9steps/s device cpu params 1600\n"}
+,{"stream_name":"stdout","time":89.469693748,"data":"step 2/3 loss 11.3408 (block 5.5944 claim 5.6440 conf 0.1760 bid 0.1357 cost 4.00) 0.0071s/step 140.7steps/s device cpu params 1600\n"}
+,{"stream_name":"stdout","time":89.475218204,"data":"step 3/3 loss 11.3543 (block 5.7614 claim 5.5006 conf 0.1535 bid 0.1080 cost 4.00) 0.0066s/step 151.6steps/s device cpu params 1600\n"}
+,{"stream_name":"stdout","time":89.485153917,"data":"eval step 3: bpb 7.5555 unary_bpb 8.1006 bits/token 7.5555 acc 0.000 settle 0.000 blocks 2 spot_nll [4.906, 5.568] unary_nll [5.571, 5.658]\n"}
+,{"stream_name":"stdout","time":89.497952586,"data":"=== iecnn samples (1 completions) -\u003e /tmp/compile_smoke_ilacuudc/ie_dotctx_compile_fullgraph.samples.json ===\n"}
+,{"stream_name":"stdout","time":89.497981879,"data":"PROMPT 'hi' temp=0.0 tokens=2 bytes=2\n"}
+,{"stream_name":"stdout","time":89.498000171,"data":"hi��\n"}
+,{"stream_name":"stdout","time":89.498004191,"data":"---\n"}
+,{"stream_name":"stdout","time":89.498400599,"data":"saved /tmp/compile_smoke_ilacuudc/ie_dotctx_compile_fullgraph.pt, /tmp/compile_smoke_ilacuudc/ie_dotctx_compile_fullgraph.best.pt, /tmp/compile_smoke_ilacuudc/ie_dotctx_compile_fullgraph.metrics.json (best bpb 7.5555)\n"}
+,{"stream_name":"stdout","time":91.026750653,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":91.026789813,"data":"CASE_RC ie_dotctx_compile_fullgraph 0\n"}
+,{"stream_name":"stdout","time":91.027273384,"data":"CASE_METRICS ie_dotctx_compile_fullgraph bpb 7.555543193566116 compile True compile_requested True compile_mode  compile_fullgraph True compile_warmup_sec 61.435298681259155 steps 3\n"}
+,{"stream_name":"stdout","time":91.028001426,"data":"=== baseline_compile_fullgraph ===\n"}
+,{"stream_name":"stdout","time":91.02802048,"data":"\n"}
+,{"stream_name":"stdout","time":91.028026287,"data":"+ /usr/bin/python3 scripts/train_baseline.py --config /tmp/compile_smoke_ilacuudc/baseline_compile_fullgraph.json --ubm /tmp/compile_smoke_ilacuudc/ubm.json --train /tmp/compile_smoke_ilacuudc/train.bin --val /tmp/compile_smoke_ilacuudc/val.bin --out /tmp/compile_smoke_ilacuudc/baseline_compile_fullgraph.pt --device cpu --steps 3 --seed 0 --compile --compile-fullgraph\n"}
+,{"stream_name":"stdout","time":106.13779118,"data":"torch.compile failed (AssertionError: ((2, 5), (5, 2))); using eager\n"}
+,{"stream_name":"stdout","time":106.156087989,"data":"step 1/3 loss 7.7588 0.0173s/step 57.8steps/s device cpu params 1300\n"}
+,{"stream_name":"stdout","time":106.161392307,"data":"step 2/3 loss 7.3919 0.0113s/step 88.6steps/s device cpu params 1300\n"}
+,{"stream_name":"stdout","time":106.166080139,"data":"step 3/3 loss 8.7244 0.0091s/step 109.9steps/s device cpu params 1300\n"}
+,{"stream_name":"stdout","time":106.169460565,"data":"eval step 3: bpb 11.3213 bits/token 11.3213 acc 0.000 blocks 2 spot_nll [6.804, 8.89]\n"}
+,{"stream_name":"stdout","time":106.177128424,"data":"=== baseline samples (1 completions) -\u003e /tmp/compile_smoke_ilacuudc/baseline_compile_fullgraph.samples.json ===\n"}
+,{"stream_name":"stdout","time":106.177155336,"data":"PROMPT 'hi' temp=0.0 tokens=2 bytes=2\n"}
+,{"stream_name":"stdout","time":106.177159245,"data":"hi__\n"}
+,{"stream_name":"stdout","time":106.177162451,"data":"---\n"}
+,{"stream_name":"stdout","time":106.177346452,"data":"saved /tmp/compile_smoke_ilacuudc/baseline_compile_fullgraph.pt, /tmp/compile_smoke_ilacuudc/baseline_compile_fullgraph.best.pt, /tmp/compile_smoke_ilacuudc/baseline_compile_fullgraph.metrics.json (best bpb 11.3213)\n"}
+,{"stream_name":"stdout","time":107.519643634,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":107.519675935,"data":"CASE_RC baseline_compile_fullgraph 0\n"}
+,{"stream_name":"stdout","time":107.519886776,"data":"CASE_METRICS baseline_compile_fullgraph bpb 11.321269125482743 compile False compile_requested True compile_mode  compile_fullgraph True compile_warmup_sec 0.0 steps 3\n"}
+,{"stream_name":"stdout","time":107.520405967,"data":"COMPILE_SMOKE_DONE 0 0\n"}
+,{"stream_name":"stderr","time":110.649463354,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":110.649501872,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":110.967412178,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":110.967445691,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":111.933952427,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":113.238688023,"data":"[NbConvertApp] Writing 492872 bytes to __results__.html\n"}
+]

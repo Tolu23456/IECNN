@@ -73,12 +73,16 @@ class BaselineTransformer(nn.Module):
         if cfg.tie_embeddings:
             self.head.weight = self.token_embedding.weight
         # Cached constants (non-persistent) avoid per-step allocations on GPU.
-        # Both causal and key-padding masks are bool so PyTorch's
-        # TransformerEncoderLayer takes the matching-type path (no deprecated
-        # mixed-dtype warning / graph break under torch.compile fullgraph).
+        # Both causal and key-padding masks are float additive (-inf/0) so
+        # PyTorch's TransformerEncoderLayer takes the matching-type path (no
+        # deprecated mixed-dtype warning / graph break under torch.compile
+        # fullgraph) while preserving the original float causal mask semantics.
         self.register_buffer(
             "_causal",
-            torch.tril(torch.ones((cfg.context_length, cfg.context_length), dtype=torch.bool)),
+            torch.triu(
+                torch.full((cfg.context_length, cfg.context_length), float("-inf")),
+                diagonal=1,
+            ),
             persistent=False,
         )
         self.register_buffer("_pos", torch.arange(cfg.context_length), persistent=False)
@@ -108,13 +112,16 @@ class BaselineTransformer(nn.Module):
         if valid_mask is not None:
             if valid_mask.shape != input_ids.shape:
                 raise ValueError("valid_mask must match input_ids shape")
-            key_padding = ~valid_mask.bool()
-            all_masked = key_padding.all(dim=1)
+            valid_bool = valid_mask.bool()
+            all_masked = ~valid_bool.any(dim=1)
+            zero = torch.zeros((), dtype=x.dtype, device=x.device)
+            neg_inf = torch.full((), float("-inf"), dtype=x.dtype, device=x.device)
+            key_padding = torch.where(valid_bool, zero, neg_inf)
             # Rows with all keys masked would produce all-masked softmax;
             # unmask key 0 for those rows only. Pure tensor ops (no
             # data-dependent Python branch) keep this compile/fullgraph safe.
-            key_padding = key_padding & ~(
-                all_masked.unsqueeze(1) & self._first[:L].unsqueeze(0)
+            key_padding = key_padding.masked_fill(
+                all_masked.unsqueeze(1) & self._first[:L].unsqueeze(0), 0.0
             )
         for layer in self.layers:
             x = layer(x, src_mask=causal, src_key_padding_mask=key_padding)

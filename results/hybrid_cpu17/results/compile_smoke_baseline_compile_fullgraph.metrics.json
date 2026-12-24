@@ -1,0 +1,96 @@
+{
+  "config_path": "/tmp/compile_smoke_switcwpv/baseline_compile_fullgraph.json",
+  "model_config": {
+    "vocab_size": 275,
+    "embed_dim": 4,
+    "num_heads": 1,
+    "num_layers": 1,
+    "dim_feedforward": 8,
+    "context_length": 5,
+    "dropout": 0.0,
+    "tie_embeddings": true,
+    "seed": 0
+  },
+  "train_config": {
+    "prefix_window": 4,
+    "block_size": 2,
+    "steps": 3,
+    "steps_completed": 3,
+    "stop_reason": "steps",
+    "max_seconds": null,
+    "batch_size": 2,
+    "lr": 0.01,
+    "warmup": 2,
+    "schedule": "constant",
+    "min_lr_ratio": 0.0,
+    "weight_decay": 0.01,
+    "seed": 0,
+    "device": "cpu",
+    "device_type": "cpu",
+    "eval_every": 3,
+    "eval_blocks": 2,
+    "compile": false,
+    "compile_requested": true,
+    "compile_mode": "",
+    "compile_fullgraph": true,
+    "compile_warmup_sec": 0.0
+  },
+  "vocab_size": 275,
+  "ubm_fingerprint": "85aca96d0bdc69e68917de6cc3ab788ae9e4c908e2af1aef97ce3d52dcf77c7f",
+  "params": 1300,
+  "best_bpb": 11.760546524385925,
+  "best_step": 3,
+  "best_metrics": {
+    "bpb": 11.760546524385925,
+    "bits_per_token": 11.760546524385925,
+    "accuracy": 0.0,
+    "per_spot_nll": [
+      7.034012317657471,
+      9.269566535949707
+    ],
+    "per_spot_bpb": [
+      10.147934688236317,
+      13.373157672604929
+    ],
+    "per_spot_accuracy": [
+      0.0,
+      0.0
+    ],
+    "blocks": 2,
+    "bytes": 4
+  },
+  "last_metrics": {
+    "bpb": 11.760546524385925,
+    "bits_per_token": 11.760546524385925,
+    "accuracy": 0.0,
+    "per_spot_nll": [
+      7.034012317657471,
+      9.269566535949707
+    ],
+    "per_spot_bpb": [
+      10.147934688236317,
+      13.373157672604929
+    ],
+    "per_spot_accuracy": [
+      0.0,
+      0.0
+    ],
+    "blocks": 2,
+    "bytes": 4
+  },
+  "eval_history": [
+    {
+      "step": 3,
+      "elapsed_sec": 0.03264927864074707,
+      "bpb": 11.760546524385925,
+      "best_bpb": 11.760546524385925,
+      "best_step": 3
+    }
+  ],
+  "train_elapsed_sec": 0.0373997688293457,
+  "steps_per_sec": 80.21439955120931,
+  "elapsed_sec": 0.041224002838134766,
+  "checkpoint": "/tmp/compile_smoke_switcwpv/baseline_compile_fullgraph.pt",
+  "best_checkpoint": "/tmp/compile_smoke_switcwpv/baseline_compile_fullgraph.best.pt",
+  "samples_path": "/tmp/compile_smoke_switcwpv/baseline_compile_fullgraph.samples.json"
+}

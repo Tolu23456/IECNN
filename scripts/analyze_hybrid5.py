@@ -85,6 +85,7 @@ def main(argv: list[str]) -> int:
     for name, r in metrics.items():
         tc = r.get("train_config", {})
         mc = r.get("model_config", {})
+        bm = r.get("best_metrics") or {}
         print(
             f"{name:34s} bpb {r['best_bpb']:.5f} params {r.get('params')} "
             f"steps {tc.get('steps_completed')} stop={tc.get('stop_reason')} "
@@ -92,8 +93,8 @@ def main(argv: list[str]) -> int:
             f"sps {r.get('steps_per_sec', 0):6.1f} "
             f"compile={tc.get('compile')} req={tc.get('compile_requested')} "
             f"warm {tc.get('compile_warmup_sec', 0):.2f}s "
-            f"settle {r.get('settle_rate')} rounds {r.get('mean_rounds')} "
-            f"unary {r.get('unary_bpb', 0):.4f} acc {r.get('accuracy', 0):.4f} "
+            f"settle {bm.get('settle_rate')} rounds {bm.get('mean_rounds')} "
+            f"unary {bm.get('unary_bpb', 0):.4f} acc {bm.get('accuracy', 0):.4f} "
             f"rounds_cfg {mc.get('max_rounds')} sr {mc.get('stable_rounds')} "
             f"merge {mc.get('merge_mode')}"
         )
@@ -125,7 +126,7 @@ def main(argv: list[str]) -> int:
             print(
                 f"{prefix}: bpb {vals} mean {mean:.4f} sd {sd:.4f} "
                 f"mean_time {sum(times) / len(times):.1f}s "
-                f"settle {[r['settle_rate'] for r in recs]}"
+                f"settle {[(r.get('best_metrics') or {}).get('settle_rate') for r in recs]}"
             )
     base = [metrics.get(f"m103_claim15_r3sr1_s{s}") for s in (0, 1, 2)]
     other = [metrics.get(f"m103_claim15_r3sr2_s{s}") for s in (0, 1, 2)]
@@ -146,9 +147,10 @@ def main(argv: list[str]) -> int:
             if ref_key and ref_key in metrics:
                 ref_bpb = metrics[ref_key]["best_bpb"]
             delta = f" delta {r['best_bpb'] - ref_bpb:+.6f}" if ref_bpb is not None else ""
+            bm = r.get("best_metrics") or {}
             print(
                 f"{label}: bpb {r['best_bpb']:.6f}{delta} "
-                f"settle {r['settle_rate']} rounds {r['mean_rounds']} "
+                f"settle {bm.get('settle_rate')} rounds {bm.get('mean_rounds')} "
                 f"train_s {r['train_elapsed_sec']:.2f}"
             )
 

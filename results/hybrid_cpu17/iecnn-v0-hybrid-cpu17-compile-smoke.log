@@ -1,0 +1,108 @@
+[{"stream_name":"stderr","time":1.239742834,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.239793011,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":6.683949054,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":6.68399135,"data":"\n"}
+,{"stream_name":"stdout","time":6.683997134,"data":"+ /usr/bin/python3 -m pytest -q\n"}
+,{"stream_name":"stdout","time":22.144459785,"data":"......................................FF................................ [ 98%]\n"}
+,{"stream_name":"stdout","time":22.147998573,"data":".                                                                        [100%]\n"}
+,{"stream_name":"stdout","time":22.148029196,"data":"=================================== FAILURES ===================================\n"}
+,{"stream_name":"stdout","time":22.148085777,"data":"_____________ TestTorchModel.test_baseline_causal_and_param_count ______________\n"}
+,{"stream_name":"stdout","time":22.148095286,"data":"\n"}
+,{"stream_name":"stdout","time":22.148100219,"data":"self = \u003ctest_torch_model.TestTorchModel testMethod=test_baseline_causal_and_param_count\u003e\n"}
+,{"stream_name":"stdout","time":22.14810562,"data":"\n"}
+,{"stream_name":"stdout","time":22.148126622,"data":"    def test_baseline_causal_and_param_count(self) -\u003e None:\n"}
+,{"stream_name":"stdout","time":22.148131952,"data":"        from iecnn.baseline import BaselineTransformer, TransformerConfig, count_parameters\n"}
+,{"stream_name":"stdout","time":22.148136925,"data":"        cfg = TransformerConfig(\n"}
+,{"stream_name":"stdout","time":22.148151943,"data":"            vocab_size=13, embed_dim=8, num_heads=2, num_layers=1,\n"}
+,{"stream_name":"stdout","time":22.148156586,"data":"            dim_feedforward=16, context_length=8, seed=0,\n"}
+,{"stream_name":"stdout","time":22.148187276,"data":"        )\n"}
+,{"stream_name":"stdout","time":22.148192113,"data":"        model = BaselineTransformer(cfg)\n"}
+,{"stream_name":"stdout","time":22.148196419,"data":"        self.assertGreater(count_parameters(model), 0)\n"}
+,{"stream_name":"stdout","time":22.148200584,"data":"        x = torch.tensor([[1, 2, 3, 4, 5]])\n"}
+,{"stream_name":"stdout","time":22.148216931,"data":"        y = x.clone()\n"}
+,{"stream_name":"stdout","time":22.148221652,"data":"        y[0, 4] = 12  # change a future token\n"}
+,{"stream_name":"stdout","time":22.148226519,"data":"        a = model(x)\n"}
+,{"stream_name":"stdout","time":22.1482314,"data":"        b = model(y)\n"}
+,{"stream_name":"stdout","time":22.148265879,"data":"        self.assertEqual(tuple(a.shape), (1, 5, 13))\n"}
+,{"stream_name":"stdout","time":22.148275063,"data":"\u003e       self.assertTrue(torch.allclose(a[:, :-1], b[:, :-1], atol=1e-6))\n"}
+,{"stream_name":"stdout","time":22.148334012,"data":"E       AssertionError: False is not true\n"}
+,{"stream_name":"stdout","time":22.148341025,"data":"\n"}
+,{"stream_name":"stdout","time":22.148345429,"data":"tests/test_torch_model.py:687: AssertionError\n"}
+,{"stream_name":"stdout","time":22.148465455,"data":"_____________ TestTorchModel.test_baseline_generate_matches_argmax _____________\n"}
+,{"stream_name":"stdout","time":22.148473187,"data":"\n"}
+,{"stream_name":"stdout","time":22.148478176,"data":"self = \u003ctest_torch_model.TestTorchModel testMethod=test_baseline_generate_matches_argmax\u003e\n"}
+,{"stream_name":"stdout","time":22.148483591,"data":"\n"}
+,{"stream_name":"stdout","time":22.148539005,"data":"    def test_baseline_generate_matches_argmax(self) -\u003e None:\n"}
+,{"stream_name":"stdout","time":22.148563706,"data":"        from iecnn.baseline import BaselineTransformer, TransformerConfig\n"}
+,{"stream_name":"stdout","time":22.14856962,"data":"        cfg = TransformerConfig(\n"}
+,{"stream_name":"stdout","time":22.148574563,"data":"            vocab_size=13, embed_dim=8, num_heads=2, num_layers=1,\n"}
+,{"stream_name":"stdout","time":22.148579465,"data":"            dim_feedforward=16, context_length=8, seed=0,\n"}
+,{"stream_name":"stdout","time":22.148597648,"data":"        )\n"}
+,{"stream_name":"stdout","time":22.148603049,"data":"        model = BaselineTransformer(cfg)\n"}
+,{"stream_name":"stdout","time":22.148607465,"data":"        prompt = [1, 2, 3]\n"}
+,{"stream_name":"stdout","time":22.148612177,"data":"        ids = model.generate(prompt, 4, eos_ids=(), temperature=0.0)\n"}
+,{"stream_name":"stdout","time":22.148617453,"data":"        self.assertEqual(len(ids), 4)\n"}
+,{"stream_name":"stdout","time":22.148622163,"data":"        L = 8\n"}
+,{"stream_name":"stdout","time":22.14868278,"data":"        inp = torch.zeros((1, L), dtype=torch.long)\n"}
+,{"stream_name":"stdout","time":22.148703068,"data":"        mask = torch.zeros((1, L))\n"}
+,{"stream_name":"stdout","time":22.148708126,"data":"        inp[0, L - len(prompt):] = torch.tensor(prompt)\n"}
+,{"stream_name":"stdout","time":22.148713056,"data":"        mask[0, L - len(prompt):] = 1.0\n"}
+,{"stream_name":"stdout","time":22.148717598,"data":"        with torch.no_grad():\n"}
+,{"stream_name":"stdout","time":22.148722402,"data":"            first = int(model(inp, mask)[0, -1].argmax())\n"}
+,{"stream_name":"stdout","time":22.148727271,"data":"\u003e       self.assertEqual(ids[0], first)\n"}
+,{"stream_name":"stdout","time":22.14874164,"data":"E       AssertionError: 0 != 5\n"}
+,{"stream_name":"stdout","time":22.148746958,"data":"\n"}
+,{"stream_name":"stdout","time":22.14875148,"data":"tests/test_torch_model.py:751: AssertionError\n"}
+,{"stream_name":"stdout","time":22.148898063,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":22.148907477,"data":"tests/test_torch_model.py::TestTorchModel::test_chain_recurrent_joint_readout_and_decode\n"}
+,{"stream_name":"stdout","time":22.148912957,"data":"  /tmp/iecnn_work/iecnn/tests/test_torch_model.py:257: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stdout","time":22.148918347,"data":"  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stdout","time":22.148923593,"data":"    self.assertAlmostEqual(float(torch.logsumexp(logp_all, dim=0)), 0.0, places=4)\n"}
+,{"stream_name":"stdout","time":22.148928607,"data":"\n"}
+,{"stream_name":"stdout","time":22.148933187,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":22.14931545,"data":"=========================== short test summary info ============================\n"}
+,{"stream_name":"stdout","time":22.149333567,"data":"FAILED tests/test_torch_model.py::TestTorchModel::test_baseline_causal_and_param_count\n"}
+,{"stream_name":"stdout","time":22.149339485,"data":"FAILED tests/test_torch_model.py::TestTorchModel::test_baseline_generate_matches_argmax\n"}
+,{"stream_name":"stdout","time":22.149392192,"data":"2 failed, 71 passed, 1 warning in 12.84s\n"}
+,{"stream_name":"stdout","time":23.84025221,"data":"[exit 1]\n"}
+,{"stream_name":"stdout","time":23.840290347,"data":"PYTEST_RC 1\n"}
+,{"stream_name":"stdout","time":23.844381152,"data":"=== ie_dotctx_compile_fullgraph ===\n"}
+,{"stream_name":"stdout","time":23.844408151,"data":"\n"}
+,{"stream_name":"stdout","time":23.844413331,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/compile_smoke_switcwpv/ie_dotctx_compile_fullgraph.json --ubm /tmp/compile_smoke_switcwpv/ubm.json --train /tmp/compile_smoke_switcwpv/train.bin --val /tmp/compile_smoke_switcwpv/val.bin --out /tmp/compile_smoke_switcwpv/ie_dotctx_compile_fullgraph.pt --device cpu --steps 3 --seed 0 --compile --compile-fullgraph\n"}
+,{"stream_name":"stdout","time":93.975965674,"data":"torch.compile enabled (dynamic=False mode=default fullgraph=True) warmup 65.07s\n"}
+,{"stream_name":"stdout","time":93.985333615,"data":"step 1/3 loss 11.2773 (block 5.5146 claim 5.6542 conf 0.1800 bid 0.1625 cost 4.00) 0.0090s/step 111.4steps/s device cpu params 1600\n"}
+,{"stream_name":"stdout","time":93.991971562,"data":"step 2/3 loss 11.3408 (block 5.5944 claim 5.6440 conf 0.1760 bid 0.1357 cost 4.00) 0.0078s/step 128.0steps/s device cpu params 1600\n"}
+,{"stream_name":"stdout","time":93.998168534,"data":"step 3/3 loss 11.3543 (block 5.7614 claim 5.5006 conf 0.1535 bid 0.1080 cost 4.00) 0.0072s/step 138.0steps/s device cpu params 1600\n"}
+,{"stream_name":"stdout","time":94.009755363,"data":"eval step 3: bpb 7.5555 unary_bpb 8.1006 bits/token 7.5555 acc 0.000 settle 0.000 blocks 2 spot_nll [4.906, 5.568] unary_nll [5.571, 5.658]\n"}
+,{"stream_name":"stdout","time":94.025147825,"data":"=== iecnn samples (1 completions) -\u003e /tmp/compile_smoke_switcwpv/ie_dotctx_compile_fullgraph.samples.json ===\n"}
+,{"stream_name":"stdout","time":94.025179948,"data":"PROMPT 'hi' temp=0.0 tokens=2 bytes=2\n"}
+,{"stream_name":"stdout","time":94.025186013,"data":"hi��\n"}
+,{"stream_name":"stdout","time":94.025191636,"data":"---\n"}
+,{"stream_name":"stdout","time":94.025531632,"data":"saved /tmp/compile_smoke_switcwpv/ie_dotctx_compile_fullgraph.pt, /tmp/compile_smoke_switcwpv/ie_dotctx_compile_fullgraph.best.pt, /tmp/compile_smoke_switcwpv/ie_dotctx_compile_fullgraph.metrics.json (best bpb 7.5555)\n"}
+,{"stream_name":"stdout","time":95.491752677,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":95.491793826,"data":"CASE_RC ie_dotctx_compile_fullgraph 0\n"}
+,{"stream_name":"stdout","time":95.492194598,"data":"CASE_METRICS ie_dotctx_compile_fullgraph bpb 7.555543193566116 compile True compile_requested True compile_mode  compile_fullgraph True compile_warmup_sec 65.07008624076843 steps 3\n"}
+,{"stream_name":"stdout","time":95.492943923,"data":"=== baseline_compile_fullgraph ===\n"}
+,{"stream_name":"stdout","time":95.492968214,"data":"\n"}
+,{"stream_name":"stdout","time":95.49297616,"data":"+ /usr/bin/python3 scripts/train_baseline.py --config /tmp/compile_smoke_switcwpv/baseline_compile_fullgraph.json --ubm /tmp/compile_smoke_switcwpv/ubm.json --train /tmp/compile_smoke_switcwpv/train.bin --val /tmp/compile_smoke_switcwpv/val.bin --out /tmp/compile_smoke_switcwpv/baseline_compile_fullgraph.pt --device cpu --steps 3 --seed 0 --compile --compile-fullgraph\n"}
+,{"stream_name":"stdout","time":111.703877706,"data":"torch.compile failed (AssertionError: ((2, 5), (5, 2))); using eager\n"}
+,{"stream_name":"stdout","time":111.722460062,"data":"step 1/3 loss 7.5507 0.0175s/step 57.2steps/s device cpu params 1300\n"}
+,{"stream_name":"stdout","time":111.72823813,"data":"step 2/3 loss 7.3220 0.0117s/step 85.7steps/s device cpu params 1300\n"}
+,{"stream_name":"stdout","time":111.733594805,"data":"step 3/3 loss 8.7229 0.0096s/step 104.4steps/s device cpu params 1300\n"}
+,{"stream_name":"stdout","time":111.737473912,"data":"eval step 3: bpb 11.7605 bits/token 11.7605 acc 0.000 blocks 2 spot_nll [7.034, 9.27]\n"}
+,{"stream_name":"stdout","time":111.745901228,"data":"=== baseline samples (1 completions) -\u003e /tmp/compile_smoke_switcwpv/baseline_compile_fullgraph.samples.json ===\n"}
+,{"stream_name":"stdout","time":111.745920983,"data":"PROMPT 'hi' temp=0.0 tokens=2 bytes=2\n"}
+,{"stream_name":"stdout","time":111.745925748,"data":"hi��\n"}
+,{"stream_name":"stdout","time":111.745930214,"data":"---\n"}
+,{"stream_name":"stdout","time":111.746168657,"data":"saved /tmp/compile_smoke_switcwpv/baseline_compile_fullgraph.pt, /tmp/compile_smoke_switcwpv/baseline_compile_fullgraph.best.pt, /tmp/compile_smoke_switcwpv/baseline_compile_fullgraph.metrics.json (best bpb 11.7605)\n"}
+,{"stream_name":"stdout","time":112.975701371,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":112.975779478,"data":"CASE_RC baseline_compile_fullgraph 0\n"}
+,{"stream_name":"stdout","time":112.976074291,"data":"CASE_METRICS baseline_compile_fullgraph bpb 11.760546524385925 compile False compile_requested True compile_mode  compile_fullgraph True compile_warmup_sec 0.0 steps 3\n"}
+,{"stream_name":"stdout","time":112.976527152,"data":"COMPILE_SMOKE_DONE 0 0\n"}
+,{"stream_name":"stderr","time":116.389800137,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":116.389954323,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":116.744189948,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":116.74422336,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":117.73898626,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":119.096094652,"data":"[NbConvertApp] Writing 490036 bytes to __results__.html\n"}
+]
