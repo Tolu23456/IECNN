@@ -691,6 +691,14 @@ class TestTorchModel(unittest.TestCase):
         pad_mask = torch.tensor([[0, 0, 1, 1], [1, 1, 1, 1]], dtype=torch.float)
         out = model(pad_ids, pad_mask)
         self.assertTrue(torch.isfinite(out).all())
+        # A fully padded row unmasks key 0 only, without a data-dependent
+        # Python branch, and must equal the same row with only key 0 valid.
+        all_pad = torch.zeros((1, 4), dtype=torch.float32)
+        only_first = torch.tensor([[1.0, 0.0, 0.0, 0.0]])
+        out_all = model(pad_ids[:1], all_pad)
+        out_first = model(pad_ids[:1], only_first)
+        self.assertTrue(torch.isfinite(out_all).all())
+        self.assertTrue(torch.allclose(out_all, out_first, atol=1e-6))
 
     def test_iecnn_generate_argmax_matches_forward_and_sampling(self) -> None:
         from iecnn.torch_model import IECNN
@@ -961,6 +969,105 @@ class TestTorchModel(unittest.TestCase):
         s2 = IECNN(IECNNConfig(**common, stable_rounds=2))(ids, mask)
         self.assertTrue(bool(s1["settled"].all()))
         self.assertFalse(bool(s2["settled"].any()))
+
+    def test_chain_attention_dot_context_injection_and_causality(self) -> None:
+        from iecnn.torch_model import IECNN, IECNNConfig
+        from iecnn.losses import block_logprob
+        V, K, W = 7, 3, 5
+        base = dict(
+            vocab_size=V, num_dots=1, block_size=K, prefix_window=W,
+            max_rounds=2, writes_per_dot=K, embed_dim=4, hidden_dim=4,
+            joint_mode="chain", chain_lags=0, chain_attn=True,
+            chain_attn_layers=1, chain_attn_heads=1, chain_attn_ff=8, seed=5,
+        )
+        off = IECNN(IECNNConfig(**base))
+        on = IECNN(IECNNConfig(**base, chain_attn_dot_ctx=True))
+        # Target-free dot context adds exactly the scalar gate + 5xD stats basis.
+        self.assertEqual(
+            sum(p.numel() for p in on.parameters())
+            - sum(p.numel() for p in off.parameters()),
+            1 + 5 * 4,
+        )
+        ids = torch.tensor([[0, 0, 1, 2, 3], [0, 1, 2, 3, 4]], dtype=torch.long)
+        mask = torch.tensor(
+            [[0.0, 0.0, 1.0, 1.0, 1.0], [0.0, 1.0, 1.0, 1.0, 1.0]]
+        )
+        tgt = torch.tensor([[1, 2, 3], [4, 5, 6]], dtype=torch.long)
+        out_off = off(ids, mask)
+        out_on = on(ids, mask)
+        self.assertFalse(out_off["joint"]["attn_dot_ctx"])
+        self.assertTrue(out_on["joint"]["attn_dot_ctx"])
+        self.assertEqual(tuple(out_on["joint"]["attn_dot_spot_read"].shape), (2, K, 4))
+        self.assertEqual(
+            tuple(out_on["joint"]["attn_dot_spot_stats"].shape), (2, K, 5)
+        )
+        # Forward remains prefix-only and the zero-init gate/basis make the
+        # initial chain log-prob equal to the no-dot-context model.
+        self.assertTrue(torch.allclose(
+            out_off["final_beliefs"], out_on["final_beliefs"], atol=1e-6
+        ))
+        self.assertTrue(torch.allclose(
+            block_logprob(out_off, tgt), block_logprob(out_on, tgt), atol=1e-6
+        ))
+        # With nonzero context parameters, teacher-forced logits match
+        # stepwise next_logits at every spot (teacher vs decode parity).
+        with torch.no_grad():
+            on.chain_attn_module.dot_ctx_gate.fill_(0.7)
+            on.chain_attn_module.dot_ctx_stat_basis.normal_(std=0.2)
+        module = on.chain_attn_module
+        teacher = module.teacher_logits(out_on["joint"], tgt, W, K)
+        for s in range(K):
+            prev = tgt[:, :s] if s > 0 else None
+            step = module.next_logits(out_on["joint"], prev)
+            self.assertTrue(torch.allclose(
+                teacher[:, s, :], step, atol=1e-4, rtol=1e-4
+            ))
+        # Spot s teacher logits depend only on targets[:, :s] and the prefix.
+        alt = tgt.clone()
+        alt[:, 1:] = (alt[:, 1:] + 1) % V
+        teacher_alt = module.teacher_logits(out_on["joint"], alt, W, K)
+        self.assertTrue(torch.allclose(
+            teacher_alt[:, :2], teacher[:, :2], atol=1e-5, rtol=1e-5
+        ))
+        # Chain loss sends gradients through the context gate and workspace read
+        # to the dots' embedding (and through stats to support/conflict).
+        grad_model = IECNN(IECNNConfig(**base, chain_attn_dot_ctx=True))
+        with torch.no_grad():
+            grad_model.chain_attn_module.dot_ctx_gate.fill_(0.5)
+            grad_model.chain_attn_module.dot_ctx_stat_basis.normal_(std=0.2)
+        out_grad = grad_model(ids, mask)
+        spot_read = out_grad["joint"]["attn_dot_spot_read"]
+        spot_read.retain_grad()
+        block_logprob(out_grad, tgt).sum().backward()
+        self.assertIsNotNone(grad_model.chain_attn_module.dot_ctx_gate.grad)
+        self.assertGreater(
+            float(grad_model.chain_attn_module.dot_ctx_gate.grad.abs().sum()), 0.0
+        )
+        self.assertIsNotNone(spot_read.grad)
+        self.assertGreater(float(spot_read.grad.abs().sum()), 0.0)
+        self.assertGreater(float(grad_model.E.grad.abs().sum()), 0.0)
+        # Per-dot attention tables also accept the shared dot context.
+        pd_cfg = IECNNConfig(
+            **{**base, "num_dots": 2, "writes_per_dot": 2,
+               "chain_attn_per_dot": True, "chain_attn_dot_ctx": True}
+        )
+        pd_model = IECNN(pd_cfg)
+        with torch.no_grad():
+            pd_model.chain_attn_module.dot_ctx_gate.fill_(0.3)
+            pd_model.chain_attn_module.dot_ctx_stat_basis.normal_(std=0.1)
+        pd_out = pd_model(ids, mask)
+        pd_module = pd_model.chain_attn_module
+        pd_teacher = pd_module.teacher_logits(pd_out["joint"], tgt, W, K)
+        pd_next = pd_module.next_logits(pd_out["joint"], tgt[:, : K - 1])
+        self.assertTrue(torch.allclose(
+            pd_teacher[:, K - 1, :], pd_next, atol=1e-4, rtol=1e-4
+        ))
+        self.assertTrue(torch.isfinite(block_logprob(pd_out, tgt)).all())
+        with self.assertRaises(ValueError):
+            IECNN(IECNNConfig(
+                **{**base, "chain_attn": False, "chain_lags": 1},
+                chain_attn_dot_ctx=True,
+            ))
 
     def test_settlement_cannot_freeze_before_third_round_with_default_change(self) -> None:
         from iecnn.torch_model import IECNN, IECNNConfig

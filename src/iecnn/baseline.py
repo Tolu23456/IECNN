@@ -73,15 +73,20 @@ class BaselineTransformer(nn.Module):
         if cfg.tie_embeddings:
             self.head.weight = self.token_embedding.weight
         # Cached constants (non-persistent) avoid per-step allocations on GPU.
+        # Both causal and key-padding masks are bool so PyTorch's
+        # TransformerEncoderLayer takes the matching-type path (no deprecated
+        # mixed-dtype warning / graph break under torch.compile fullgraph).
         self.register_buffer(
             "_causal",
-            torch.triu(
-                torch.full((cfg.context_length, cfg.context_length), float("-inf")),
-                diagonal=1,
-            ),
+            torch.tril(torch.ones((cfg.context_length, cfg.context_length), dtype=torch.bool)),
             persistent=False,
         )
         self.register_buffer("_pos", torch.arange(cfg.context_length), persistent=False)
+        self.register_buffer(
+            "_first",
+            torch.arange(cfg.context_length) == 0,
+            persistent=False,
+        )
 
     def forward(
         self,
@@ -105,9 +110,12 @@ class BaselineTransformer(nn.Module):
                 raise ValueError("valid_mask must match input_ids shape")
             key_padding = ~valid_mask.bool()
             all_masked = key_padding.all(dim=1)
-            if bool(all_masked.any()):
-                key_padding = key_padding.clone()
-                key_padding[all_masked, 0] = False
+            # Rows with all keys masked would produce all-masked softmax;
+            # unmask key 0 for those rows only. Pure tensor ops (no
+            # data-dependent Python branch) keep this compile/fullgraph safe.
+            key_padding = key_padding & ~(
+                all_masked.unsqueeze(1) & self._first[:L].unsqueeze(0)
+            )
         for layer in self.layers:
             x = layer(x, src_mask=causal, src_key_padding_mask=key_padding)
             if key_padding is not None:

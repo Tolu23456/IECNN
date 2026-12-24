@@ -1,0 +1,227 @@
+[{"stream_name":"stderr","time":1.178199897,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.178329644,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":6.973112517,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":6.973151653,"data":"\n"}
+,{"stream_name":"stdout","time":6.97315659,"data":"+ /usr/bin/python3 -m pytest -q\n"}
+,{"stream_name":"stdout","time":21.005192355,"data":"..........................................F............................. [ 98%]\n"}
+,{"stream_name":"stdout","time":21.00874808,"data":".                                                                        [100%]\n"}
+,{"stream_name":"stdout","time":21.008776832,"data":"=================================== FAILURES ===================================\n"}
+,{"stream_name":"stdout","time":21.008834685,"data":"___ TestTorchModel.test_chain_attention_dot_context_injection_and_causality ____\n"}
+,{"stream_name":"stdout","time":21.008851047,"data":"\n"}
+,{"stream_name":"stdout","time":21.00886533,"data":"self = \u003ctest_torch_model.TestTorchModel testMethod=test_chain_attention_dot_context_injection_and_causality\u003e\n"}
+,{"stream_name":"stdout","time":21.008870705,"data":"\n"}
+,{"stream_name":"stdout","time":21.008933813,"data":"    def test_chain_attention_dot_context_injection_and_causality(self) -\u003e None:\n"}
+,{"stream_name":"stdout","time":21.008944353,"data":"        from iecnn.torch_model import IECNN, IECNNConfig\n"}
+,{"stream_name":"stdout","time":21.008948802,"data":"        from iecnn.losses import block_logprob\n"}
+,{"stream_name":"stdout","time":21.00895303,"data":"        V, K, W = 7, 3, 5\n"}
+,{"stream_name":"stdout","time":21.008956477,"data":"        base = dict(\n"}
+,{"stream_name":"stdout","time":21.00896048,"data":"            vocab_size=V, num_dots=1, block_size=K, prefix_window=W,\n"}
+,{"stream_name":"stdout","time":21.008966519,"data":"            max_rounds=2, writes_per_dot=K, embed_dim=4, hidden_dim=4,\n"}
+,{"stream_name":"stdout","time":21.009056605,"data":"            joint_mode=\"chain\", chain_lags=0, chain_attn=True,\n"}
+,{"stream_name":"stdout","time":21.009063739,"data":"            chain_attn_layers=1, chain_attn_heads=1, chain_attn_ff=8, seed=5,\n"}
+,{"stream_name":"stdout","time":21.009068189,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.009072282,"data":"        off = IECNN(IECNNConfig(**base))\n"}
+,{"stream_name":"stdout","time":21.009076781,"data":"        on = IECNN(IECNNConfig(**base, chain_attn_dot_ctx=True))\n"}
+,{"stream_name":"stdout","time":21.009081264,"data":"        # Target-free dot context adds exactly the scalar gate + 5xD stats basis.\n"}
+,{"stream_name":"stdout","time":21.00908554,"data":"        self.assertEqual(\n"}
+,{"stream_name":"stdout","time":21.009089715,"data":"            sum(p.numel() for p in on.parameters())\n"}
+,{"stream_name":"stdout","time":21.00909417,"data":"            - sum(p.numel() for p in off.parameters()),\n"}
+,{"stream_name":"stdout","time":21.009098477,"data":"            1 + 5 * 4,\n"}
+,{"stream_name":"stdout","time":21.009102404,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.009106413,"data":"        ids = torch.tensor([[0, 0, 1, 2, 3], [0, 1, 2, 3, 4]], dtype=torch.long)\n"}
+,{"stream_name":"stdout","time":21.009110925,"data":"        mask = torch.tensor(\n"}
+,{"stream_name":"stdout","time":21.009115057,"data":"            [[0.0, 0.0, 1.0, 1.0, 1.0], [0.0, 1.0, 1.0, 1.0, 1.0]]\n"}
+,{"stream_name":"stdout","time":21.009118941,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.009138208,"data":"        tgt = torch.tensor([[1, 2, 3], [4, 5, 6]], dtype=torch.long)\n"}
+,{"stream_name":"stdout","time":21.009157614,"data":"        out_off = off(ids, mask)\n"}
+,{"stream_name":"stdout","time":21.009162229,"data":"        out_on = on(ids, mask)\n"}
+,{"stream_name":"stdout","time":21.009166475,"data":"        self.assertFalse(out_off[\"joint\"][\"attn_dot_ctx\"])\n"}
+,{"stream_name":"stdout","time":21.009170836,"data":"        self.assertTrue(out_on[\"joint\"][\"attn_dot_ctx\"])\n"}
+,{"stream_name":"stdout","time":21.009175286,"data":"        self.assertEqual(tuple(out_on[\"joint\"][\"attn_dot_spot_read\"].shape), (2, K, 4))\n"}
+,{"stream_name":"stdout","time":21.009179657,"data":"\u003e       self.assertEqual(\n"}
+,{"stream_name":"stdout","time":21.009183881,"data":"            tuple(out_on[\"joint\"][\"attn_dot_spot_stats\"].shape), (2, K, 5)\n"}
+,{"stream_name":"stdout","time":21.009188688,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.009192611,"data":"E       AssertionError: Tuples differ: (2, 5) != (2, 3, 5)\n"}
+,{"stream_name":"stdout","time":21.009196747,"data":"E       \n"}
+,{"stream_name":"stdout","time":21.009201116,"data":"E       First differing element 1:\n"}
+,{"stream_name":"stdout","time":21.009214425,"data":"E       5\n"}
+,{"stream_name":"stdout","time":21.009219332,"data":"E       3\n"}
+,{"stream_name":"stdout","time":21.00922328,"data":"E       \n"}
+,{"stream_name":"stdout","time":21.00922772,"data":"E       Second tuple contains 1 additional elements.\n"}
+,{"stream_name":"stdout","time":21.00923183,"data":"E       First extra element 2:\n"}
+,{"stream_name":"stdout","time":21.009235965,"data":"E       5\n"}
+,{"stream_name":"stdout","time":21.00924947,"data":"E       \n"}
+,{"stream_name":"stdout","time":21.009253627,"data":"E       - (2, 5)\n"}
+,{"stream_name":"stdout","time":21.009257265,"data":"E       + (2, 3, 5)\n"}
+,{"stream_name":"stdout","time":21.009260914,"data":"E       ?     +++\n"}
+,{"stream_name":"stdout","time":21.00934632,"data":"\n"}
+,{"stream_name":"stdout","time":21.009357814,"data":"tests/test_torch_model.py:993: AssertionError\n"}
+,{"stream_name":"stdout","time":21.009561299,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":21.009571867,"data":"tests/test_torch_model.py::TestTorchModel::test_baseline_causal_and_param_count\n"}
+,{"stream_name":"stdout","time":21.009575965,"data":"tests/test_torch_model.py::TestTorchModel::test_baseline_generate_matches_argmax\n"}
+,{"stream_name":"stdout","time":21.009579977,"data":"  /usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.\n"}
+,{"stream_name":"stdout","time":21.009584238,"data":"    src_key_padding_mask = F._canonical_mask(\n"}
+,{"stream_name":"stdout","time":21.009588104,"data":"\n"}
+,{"stream_name":"stdout","time":21.009591745,"data":"tests/test_torch_model.py::TestTorchModel::test_chain_recurrent_joint_readout_and_decode\n"}
+,{"stream_name":"stdout","time":21.009595477,"data":"  /tmp/iecnn_work/iecnn/tests/test_torch_model.py:257: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stdout","time":21.009599412,"data":"  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stdout","time":21.009603847,"data":"    self.assertAlmostEqual(float(torch.logsumexp(logp_all, dim=0)), 0.0, places=4)\n"}
+,{"stream_name":"stdout","time":21.009617318,"data":"\n"}
+,{"stream_name":"stdout","time":21.00962153,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":21.00998448,"data":"=========================== short test summary info ============================\n"}
+,{"stream_name":"stdout","time":21.009998495,"data":"FAILED tests/test_torch_model.py::TestTorchModel::test_chain_attention_dot_context_injection_and_causality\n"}
+,{"stream_name":"stdout","time":21.010003465,"data":"1 failed, 72 passed, 3 warnings in 11.62s\n"}
+,{"stream_name":"stdout","time":22.857946997,"data":"[exit 1]\n"}
+,{"stream_name":"stdout","time":22.858013606,"data":"PYTEST_RC 1\n"}
+,{"stream_name":"stdout","time":22.858018566,"data":"\n"}
+,{"stream_name":"stdout","time":22.858022234,"data":"+ /usr/bin/python3 scripts/smoke_reference.py\n"}
+,{"stream_name":"stdout","time":23.138913085,"data":"UBM vocab: 303 prefix tokens: 8\n"}
+,{"stream_name":"stdout","time":23.13896956,"data":"rounds run: 4\n"}
+,{"stream_name":"stdout","time":23.138974776,"data":"committed block IDs: [172, 105, 121, 121]\n"}
+,{"stream_name":"stdout","time":23.138979061,"data":"decoded: b'\\xa9fvv'\n"}
+,{"stream_name":"stdout","time":23.138983095,"data":"settled: [True, True, True, False]\n"}
+,{"stream_name":"stdout","time":23.164063356,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":23.164097045,"data":"\n"}
+,{"stream_name":"stdout","time":23.164101725,"data":"+ /usr/bin/python3 scripts/run_synthetic_gate.py --task copy --work-dir runs/stage1 --steps 30 --seed 0 --variants full,r1,plain_average,no_cost,no_bid_loss,shared_dots,baseline\n"}
+,{"stream_name":"stdout","time":23.302583471,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/v0_tiny.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/full.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":26.125063285,"data":"step 1/30 loss 11.3279 (block 5.6263 claim 5.6206 conf 0.2541 bid 0.0007 cost 3.00) 0.0488s/step 20.5steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":26.258442863,"data":"step 5/30 loss 10.9244 (block 5.4237 claim 5.4251 conf 0.2209 bid 0.0074 cost 3.00) 0.0364s/step 27.4steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":26.422744689,"data":"step 10/30 loss 10.4170 (block 5.1513 claim 5.1855 conf 0.1802 bid 0.0707 cost 3.00) 0.0347s/step 28.9steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":26.485179809999998,"data":"eval step 10: bpb 7.1927 unary_bpb 7.1927 bits/token 7.1927 acc 0.219 settle 0.875 blocks 16 spot_nll [5.42, 5.049, 5.147, 4.325] unary_nll [5.42, 5.049, 5.147, 4.325]\n"}
+,{"stream_name":"stdout","time":26.657062997,"data":"step 15/30 loss 9.9314 (block 4.8711 claim 4.9537 conf 0.1899 bid 0.1560 cost 3.75) 0.0387s/step 25.8steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":26.826759566,"data":"step 20/30 loss 8.2392 (block 3.8715 claim 4.2535 conf 0.1430 bid 0.2279 cost 4.00) 0.0375s/step 26.6steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":26.88704589,"data":"eval step 20: bpb 5.3276 unary_bpb 5.3276 bits/token 5.3276 acc 0.234 settle 0.266 blocks 16 spot_nll [4.251, 3.977, 4.621, 1.921] unary_nll [4.251, 3.977, 4.621, 1.921]\n"}
+,{"stream_name":"stdout","time":27.066528458,"data":"step 25/30 loss 8.0888 (block 3.8236 claim 4.1309 conf 0.1980 bid 0.2733 cost 4.00) 0.0396s/step 25.2steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":27.23420689,"data":"step 30/30 loss 5.3291 (block 2.2190 claim 2.9820 conf 0.1089 bid 0.3317 cost 4.00) 0.0386s/step 25.9steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":27.294873588,"data":"eval step 30: bpb 3.9220 unary_bpb 3.9220 bits/token 3.9220 acc 0.312 settle 0.234 blocks 16 spot_nll [2.978, 3.658, 2.534, 1.704] unary_nll [2.978, 3.658, 2.534, 1.704]\n"}
+,{"stream_name":"stdout","time":27.299289256,"data":"saved runs/stage1/copy/runs/full.pt, runs/stage1/copy/runs/full.best.pt, runs/stage1/copy/runs/full.metrics.json (best bpb 3.9220)\n"}
+,{"stream_name":"stdout","time":28.012840005,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/ablations/r1.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/r1.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":30.802670859,"data":"step 1/30 loss 11.3305 (block 5.6367 claim 5.6367 conf 0.2329 bid 0.0022 cost 1.00) 0.0137s/step 72.7steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":30.842297322,"data":"step 5/30 loss 11.2306 (block 5.5866 claim 5.5866 conf 0.2229 bid 0.0141 cost 1.00) 0.0107s/step 93.7steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":30.888766948,"data":"step 10/30 loss 10.8320 (block 5.3868 claim 5.3868 conf 0.1709 bid 0.0708 cost 1.00) 0.0100s/step 100.1steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":30.906874304,"data":"eval step 10: bpb 7.5791 unary_bpb 7.5791 bits/token 7.5791 acc 0.000 settle 0.000 blocks 16 spot_nll [5.563, 4.945, 5.414, 5.092] unary_nll [5.563, 4.945, 5.414, 5.092]\n"}
+,{"stream_name":"stdout","time":30.962545872,"data":"step 15/30 loss 10.7429 (block 5.3391 claim 5.3391 conf 0.1366 bid 0.1371 cost 1.00) 0.0116s/step 86.4steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":31.01617385,"data":"step 20/30 loss 10.3802 (block 5.1575 claim 5.1575 conf 0.0749 bid 0.2010 cost 1.00) 0.0114s/step 88.0steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":31.036381846,"data":"eval step 20: bpb 6.5074 unary_bpb 6.5074 bits/token 6.5074 acc 0.062 settle 0.000 blocks 16 spot_nll [4.952, 4.01, 4.973, 4.107] unary_nll [4.952, 4.01, 4.973, 4.107]\n"}
+,{"stream_name":"stdout","time":31.09139146,"data":"step 25/30 loss 8.2355 (block 4.0842 claim 4.0842 conf 0.0467 bid 0.2389 cost 1.00) 0.0121s/step 82.7steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":31.140611226,"data":"step 30/30 loss 7.0909 (block 3.5051 claim 3.5051 conf 0.0862 bid 0.2676 cost 1.00) 0.0117s/step 85.3steps/s device cpu params 50888\n"}
+,{"stream_name":"stdout","time":31.159929865,"data":"eval step 30: bpb 5.2357 unary_bpb 5.2357 bits/token 5.2357 acc 0.078 settle 0.000 blocks 16 spot_nll [4.304, 3.609, 3.436, 3.167] unary_nll [4.304, 3.609, 3.436, 3.167]\n"}
+,{"stream_name":"stdout","time":31.164410479,"data":"saved runs/stage1/copy/runs/r1.pt, runs/stage1/copy/runs/r1.best.pt, runs/stage1/copy/runs/r1.metrics.json (best bpb 5.2357)\n"}
+,{"stream_name":"stdout","time":31.897558537,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/ablations/plain_average.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/plain_average.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":34.721969111,"data":"step 1/30 loss 11.3556 (block 5.6409 claim 5.6236 conf 0.2550 bid 0.0006 cost 4.00) 0.0360s/step 27.8steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":34.842757205,"data":"step 5/30 loss 11.0455 (block 5.4851 claim 5.4735 conf 0.2273 bid 0.0073 cost 4.00) 0.0314s/step 31.9steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":35.014797064,"data":"step 10/30 loss 10.2926 (block 4.9881 claim 5.2136 conf 0.1845 bid 0.0703 cost 4.00) 0.0329s/step 30.4steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":35.085939026,"data":"eval step 10: bpb 7.1891 unary_bpb 7.1891 bits/token 7.1891 acc 0.000 settle 0.000 blocks 16 spot_nll [4.759, 5.534, 4.782, 4.857] unary_nll [4.759, 5.534, 4.782, 4.857]\n"}
+,{"stream_name":"stdout","time":35.239922932,"data":"step 15/30 loss 9.5184 (block 4.5797 claim 4.8336 conf 0.1723 bid 0.1534 cost 4.00) 0.0369s/step 27.1steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":35.393712982,"data":"step 20/30 loss 9.1448 (block 4.5187 claim 4.5025 conf 0.1914 bid 0.2272 cost 4.00) 0.0354s/step 28.3steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":35.453723043,"data":"eval step 20: bpb 5.9467 unary_bpb 5.9467 bits/token 5.9467 acc 0.094 settle 0.234 blocks 16 spot_nll [4.882, 3.791, 3.887, 3.928] unary_nll [4.882, 3.791, 3.887, 3.928]\n"}
+,{"stream_name":"stdout","time":35.606044921,"data":"step 25/30 loss 8.6023 (block 4.2683 claim 4.2116 conf 0.1578 bid 0.2541 cost 4.00) 0.0368s/step 27.2steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":35.758135104,"data":"step 30/30 loss 5.9578 (block 2.6923 claim 3.1529 conf 0.0814 bid 0.2816 cost 4.00) 0.0357s/step 28.0steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":35.816913137,"data":"eval step 30: bpb 4.1175 unary_bpb 4.1175 bits/token 4.1175 acc 0.266 settle 0.078 blocks 16 spot_nll [3.177, 2.89, 2.519, 2.831] unary_nll [3.177, 2.89, 2.519, 2.831]\n"}
+,{"stream_name":"stdout","time":35.821341613,"data":"saved runs/stage1/copy/runs/plain_average.pt, runs/stage1/copy/runs/plain_average.best.pt, runs/stage1/copy/runs/plain_average.metrics.json (best bpb 4.1175)\n"}
+,{"stream_name":"stdout","time":36.537844228,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/ablations/no_cost.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/no_cost.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":39.350607024,"data":"step 1/30 loss 11.2979 (block 5.6263 claim 5.6206 conf 0.2541 bid 0.0007 cost 3.00) 0.0401s/step 24.9steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":39.486053139,"data":"step 5/30 loss 10.8938 (block 5.4234 claim 5.4248 conf 0.2208 bid 0.0073 cost 3.00) 0.0351s/step 28.5steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":39.651503272,"data":"step 10/30 loss 10.3037 (block 5.1083 claim 5.1464 conf 0.1752 bid 0.0701 cost 3.00) 0.0341s/step 29.3steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":39.712368115,"data":"eval step 10: bpb 7.2030 unary_bpb 7.2030 bits/token 7.2030 acc 0.219 settle 0.938 blocks 16 spot_nll [5.389, 5.109, 5.152, 4.322] unary_nll [5.389, 5.109, 5.152, 4.322]\n"}
+,{"stream_name":"stdout","time":39.886271793,"data":"step 15/30 loss 9.8963 (block 4.8748 claim 4.9525 conf 0.1924 bid 0.1530 cost 3.75) 0.0384s/step 26.1steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":40.051700281,"data":"step 20/30 loss 8.2865 (block 3.9280 claim 4.2833 conf 0.1501 bid 0.2257 cost 4.00) 0.0371s/step 27.0steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":40.114131792,"data":"eval step 20: bpb 5.2027 unary_bpb 5.2027 bits/token 5.2027 acc 0.250 settle 0.188 blocks 16 spot_nll [4.155, 4.015, 4.323, 1.933] unary_nll [4.155, 4.015, 4.323, 1.933]\n"}
+,{"stream_name":"stdout","time":40.284950107,"data":"step 25/30 loss 8.2098 (block 3.9446 claim 4.1667 conf 0.2194 bid 0.2727 cost 4.00) 0.0390s/step 25.7steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":40.447896926,"data":"step 30/30 loss 5.9757 (block 2.6658 claim 3.2149 conf 0.1500 bid 0.3252 cost 4.00) 0.0379s/step 26.4steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":40.50813128,"data":"eval step 30: bpb 3.8414 unary_bpb 3.8414 bits/token 3.8414 acc 0.234 settle 0.000 blocks 16 spot_nll [3.163, 2.868, 3.259, 1.36] unary_nll [3.163, 2.868, 3.259, 1.36]\n"}
+,{"stream_name":"stdout","time":40.512327908,"data":"saved runs/stage1/copy/runs/no_cost.pt, runs/stage1/copy/runs/no_cost.best.pt, runs/stage1/copy/runs/no_cost.metrics.json (best bpb 3.8414)\n"}
+,{"stream_name":"stdout","time":41.222100425,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/ablations/no_bid_loss.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/no_bid_loss.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":44.079507896,"data":"step 1/30 loss 11.3277 (block 5.6263 claim 5.6206 conf 0.2541 bid 0.0007 cost 3.00) 0.0390s/step 25.6steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":44.213390731,"data":"step 5/30 loss 10.9260 (block 5.4253 claim 5.4265 conf 0.2209 bid 0.0073 cost 3.00) 0.0346s/step 28.9steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":44.378864854,"data":"step 10/30 loss 10.4085 (block 5.1544 claim 5.1881 conf 0.1797 bid 0.0705 cost 3.00) 0.0338s/step 29.5steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":44.441438435,"data":"eval step 10: bpb 7.2411 unary_bpb 7.2411 bits/token 7.2411 acc 0.219 settle 0.812 blocks 16 spot_nll [5.406, 5.202, 5.093, 4.375] unary_nll [5.406, 5.202, 5.093, 4.375]\n"}
+,{"stream_name":"stdout","time":44.613462094,"data":"step 15/30 loss 9.9324 (block 4.8937 claim 4.9595 conf 0.1957 bid 0.1574 cost 4.00) 0.0382s/step 26.2steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":44.777997141,"data":"step 20/30 loss 8.1217 (block 3.8187 claim 4.2334 conf 0.1479 bid 0.2312 cost 4.00) 0.0369s/step 27.1steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":44.837080122,"data":"eval step 20: bpb 5.1895 unary_bpb 5.1895 bits/token 5.1895 acc 0.234 settle 0.266 blocks 16 spot_nll [4.174, 3.805, 4.508, 1.901] unary_nll [4.174, 3.805, 4.508, 1.901]\n"}
+,{"stream_name":"stdout","time":45.013953925,"data":"step 25/30 loss 8.2388 (block 3.8992 claim 4.2568 conf 0.2139 bid 0.2736 cost 4.00) 0.0389s/step 25.7steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":45.18216768,"data":"step 30/30 loss 5.9723 (block 2.6078 claim 3.2967 conf 0.1392 bid 0.3235 cost 4.00) 0.0381s/step 26.3steps/s device cpu params 51032\n"}
+,{"stream_name":"stdout","time":45.24318312,"data":"eval step 30: bpb 3.5715 unary_bpb 3.5715 bits/token 3.5715 acc 0.312 settle 0.031 blocks 16 spot_nll [2.899, 2.198, 3.344, 1.46] unary_nll [2.899, 2.198, 3.344, 1.46]\n"}
+,{"stream_name":"stdout","time":45.247658141,"data":"saved runs/stage1/copy/runs/no_bid_loss.pt, runs/stage1/copy/runs/no_bid_loss.best.pt, runs/stage1/copy/runs/no_bid_loss.metrics.json (best bpb 3.5715)\n"}
+,{"stream_name":"stdout","time":45.973686946,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/ablations/shared_dots.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/shared_dots.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stdout","time":48.78018548,"data":"step 1/30 loss 11.3373 (block 5.6366 claim 5.6243 conf 0.2302 bid 0.0016 cost 3.00) 0.0382s/step 26.2steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":48.912636211,"data":"step 5/30 loss 11.1511 (block 5.5395 claim 5.5387 conf 0.2049 bid 0.0097 cost 3.00) 0.0341s/step 29.3steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":49.079567206,"data":"step 10/30 loss 10.5634 (block 5.2320 claim 5.2503 conf 0.1722 bid 0.0835 cost 3.00) 0.0338s/step 29.6steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":49.139761165,"data":"eval step 10: bpb 7.4005 unary_bpb 7.4005 bits/token 7.4005 acc 0.000 settle 1.000 blocks 16 spot_nll [5.089, 4.904, 5.401, 5.125] unary_nll [5.089, 4.904, 5.401, 5.125]\n"}
+,{"stream_name":"stdout","time":49.30764366,"data":"step 15/30 loss 9.6184 (block 4.7378 claim 4.7886 conf 0.1441 bid 0.1658 cost 3.00) 0.0377s/step 26.5steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":49.47211938,"data":"step 20/30 loss 8.3649 (block 4.1018 claim 4.1592 conf 0.1527 bid 0.2166 cost 3.00) 0.0365s/step 27.4steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":49.534046975,"data":"eval step 20: bpb 5.8400 unary_bpb 5.8400 bits/token 5.8400 acc 0.156 settle 0.938 blocks 16 spot_nll [3.504, 3.421, 5.29, 3.976] unary_nll [3.504, 3.421, 5.29, 3.976]\n"}
+,{"stream_name":"stdout","time":49.704802913,"data":"step 25/30 loss 6.9272 (block 3.3856 claim 3.4366 conf 0.1159 bid 0.2340 cost 3.50) 0.0385s/step 26.0steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":49.866612401,"data":"step 30/30 loss 5.6189 (block 2.7359 claim 2.7937 conf 0.0562 bid 0.2405 cost 3.00) 0.0375s/step 26.7steps/s device cpu params 12758\n"}
+,{"stream_name":"stdout","time":49.926696294,"data":"eval step 30: bpb 4.4468 unary_bpb 4.4468 bits/token 4.4468 acc 0.266 settle 0.938 blocks 16 spot_nll [2.295, 2.203, 4.862, 2.97] unary_nll [2.295, 2.203, 4.862, 2.97]\n"}
+,{"stream_name":"stdout","time":49.930663233,"data":"saved runs/stage1/copy/runs/shared_dots.pt, runs/stage1/copy/runs/shared_dots.best.pt, runs/stage1/copy/runs/shared_dots.metrics.json (best bpb 4.4468)\n"}
+,{"stream_name":"stdout","time":50.652211606,"data":"+ /usr/bin/python3 /tmp/iecnn_work/iecnn/scripts/train_baseline.py --config /tmp/iecnn_work/iecnn/configs/baseline_tiny.json --ubm runs/stage1/copy/data/ubm.json --train runs/stage1/copy/data/train.bin --val runs/stage1/copy/data/val.bin --out runs/stage1/copy/runs/baseline.pt --steps 30 --seed 0\n"}
+,{"stream_name":"stderr","time":53.493995582,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.\n"}
+,{"stream_name":"stderr","time":53.494033442,"data":"  src_key_padding_mask = F._canonical_mask(\n"}
+,{"stream_name":"stdout","time":53.532608758,"data":"step 1/30 loss 29.3871 0.0406s/step 24.6steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":53.563328586,"data":"step 5/30 loss 26.7621 0.0143s/step 70.1steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":53.601355036,"data":"step 10/30 loss 10.1287 0.0109s/step 91.5steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":53.61134675,"data":"eval step 10: bpb 9.2500 bits/token 9.2500 acc 0.094 blocks 16 spot_nll [6.998, 4.21, 9.619, 4.82]\n"}
+,{"stream_name":"stdout","time":53.65887553,"data":"step 15/30 loss 3.3506 0.0111s/step 89.9steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":53.697054659,"data":"step 20/30 loss 1.5887 0.0103s/step 97.5steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":53.70451368,"data":"eval step 20: bpb 2.0388 bits/token 2.0388 acc 0.359 blocks 16 spot_nll [1.426, 2.435, 1.258, 0.533]\n"}
+,{"stream_name":"stdout","time":53.755224749,"data":"step 25/30 loss 1.3131 0.0105s/step 95.0steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":53.794981454,"data":"step 30/30 loss 0.8327 0.0101s/step 99.0steps/s device cpu params 52164\n"}
+,{"stream_name":"stdout","time":53.802795131,"data":"eval step 30: bpb 1.3362 bits/token 1.3362 acc 0.656 blocks 16 spot_nll [1.689, 0.958, 0.802, 0.256]\n"}
+,{"stream_name":"stdout","time":53.808866609,"data":"saved runs/stage1/copy/runs/baseline.pt, runs/stage1/copy/runs/baseline.best.pt, runs/stage1/copy/runs/baseline.metrics.json (best bpb 1.3362)\n"}
+,{"stream_name":"stdout","time":54.54344257,"data":"{\n"}
+,{"stream_name":"stdout","time":54.543472829,"data":"  \"task\": \"copy\",\n"}
+,{"stream_name":"stdout","time":54.543478666,"data":"  \"steps\": 30,\n"}
+,{"stream_name":"stdout","time":54.54348278,"data":"  \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":54.543486658,"data":"  \"ubm_vocab\": 266,\n"}
+,{"stream_name":"stdout","time":54.54349076,"data":"  \"uniform_bpb\": 8.055282435501189,\n"}
+,{"stream_name":"stdout","time":54.543494904,"data":"  \"variants\": {\n"}
+,{"stream_name":"stdout","time":54.543498842,"data":"    \"full\": {\n"}
+,{"stream_name":"stdout","time":54.54350284,"data":"      \"best_bpb\": 3.9220285805349717,\n"}
+,{"stream_name":"stdout","time":54.543506607,"data":"      \"params\": 51032\n"}
+,{"stream_name":"stdout","time":54.54351065,"data":"    },\n"}
+,{"stream_name":"stdout","time":54.543513207,"data":"    \"r1\": {\n"}
+,{"stream_name":"stdout","time":54.543515808,"data":"      \"best_bpb\": 5.235747640166484,\n"}
+,{"stream_name":"stdout","time":54.543518331,"data":"      \"params\": 50888\n"}
+,{"stream_name":"stdout","time":54.54352124,"data":"    },\n"}
+,{"stream_name":"stdout","time":54.54352366,"data":"    \"plain_average\": {\n"}
+,{"stream_name":"stdout","time":54.543526301,"data":"      \"best_bpb\": 4.117456938259304,\n"}
+,{"stream_name":"stdout","time":54.54352989,"data":"      \"params\": 51032\n"}
+,{"stream_name":"stdout","time":54.54353269,"data":"    },\n"}
+,{"stream_name":"stdout","time":54.54353511,"data":"    \"no_cost\": {\n"}
+,{"stream_name":"stdout","time":54.543538042,"data":"      \"best_bpb\": 3.8413893551984177,\n"}
+,{"stream_name":"stdout","time":54.543540586,"data":"      \"params\": 51032\n"}
+,{"stream_name":"stdout","time":54.543543191,"data":"    },\n"}
+,{"stream_name":"stdout","time":54.543545499,"data":"    \"no_bid_loss\": {\n"}
+,{"stream_name":"stdout","time":54.543547972,"data":"      \"best_bpb\": 3.571499732921826,\n"}
+,{"stream_name":"stdout","time":54.543550378,"data":"      \"params\": 51032\n"}
+,{"stream_name":"stdout","time":54.54355307,"data":"    },\n"}
+,{"stream_name":"stdout","time":54.543555403,"data":"    \"shared_dots\": {\n"}
+,{"stream_name":"stdout","time":54.543557867,"data":"      \"best_bpb\": 4.446778261229254,\n"}
+,{"stream_name":"stdout","time":54.543560275,"data":"      \"params\": 12758\n"}
+,{"stream_name":"stdout","time":54.543562747,"data":"    },\n"}
+,{"stream_name":"stdout","time":54.54356516,"data":"    \"baseline\": {\n"}
+,{"stream_name":"stdout","time":54.543567616,"data":"      \"best_bpb\": 1.336214648338344,\n"}
+,{"stream_name":"stdout","time":54.543570023,"data":"      \"params\": 52164\n"}
+,{"stream_name":"stdout","time":54.543572609,"data":"    }\n"}
+,{"stream_name":"stdout","time":54.543574958,"data":"  },\n"}
+,{"stream_name":"stdout","time":54.543577331,"data":"  \"checks\": {\n"}
+,{"stream_name":"stdout","time":54.543579786,"data":"    \"uniform_bpb\": 8.055282435501189,\n"}
+,{"stream_name":"stdout","time":54.543582248999996,"data":"    \"full_learns\": true,\n"}
+,{"stream_name":"stdout","time":54.543584706,"data":"    \"multi_round_improves\": true,\n"}
+,{"stream_name":"stdout","time":54.543587191,"data":"    \"settling_observed\": true,\n"}
+,{"stream_name":"stdout","time":54.543599663,"data":"    \"dots_differ_by_construction\": true,\n"}
+,{"stream_name":"stdout","time":54.54360261,"data":"    \"dots_show_distinct_claim_behavior\": true,\n"}
+,{"stream_name":"stdout","time":54.543605213,"data":"    \"baseline_bpb\": 1.336214648338344,\n"}
+,{"stream_name":"stdout","time":54.54360772,"data":"    \"full_below_baseline\": false\n"}
+,{"stream_name":"stdout","time":54.543610214,"data":"  }\n"}
+,{"stream_name":"stdout","time":54.543612743,"data":"}\n"}
+,{"stream_name":"stdout","time":54.568823138,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":54.570275453,"data":"STAGE1_DONE\n"}
+,{"stream_name":"stderr","time":57.732653321,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":57.73269136,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":58.060672691,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":58.060702991,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":59.035170616,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":60.366488792,"data":"[NbConvertApp] Writing 473950 bytes to __results__.html\n"}
+]

@@ -173,6 +173,22 @@ are never strict-G4 evidence and never modify `main`.
   Unconstrained experiment-branch evidence only; G4 not passed; protected
   `main` untouched.
 
+**2026-12-24 12:17 UTC**: iteration 011 prep — config-gated target-free
+  `chain_attn_dot_ctx` (prefix-only spot belief read + support/conflict/
+  settled/filled/entropy stats injected into chain-attention query positions;
+  zero-init gate/basis, +1+5e params), `--compile-mode` /
+  `--compile-fullgraph` for IECNN and baseline, compile-friendly baseline
+  tensorized padded-row fallback + bool `_causal` mask, new dot-context and
+  baseline padding tests, `scripts/analyze_hybrid5.py` and
+  `kaggle/compile_smoke_body.py`. Kaggle CPU: CPU12 1 failed/71 passed (fixed
+  stats-shape bug), CPU13 **73 passed, 3 warnings** (`STAGE1_DONE`), CPU14
+  compile smoke (IECNN fullgraph compiled; baseline eager fallback on
+  `bool(all_masked.any())`), CPU15 **73 passed, 3 warnings**, CPU16
+  **73 passed, 4 warnings** (baseline fullgraph reached PyTorch
+  `F._canonical_mask` warning; bool-mask fix CPU17 pending). GPU5 v2 still
+  running; its verdict and the dot-context matched-budget GPU test are next.
+  Unconstrained experiment-branch evidence only; G4 not passed; `main` frozen.
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,

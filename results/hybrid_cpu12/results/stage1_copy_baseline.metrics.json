@@ -1,0 +1,116 @@
+{
+  "config_path": "/tmp/iecnn_work/iecnn/configs/baseline_tiny.json",
+  "model_config": {
+    "embed_dim": 46,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dim_feedforward": 115,
+    "context_length": 15,
+    "dropout": 0.0,
+    "tie_embeddings": true,
+    "seed": 0
+  },
+  "train_config": {
+    "prefix_window": 12,
+    "block_size": 4,
+    "steps": 30,
+    "steps_completed": 30,
+    "stop_reason": "steps",
+    "max_seconds": null,
+    "batch_size": 4,
+    "lr": 0.003,
+    "warmup": 4,
+    "schedule": "constant",
+    "min_lr_ratio": 0.0,
+    "weight_decay": 0.01,
+    "seed": 0,
+    "device": "cpu",
+    "device_type": "cpu",
+    "eval_every": 10,
+    "eval_blocks": 16
+  },
+  "vocab_size": 266,
+  "ubm_fingerprint": "8b8cfdc6e1f22efc3b325101257e84eb267500f9d165c09fcafa2853b3f99c0f",
+  "params": 52164,
+  "best_bpb": 1.336214648338344,
+  "best_step": 30,
+  "best_metrics": {
+    "bpb": 1.336214648338344,
+    "bits_per_token": 1.336214648338344,
+    "accuracy": 0.65625,
+    "per_spot_nll": [
+      1.6894323825836182,
+      0.9578440189361572,
+      0.801918625831604,
+      0.2555786669254303
+    ],
+    "per_spot_bpb": [
+      2.437335720270612,
+      1.3818768160643484,
+      1.1569240246837473,
+      0.3687220753303304
+    ],
+    "per_spot_accuracy": [
+      0.3125,
+      0.625,
+      0.6875,
+      1.0
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "last_metrics": {
+    "bpb": 1.336214648338344,
+    "bits_per_token": 1.336214648338344,
+    "accuracy": 0.65625,
+    "per_spot_nll": [
+      1.6894323825836182,
+      0.9578440189361572,
+      0.801918625831604,
+      0.2555786669254303
+    ],
+    "per_spot_bpb": [
+      2.437335720270612,
+      1.3818768160643484,
+      1.1569240246837473,
+      0.3687220753303304
+    ],
+    "per_spot_accuracy": [
+      0.3125,
+      0.625,
+      0.6875,
+      1.0
+    ],
+    "blocks": 16,
+    "bytes": 64
+  },
+  "eval_history": [
+    {
+      "step": 10,
+      "elapsed_sec": 0.1193685531616211,
+      "bpb": 9.250021523248835,
+      "best_bpb": 9.250021523248835,
+      "best_step": 10
+    },
+    {
+      "step": 20,
+      "elapsed_sec": 0.21253347396850586,
+      "bpb": 2.038774869993898,
+      "best_bpb": 2.038774869993898,
+      "best_step": 20
+    },
+    {
+      "step": 30,
+      "elapsed_sec": 0.3108372688293457,
+      "bpb": 1.336214648338344,
+      "best_bpb": 1.336214648338344,
+      "best_step": 30
+    }
+  ],
+  "train_elapsed_sec": 0.3157236576080322,
+  "steps_per_sec": 95.01980379704298,
+  "elapsed_sec": 0.31656336784362793,
+  "checkpoint": "runs/stage1/copy/runs/baseline.pt",
+  "best_checkpoint": "runs/stage1/copy/runs/baseline.best.pt",
+  "samples_path": null
+}

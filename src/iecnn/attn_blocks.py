@@ -142,10 +142,13 @@ class CausalChainAttention(nn.Module):
         max_len: int,
         bias: bool = True,
         generator: Optional[torch.Generator] = None,
+        dot_ctx: bool = False,
+        dot_ctx_gate_init: float = 0.0,
     ) -> None:
         super().__init__()
         self.dim = int(dim)
         self.max_len = int(max_len)
+        self.dot_ctx = bool(dot_ctx)
         self.blocks = nn.ModuleList(
             [
                 CausalAttnBlock(
@@ -155,6 +158,14 @@ class CausalChainAttention(nn.Module):
             ]
         )
         self.final_norm = RMSNorm(dim)
+        if self.dot_ctx:
+            self.dot_ctx_gate = nn.Parameter(
+                torch.tensor(float(dot_ctx_gate_init), dtype=torch.float32)
+            )
+            self.dot_ctx_stat_basis = nn.Parameter(torch.zeros(5, self.dim))
+        else:
+            self.dot_ctx_gate = None
+            self.dot_ctx_stat_basis = None
         idx = torch.arange(self.max_len)
         causal = idx.unsqueeze(0) <= idx.unsqueeze(1)
         self.register_buffer("_causal", causal, persistent=False)
@@ -162,18 +173,51 @@ class CausalChainAttention(nn.Module):
             "_eye", torch.eye(self.max_len, dtype=torch.bool), persistent=False
         )
 
+    def _dot_spot_context(
+        self, joint: dict, count: int
+    ) -> Optional[torch.Tensor]:
+        """Return [B,count,e] dot-workspace context for the last count spots."""
+        if not joint.get("attn_dot_ctx", False):
+            return None
+        read = joint["attn_dot_spot_read"]  # [B,K,e]
+        stats = joint["attn_dot_spot_stats"]  # [B,K,5]
+        if count > int(read.shape[1]):
+            raise ValueError("dot context count exceeds workspace block size")
+        read = read[:, :count]
+        stats = stats[:, :count]
+        out = self.dot_ctx_gate.to(read.dtype) * read
+        out = out + torch.einsum(
+            "bkf,fe->bke", stats.to(read.dtype), self.dot_ctx_stat_basis.to(read.dtype)
+        )
+        return out
+
+    def _add_spot_context(
+        self, x: torch.Tensor, spot_context: Optional[torch.Tensor], batch: int
+    ) -> torch.Tensor:
+        if spot_context is None:
+            return x
+        if spot_context.dim() != 3:
+            raise ValueError("spot_context must be [B,k,dim]")
+        k, d = int(spot_context.shape[1]), int(spot_context.shape[2])
+        if spot_context.shape[0] != batch or d != x.shape[-1] or k > x.shape[1]:
+            raise ValueError("spot_context shape does not match token sequence")
+        return torch.cat([x[:, :-k], x[:, -k:] + spot_context], dim=1)
+
     def forward(
         self,
         token_ids: torch.Tensor,
         valid_mask: torch.Tensor,
         token_emb: torch.Tensor,
         out_slice: Optional[slice] = None,
+        spot_context: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         """Return causal logits [B,L_out,V] for token sequence ``token_ids``.
 
         ``out_slice`` optionally restricts the final output projection (and
         returned positions) to a contiguous slice of the sequence; all
         earlier attention/FFN computation still sees the full causal prefix.
+        ``spot_context`` optionally adds a target-free [B,k,dim] dot-workspace
+        context to the last k query positions before the first block.
         """
         if token_ids.dim() != 2:
             raise ValueError("token_ids must have shape [B,L]")
@@ -183,6 +227,7 @@ class CausalChainAttention(nn.Module):
         if valid_mask.shape != token_ids.shape:
             raise ValueError("valid_mask must match token_ids shape")
         x = token_emb[token_ids.long()]
+        x = self._add_spot_context(x, spot_context, B)
         valid = valid_mask.bool()
         causal = self._causal[:L, :L]
         eye = self._eye[:L, :L]
@@ -202,6 +247,7 @@ class CausalChainAttention(nn.Module):
         valid_mask: torch.Tensor,
         token_embs: torch.Tensor,
         out_slice: Optional[slice] = None,
+        spot_context: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         """Return causal logits [N,B,L_out,V], one stream per dot's token table.
 
@@ -225,6 +271,10 @@ class CausalChainAttention(nn.Module):
         x = torch.stack(
             [token_embs[d][token_ids.long()] for d in range(N)], dim=0
         ).reshape(N * B, L, e)
+        if spot_context is not None:
+            x = self._add_spot_context(
+                x, spot_context.repeat(N, 1, 1), N * B
+            )
         valid = valid_mask.bool()
         causal = self._causal[:L, :L].unsqueeze(0)
         eye = self._eye[:L, :L].unsqueeze(0)
@@ -258,13 +308,16 @@ class CausalChainAttention(nn.Module):
             seq, valid = prefix, mask
         start = prefix_len - 1
         out_slice = slice(start, start + block_size)
+        ctx = self._dot_spot_context(joint, block_size)
         if joint.get("attn_per_dot", False):
             logits = self.forward_per_dot(
-                seq, valid, joint["attn_token_embs"], out_slice=out_slice
+                seq, valid, joint["attn_token_embs"], out_slice=out_slice,
+                spot_context=ctx,
             ).mean(dim=0)
         else:
             logits = self.forward(
-                seq, valid, joint["attn_token_emb"], out_slice=out_slice
+                seq, valid, joint["attn_token_emb"], out_slice=out_slice,
+                spot_context=ctx,
             )
         return logits
 
@@ -289,13 +342,17 @@ class CausalChainAttention(nn.Module):
             seq, valid = prefix, mask
         last = seq.shape[1] - 1
         out_slice = slice(last, last + 1)
+        prev_len = 0 if prev_tokens is None else int(prev_tokens.shape[1])
+        ctx = self._dot_spot_context(joint, prev_len + 1)
         if joint.get("attn_per_dot", False):
             logits = self.forward_per_dot(
-                seq, valid, joint["attn_token_embs"], out_slice=out_slice
+                seq, valid, joint["attn_token_embs"], out_slice=out_slice,
+                spot_context=ctx,
             ).mean(dim=0)
         else:
             logits = self.forward(
-                seq, valid, joint["attn_token_emb"], out_slice=out_slice
+                seq, valid, joint["attn_token_emb"], out_slice=out_slice,
+                spot_context=ctx,
             )
         return logits[:, 0, :]
 

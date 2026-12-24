@@ -135,6 +135,12 @@ class IECNNConfig:
     chain_attn_bias: bool = True
     chain_attn_gate_init: float = 1.0
     chain_attn_per_dot: bool = False  # per-dot private token tables in attention
+    # Inject a target-free summary of the dots' final workspace state (mean
+    # belief read + support/conflict/settled/filled/entropy stats) into the
+    # causal chain queries at each spot. The read is computed in forward from
+    # prefix-only workspace state; only the chain readout mixes it in.
+    chain_attn_dot_ctx: bool = False
+    chain_attn_dot_ctx_gate_init: float = 0.0
 
     @property
     def prefix_dim(self) -> int:
@@ -237,6 +243,10 @@ class IECNNConfig:
             raise ValueError("chain_attn_gate_init must be finite")
         if self.chain_attn_per_dot and not self.chain_attn:
             raise ValueError("chain_attn_per_dot requires chain_attn=True")
+        if self.chain_attn_dot_ctx and not self.chain_attn:
+            raise ValueError("chain_attn_dot_ctx requires chain_attn=True")
+        if not math.isfinite(float(self.chain_attn_dot_ctx_gate_init)):
+            raise ValueError("chain_attn_dot_ctx_gate_init must be finite")
 
 
 class IECNN(nn.Module):
@@ -334,6 +344,8 @@ class IECNN(nn.Module):
                 max_len=W + K - 1,
                 bias=cfg.chain_attn_bias,
                 generator=gen,
+                dot_ctx=cfg.chain_attn_dot_ctx,
+                dot_ctx_gate_init=cfg.chain_attn_dot_ctx_gate_init,
             )
             self.chain_attn_gate = nn.Parameter(
                 torch.tensor(float(cfg.chain_attn_gate_init))
@@ -674,6 +686,32 @@ class IECNN(nn.Module):
                         self.E[0] if self.E.shape[0] == 1 else E.mean(dim=0)
                     )
                 joint["attn_gate"] = self.chain_attn_gate
+                if cfg.chain_attn_dot_ctx:
+                    # Target-free workspace summary computed inside forward
+                    # from prefix-only final beliefs/support/conflict/settled
+                    # state; teacher/next logits inject it into the K scored
+                    # query positions (never any target information).
+                    reads_final = torch.einsum("bkv,nve->bnke", p, E)
+                    reads_final = reads_final * filled.to(dtype)[:, None, :, None]
+                    spot_read = reads_final.mean(dim=1)  # [B,K,e]
+                    p_safe = p.clamp_min(eps)
+                    ent = -(p_safe * p_safe.log()).sum(dim=-1)  # [B,K]
+                    ent = ent / math.log(max(2, cfg.vocab_size))
+                    spot_stats = torch.stack(
+                        [
+                            u,
+                            c,
+                            settled.to(dtype),
+                            filled.to(dtype),
+                            ent,
+                        ],
+                        dim=-1,
+                    )  # [B,K,5]
+                    joint["attn_dot_ctx"] = True
+                    joint["attn_dot_spot_read"] = spot_read
+                    joint["attn_dot_spot_stats"] = spot_stats
+                else:
+                    joint["attn_dot_ctx"] = False
 
         return {
             "final_beliefs": p,      # [B,K,V]

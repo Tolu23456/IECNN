@@ -215,6 +215,68 @@ def train(args: argparse.Namespace) -> None:
     best_state: dict[str, torch.Tensor] | None = None
     last_metrics: dict[str, Any] | None = None
     eval_history: list[dict[str, Any]] = []
+    compile_requested = bool(tr.get("compile", False)) or bool(
+        getattr(args, "compile", False)
+    )
+    compile_mode = str(
+        tr.get("compile_mode", "") or getattr(args, "compile_mode", "") or ""
+    )
+    compile_fullgraph = bool(tr.get("compile_fullgraph", False)) or bool(
+        getattr(args, "compile_fullgraph", False)
+    )
+
+    def _train_objective(
+        prefix_ids: torch.Tensor,
+        prefix_mask: torch.Tensor,
+        targets_dev: torch.Tensor,
+    ) -> torch.Tensor:
+        ids, valid = baseline_inputs(prefix_ids, prefix_mask, targets_dev)
+        logits = model(ids, valid)[:, window - 1 :, :]
+        return F.cross_entropy(
+            logits.reshape(-1, logits.shape[-1]), targets_dev.reshape(-1)
+        )
+
+    train_objective = _train_objective
+    compile_model = compile_requested and device.type in ("cuda", "cpu")
+    compile_warmup_sec = 0.0
+    if compile_requested and not compile_model:
+        print(f"torch.compile unsupported on device {device}; using eager", flush=True)
+    if compile_model:
+        try:
+            compile_kwargs: dict[str, Any] = {"dynamic": False}
+            if compile_mode:
+                compile_kwargs["mode"] = compile_mode
+            if compile_fullgraph:
+                compile_kwargs["fullgraph"] = True
+            train_objective = torch.compile(_train_objective, **compile_kwargs)
+            t_comp = time.time()
+            dummy_prefix = torch.zeros(
+                (batch_size, window), dtype=torch.long, device=device
+            )
+            dummy_mask = torch.ones(
+                (batch_size, window), dtype=torch.float32, device=device
+            )
+            dummy_targets = torch.zeros(
+                (batch_size, block), dtype=torch.long, device=device
+            )
+            warm_loss = train_objective(dummy_prefix, dummy_mask, dummy_targets)
+            warm_loss.backward()
+            opt.zero_grad(set_to_none=True)
+            synchronize(device)
+            compile_warmup_sec = time.time() - t_comp
+            print(
+                f"torch.compile enabled (dynamic=False mode={compile_mode or 'default'} "
+                f"fullgraph={compile_fullgraph}) warmup {compile_warmup_sec:.2f}s",
+                flush=True,
+            )
+        except Exception as exc:  # pragma: no cover - backend dependent
+            print(f"torch.compile failed ({exc}); using eager", flush=True)
+            train_objective = _train_objective
+            compile_model = False
+            opt.zero_grad(set_to_none=True)
+            if device.type == "cuda":
+                torch.cuda.empty_cache()
+
     t0 = time.time()
     params = count_parameters(model)
     steps_completed = 0
@@ -224,9 +286,7 @@ def train(args: argparse.Namespace) -> None:
         starts = random_starts(max_start, batch_size, device, start_gen)
         prefix, mask, targets = make_batch_tensor(tokens=train_tokens_t, starts=starts,
                                                   window=window, block=block)
-        ids, valid = baseline_inputs(prefix, mask, targets)
-        logits = model(ids, valid)[:, window - 1 :, :]
-        loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), targets.reshape(-1))
+        loss = train_objective(prefix, mask, targets)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         clip_grad_norm(model, 1.0, device)
@@ -310,6 +370,10 @@ def train(args: argparse.Namespace) -> None:
             "weight_decay": weight_decay,
             "seed": seed, "device": str(device), "device_type": device.type,
             "eval_every": eval_every, "eval_blocks": eval_blocks,
+            "compile": compile_model, "compile_requested": compile_requested,
+            "compile_mode": compile_mode,
+            "compile_fullgraph": compile_fullgraph,
+            "compile_warmup_sec": compile_warmup_sec,
         },
         "vocab_size": ubm.vocab_size, "ubm_fingerprint": ubm.training_fingerprint,
         "params": params, "best_bpb": best_bpb, "best_step": best_step,
@@ -340,6 +404,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-train-bytes", type=int, default=None)
     p.add_argument("--max-seconds", type=float, default=None,
                    help="wall-clock training cap; stops early and saves best weights")
+    p.add_argument("--compile", action="store_true", default=False,
+                   help="wrap the model+loss training objective in torch.compile")
+    p.add_argument("--compile-mode", default="",
+                   help="optional torch.compile mode (default/reduce-overhead/max-autotune)")
+    p.add_argument("--compile-fullgraph", action="store_true", default=False,
+                   help="require torch.compile fullgraph capture (no graph breaks)")
     p.add_argument("--prompt", action="append", default=None,
                    help="prompt text for post-training samples (repeatable; overrides config)")
     p.add_argument("--max-new-tokens", type=int, default=None)

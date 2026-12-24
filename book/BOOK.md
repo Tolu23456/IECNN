@@ -714,3 +714,75 @@ silently rewritten; corrections are recorded as later entries.
   2 across seeds), merge ablation, component profile and equal-clock baseline
   with eval-history curve. Unconstrained experiment-branch evidence only; G4
   not passed; protected `main` untouched.
+
+### Iteration 011 — Target-free dot-workspace context injection, compile modes/fullgraph, CPU12–17 validation and GPU5 pending
+- **Date:** 2026-12-24 12:17 UTC
+- **Type:** mechanism candidate + compile/fullgraph support + tests + CPU validation (unconstrained experiment branch; authoritative docs unchanged)
+- **Status:** prep complete; GPU5 v2 running (its benchmark verdict will be appended here on completion)
+- **Hypothesis / purpose:** give the causal chain-attention readout a strictly
+  target-free summary of the dots' final workspace state (mean belief read +
+  support/conflict/settled/filled/entropy stats per spot) so dots/spots/
+  settlement directly inform the attention residual; add configurable
+  `torch.compile` mode/fullgraph options for both IECNN and matched baseline;
+  make the baseline's padded-row fallback and mask dtypes compatible with
+  `torch.compile(fullgraph=True)` without changing baseline semantics.
+- **Change:**
+  - `src/iecnn/torch_model.py`, `src/iecnn/attn_blocks.py`: config-gated
+    `chain_attn_dot_ctx` (default `False`) and
+    `chain_attn_dot_ctx_gate_init` (default `0.0`). `IECNN.forward` computes
+    `[B,K,e]` spot reads and `[B,K,5]` stats from prefix-only final beliefs,
+    support, conflict, settled, filled and entropy; `CausalChainAttention`
+    injects `gate*read + stats @ basis` into the last `k` query embeddings in
+    `teacher_logits`/`next_logits` for both shared and per-dot token-table
+    paths. Zero-initialized gate and basis give exact initial parity with
+    `chain_attn_dot_ctx=False`; parameter cost `1 + 5*embed_dim`; never passes
+    targets into `forward` and never breaks teacher/next or causal parity.
+  - `src/iecnn/train.py`, `scripts/train_baseline.py`: `--compile-mode` and
+    `--compile-fullgraph` (also config `train.compile_mode` /
+    `train.compile_fullgraph`), recorded in metrics.
+  - `src/iecnn/baseline.py`: cached non-persistent `_first` buffer and pure
+    tensor unmask of key 0 for fully padded rows (replacing the data-dependent
+    `if bool(all_masked.any())` Python branch that blocked Dynamo fullgraph);
+    bool `_causal` mask matching bool `key_padding` to avoid PyTorch's
+    mixed-dtype deprecation warning (`warnings.warn` graph break).
+  - `tests/test_torch_model.py`: new
+    `test_chain_attention_dot_context_injection_and_causality` (parameter
+    delta, prefix-only forward parity, teacher/next logits parity, spot-s
+    target causality, gradients through gate / spot read / E, per-dot context
+    path, config validation) and baseline fully-padded-row equivalence test.
+  - Added `kaggle/compile_smoke_body.py` (pytest + tiny CPU compile/fullgraph
+    smoke for IECNN dot-context and baseline) and
+    `scripts/analyze_hybrid5.py` (pure-Python GPU5 parity/compile/settlement/
+    ablation/equal-clock analyzer).
+- **Evidence:**
+  - Local `python3 -m py_compile src/iecnn/*.py scripts/*.py tests/*.py kaggle/*.py`
+    clean; local `pytest -q` → 45 passed, 28 skipped (no local torch).
+  - Kaggle CPU `voidmaster000/iecnn-v0-hybrid-cpu12` → **1 failed, 71 passed,
+    3 warnings** (`PYTEST_RC 1`): stats tensor reduced the dot dimension
+    (`u.mean(dim=1)` gave `[B,K]` instead of `[B,K,N]`/`[B,K]` spot stats);
+    fixed by stacking per-spot `u, c, settled, filled, ent` as `[B,K,5]` with
+    `spot_read = reads_final.mean(dim=1)`.
+  - `voidmaster000/iecnn-v0-hybrid-cpu13` → **73 passed, 3 warnings**,
+    `PYTEST_RC 0`, smoke + 30-step copy gate `STAGE1_DONE`
+    (`results/hybrid_cpu13/`).
+  - `voidmaster000/iecnn-v0-hybrid-cpu14` compile smoke: IECNN
+    `chain_attn_dot_ctx` fullgraph compiled (`compile=True`, warmup 56.81 s,
+    bpb 7.555543); baseline fullgraph correctly fell back to eager when
+    Dynamo rejected `if bool(all_masked.any())` (bpb 11.321269, exact eager
+    parity) (`results/hybrid_cpu14/`).
+  - `voidmaster000/iecnn-v0-hybrid-cpu15` → **73 passed, 3 warnings**,
+    `PYTEST_RC 0`, `STAGE1_DONE` (expanded dot-context gradient/per-dot and
+    compile-mode code; `results/hybrid_cpu15/`).
+  - `voidmaster000/iecnn-v0-hybrid-cpu16` → **73 passed, 4 warnings**,
+    `PYTEST_RC 0`; IECNN fullgraph parity 7.555543 (warmup 80.14 s); baseline
+    tensorized-mask fullgraph hit the next PyTorch fullgraph break
+    (`warnings.warn` in `F._canonical_mask` for mismatched bool/float masks)
+    and fell back to eager with exact bpb 11.321269 (`results/hybrid_cpu16/`).
+  - `voidmaster000/iecnn-v0-hybrid-cpu17` launched (bool `_causal` mask to
+    avoid that warning); results pending.
+- **Verdict / next:** dot-context mechanism is implemented, target-free and
+  CPU-validated; it needs a matched-budget GPU test (e.g. ff=102 gives
+  64,071 + 181 = 64,252 ≤ 64,316) with same-seed paired control. GPU5 v2
+  results (pass-2 parity, compile throughput, settlement contribution, merge
+  ablation, profile, equal-clock curve) will be appended here and drive GPU6.
+  Unconstrained experiment-branch evidence only; G4 not passed; `main` frozen.

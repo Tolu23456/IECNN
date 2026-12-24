@@ -1,0 +1,71 @@
+[{"stream_name":"stderr","time":1.185199108,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.185308983,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":7.440357988,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":7.448827381,"data":"=== ie_dotctx_compile_fullgraph ===\n"}
+,{"stream_name":"stdout","time":7.448862929,"data":"\n"}
+,{"stream_name":"stdout","time":7.448873507,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/compile_smoke__7p522ml/ie_dotctx_compile_fullgraph.json --ubm /tmp/compile_smoke__7p522ml/ubm.json --train /tmp/compile_smoke__7p522ml/train.bin --val /tmp/compile_smoke__7p522ml/val.bin --out /tmp/compile_smoke__7p522ml/ie_dotctx_compile_fullgraph.pt --device cpu --steps 3 --seed 0 --compile --compile-fullgraph\n"}
+,{"stream_name":"stdout","time":73.714464534,"data":"torch.compile enabled (dynamic=False mode=default fullgraph=True) warmup 56.81s\n"}
+,{"stream_name":"stdout","time":73.752238022,"data":"step 1/3 loss 11.2773 (block 5.5146 claim 5.6542 conf 0.1800 bid 0.1625 cost 4.00) 0.0374s/step 26.8steps/s device cpu params 1600\n"}
+,{"stream_name":"stdout","time":73.759391028,"data":"step 2/3 loss 11.3408 (block 5.5944 claim 5.6440 conf 0.1760 bid 0.1357 cost 4.00) 0.0223s/step 44.8steps/s device cpu params 1600\n"}
+,{"stream_name":"stdout","time":73.76526563,"data":"step 3/3 loss 11.3543 (block 5.7614 claim 5.5006 conf 0.1535 bid 0.1080 cost 4.00) 0.0168s/step 59.4steps/s device cpu params 1600\n"}
+,{"stream_name":"stdout","time":73.86441876,"data":"eval step 3: bpb 7.5555 unary_bpb 8.1006 bits/token 7.5555 acc 0.000 settle 0.000 blocks 2 spot_nll [4.906, 5.568] unary_nll [5.571, 5.658]\n"}
+,{"stream_name":"stdout","time":73.888035404,"data":"=== iecnn samples (1 completions) -\u003e /tmp/compile_smoke__7p522ml/ie_dotctx_compile_fullgraph.samples.json ===\n"}
+,{"stream_name":"stdout","time":73.888061317,"data":"PROMPT 'hi' temp=0.0 tokens=2 bytes=2\n"}
+,{"stream_name":"stdout","time":73.888065253,"data":"hi��\n"}
+,{"stream_name":"stdout","time":73.888069464,"data":"---\n"}
+,{"stream_name":"stdout","time":73.888349523,"data":"saved /tmp/compile_smoke__7p522ml/ie_dotctx_compile_fullgraph.pt, /tmp/compile_smoke__7p522ml/ie_dotctx_compile_fullgraph.best.pt, /tmp/compile_smoke__7p522ml/ie_dotctx_compile_fullgraph.metrics.json (best bpb 7.5555)\n"}
+,{"stream_name":"stdout","time":75.487468959,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":75.487511876,"data":"CASE_RC ie_dotctx_compile_fullgraph 0\n"}
+,{"stream_name":"stdout","time":75.487828456,"data":"CASE_METRICS ie_dotctx_compile_fullgraph bpb 7.555543193566116 compile True compile_requested True compile_mode  compile_fullgraph True compile_warmup_sec 56.8076913356781 steps 3\n"}
+,{"stream_name":"stdout","time":75.488544855,"data":"=== baseline_compile_fullgraph ===\n"}
+,{"stream_name":"stdout","time":75.488561106,"data":"\n"}
+,{"stream_name":"stdout","time":75.488566239,"data":"+ /usr/bin/python3 scripts/train_baseline.py --config /tmp/compile_smoke__7p522ml/baseline_compile_fullgraph.json --ubm /tmp/compile_smoke__7p522ml/ubm.json --train /tmp/compile_smoke__7p522ml/train.bin --val /tmp/compile_smoke__7p522ml/val.bin --out /tmp/compile_smoke__7p522ml/baseline_compile_fullgraph.pt --device cpu --steps 3 --seed 0 --compile --compile-fullgraph\n"}
+,{"stream_name":"stdout","time":78.839182572,"data":"torch.compile failed (Consider annotating your code using torch._check*(). Could not guard on data-dependent expression Eq(u0, 1) (unhinted: Eq(u0, 1)).  (Size-like symbols: none)\n"}
+,{"stream_name":"stdout","time":78.839222605,"data":"\n"}
+,{"stream_name":"stdout","time":78.839269809,"data":"consider using data-dependent friendly APIs such as guard_or_false, guard_or_true and statically_known_true.\n"}
+,{"stream_name":"stdout","time":78.83927435,"data":"Caused by: if bool(all_masked.any()):  # mp/iecnn_work/iecnn/src/iecnn/baseline.py:108 in forward (_dynamo/variables/tensor.py:1951 in evaluate_expr)\n"}
+,{"stream_name":"stdout","time":78.839277773,"data":"For more information, run with TORCH_LOGS=\"dynamic\"\n"}
+,{"stream_name":"stdout","time":78.839280692,"data":"For extended logs when we create symbols, also add TORCHDYNAMO_EXTENDED_DEBUG_CREATE_SYMBOL=\"u0\"\n"}
+,{"stream_name":"stdout","time":78.839284058,"data":"If you suspect the guard was triggered from C++, add TORCHDYNAMO_EXTENDED_DEBUG_CPP=1\n"}
+,{"stream_name":"stdout","time":78.839287362,"data":"For more debugging help, see https://docs.google.com/document/d/1HSuTTVvYH1pTew89Rtpeu84Ht3nQEFTYhAX3Ypa_xJs/edit?usp=sharing\n"}
+,{"stream_name":"stdout","time":78.839291019,"data":"\n"}
+,{"stream_name":"stdout","time":78.839293985,"data":"User Stack (most recent call last):\n"}
+,{"stream_name":"stdout","time":78.839297324,"data":"  (snipped, see stack below for prefix)\n"}
+,{"stream_name":"stdout","time":78.839300488,"data":"  File \"/tmp/iecnn_work/iecnn/scripts/train_baseline.py\", line 234, in _train_objective\n"}
+,{"stream_name":"stdout","time":78.839303875,"data":"    logits = model(ids, valid)[:, window - 1 :, :]\n"}
+,{"stream_name":"stdout","time":78.839307044,"data":"  File \"/tmp/iecnn_work/iecnn/src/iecnn/baseline.py\", line 108, in forward\n"}
+,{"stream_name":"stdout","time":78.839310265,"data":"    if bool(all_masked.any()):\n"}
+,{"stream_name":"stdout","time":78.839313362,"data":"\n"}
+,{"stream_name":"stdout","time":78.839316219,"data":"For C++ stack trace, run with TORCHDYNAMO_EXTENDED_DEBUG_CPP=1\n"}
+,{"stream_name":"stdout","time":78.839334608,"data":"For more information about this error, see: https://pytorch.org/docs/main/generated/exportdb/index.html#constrain-as-size-example\n"}
+,{"stream_name":"stdout","time":78.839340877,"data":"\n"}
+,{"stream_name":"stdout","time":78.839344052,"data":"from user code:\n"}
+,{"stream_name":"stdout","time":78.839347114,"data":"   File \"/tmp/iecnn_work/iecnn/scripts/train_baseline.py\", line 234, in _train_objective\n"}
+,{"stream_name":"stdout","time":78.839350688,"data":"    logits = model(ids, valid)[:, window - 1 :, :]\n"}
+,{"stream_name":"stdout","time":78.839353805,"data":"  File \"/tmp/iecnn_work/iecnn/src/iecnn/baseline.py\", line 108, in forward\n"}
+,{"stream_name":"stdout","time":78.839357054,"data":"    if bool(all_masked.any()):\n"}
+,{"stream_name":"stdout","time":78.839360045,"data":"\n"}
+,{"stream_name":"stdout","time":78.839363424,"data":"Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS=\"+dynamo\"\n"}
+,{"stream_name":"stdout","time":78.839367168,"data":"); using eager\n"}
+,{"stream_name":"stderr","time":78.842405993,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.\n"}
+,{"stream_name":"stderr","time":78.842439061,"data":"  src_key_padding_mask = F._canonical_mask(\n"}
+,{"stream_name":"stdout","time":78.887851921,"data":"step 1/3 loss 7.7588 0.0482s/step 20.8steps/s device cpu params 1300\n"}
+,{"stream_name":"stdout","time":78.893072193,"data":"step 2/3 loss 7.3919 0.0267s/step 37.5steps/s device cpu params 1300\n"}
+,{"stream_name":"stdout","time":78.898058669,"data":"step 3/3 loss 8.7244 0.0195s/step 51.4steps/s device cpu params 1300\n"}
+,{"stream_name":"stdout","time":78.900396007,"data":"eval step 3: bpb 11.3213 bits/token 11.3213 acc 0.000 blocks 2 spot_nll [6.804, 8.89]\n"}
+,{"stream_name":"stdout","time":78.908087696,"data":"=== baseline samples (1 completions) -\u003e /tmp/compile_smoke__7p522ml/baseline_compile_fullgraph.samples.json ===\n"}
+,{"stream_name":"stdout","time":78.908111248,"data":"PROMPT 'hi' temp=0.0 tokens=2 bytes=2\n"}
+,{"stream_name":"stdout","time":78.908115007,"data":"hi__\n"}
+,{"stream_name":"stdout","time":78.908117907,"data":"---\n"}
+,{"stream_name":"stdout","time":78.908301843,"data":"saved /tmp/compile_smoke__7p522ml/baseline_compile_fullgraph.pt, /tmp/compile_smoke__7p522ml/baseline_compile_fullgraph.best.pt, /tmp/compile_smoke__7p522ml/baseline_compile_fullgraph.metrics.json (best bpb 11.3213)\n"}
+,{"stream_name":"stdout","time":79.833997162,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":79.834030177,"data":"CASE_RC baseline_compile_fullgraph 0\n"}
+,{"stream_name":"stdout","time":79.834202252,"data":"CASE_METRICS baseline_compile_fullgraph bpb 11.321269125482743 compile False compile_requested True compile_mode  compile_fullgraph True compile_warmup_sec 0.0 steps 3\n"}
+,{"stream_name":"stdout","time":79.834709479,"data":"COMPILE_SMOKE_DONE 0 0\n"}
+,{"stream_name":"stderr","time":82.759455438,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":82.759502325,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":83.090175647,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":83.090202035,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":83.948049452,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":85.267297439,"data":"[NbConvertApp] Writing 488625 bytes to __results__.html\n"}
+]

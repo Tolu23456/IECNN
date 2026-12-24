@@ -284,6 +284,12 @@ def train(args: argparse.Namespace) -> None:
     compile_requested = bool(tr.get("compile", False)) or bool(
         getattr(args, "compile", False)
     )
+    compile_mode = str(
+        tr.get("compile_mode", "") or getattr(args, "compile_mode", "") or ""
+    )
+    compile_fullgraph = bool(tr.get("compile_fullgraph", False)) or bool(
+        getattr(args, "compile_fullgraph", False)
+    )
     steps = args.steps if args.steps is not None else int(tr.get("steps", 100))
     batch_size = args.batch_size if args.batch_size is not None else int(tr.get("batch_size", 8))
     lr = args.lr if args.lr is not None else float(tr.get("lr", 1e-3))
@@ -329,7 +335,12 @@ def train(args: argparse.Namespace) -> None:
         print(f"torch.compile unsupported on device {device}; using eager", flush=True)
     if compile_model:
         try:
-            train_objective = torch.compile(_train_objective, dynamic=False)
+            compile_kwargs: dict[str, Any] = {"dynamic": False}
+            if compile_mode:
+                compile_kwargs["mode"] = compile_mode
+            if compile_fullgraph:
+                compile_kwargs["fullgraph"] = True
+            train_objective = torch.compile(_train_objective, **compile_kwargs)
             t_comp = time.time()
             # Compile forward+backward once without changing weights/RNG so
             # compilation time is reported separately from training time.
@@ -348,7 +359,8 @@ def train(args: argparse.Namespace) -> None:
             synchronize(device)
             compile_warmup_sec = time.time() - t_comp
             print(
-                f"torch.compile enabled (dynamic=False) warmup "
+                f"torch.compile enabled (dynamic=False mode={compile_mode or 'default'} "
+                f"fullgraph={compile_fullgraph}) warmup "
                 f"{compile_warmup_sec:.2f}s",
                 flush=True,
             )
@@ -477,6 +489,8 @@ def train(args: argparse.Namespace) -> None:
             "eval_every": eval_every, "eval_blocks": eval_blocks,
             "compile": compile_model,
             "compile_requested": compile_requested,
+            "compile_mode": compile_mode,
+            "compile_fullgraph": compile_fullgraph,
             "compile_warmup_sec": compile_warmup_sec,
         },
         "vocab_size": ubm.vocab_size,
@@ -518,6 +532,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="wall-clock training cap; stops early and saves best weights")
     p.add_argument("--compile", action="store_true", default=False,
                    help="wrap the model+loss training objective in torch.compile")
+    p.add_argument("--compile-mode", default="",
+                   help="optional torch.compile mode (default/reduce-overhead/max-autotune)")
+    p.add_argument("--compile-fullgraph", action="store_true", default=False,
+                   help="require torch.compile fullgraph capture (no graph breaks)")
     p.add_argument("--prompt", action="append", default=None,
                    help="prompt text for post-training samples (repeatable; overrides config)")
     p.add_argument("--max-new-tokens", type=int, default=None)
