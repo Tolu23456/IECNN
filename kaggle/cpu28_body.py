@@ -6,11 +6,12 @@ rc = run([sys.executable, "-m", "pytest", "-q"], check=False)
 print("PYTEST_RC", rc, flush=True)
 
 diag = r'''
-import torch
-from tests.test_ets_settlement import TestEraseThenSettle as T
-import sys
+import importlib.util, sys, torch
 sys.path.insert(0, "src")
-from iecnn.torch_model import IECNN, IECNNConfig
+spec = importlib.util.spec_from_file_location("ets_tests", "tests/test_ets_settlement.py")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+T = mod.TestEraseThenSettle
 t = T()
 ids, mask = t._fixture()
 eps = 1e-12

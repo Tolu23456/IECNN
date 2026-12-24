@@ -163,13 +163,13 @@ class TestEraseThenSettle(unittest.TestCase):
             self.assertAlmostEqual(float(k), 0.371875, places=6)
             self.assertAlmostEqual(float(1.0 - d), 0.9, places=6)  # overlap O
         # m=p split claims: d=0 but k>0 (ETS cannot see claim spread).
-        q2 = torch.tensor([[0.5, 0.5, 0.0, 0.0], [0.5, 0.5, 0.0, 0.0]])
+        q2 = torch.tensor([[0.8, 0.1, 0.1, 0.0], [0.2, 0.5, 0.3, 0.0]])
         w2 = torch.tensor([0.5, 0.5])
         m2 = (w2.unsqueeze(-1) * q2).sum(dim=0)
         k2 = (w2 * (1.0 - torch.minimum(q2, m2).sum(dim=-1))).sum()
-        p2 = m2.clone()  # m=p degenerate: d=0 yet k>0
-        self.assertAlmostEqual(float(1.0 - torch.minimum(p2, m2).sum()), 0.0, places=6)
-        self.assertAlmostEqual(float(k2), 0.5, places=6)
+        self.assertTrue(torch.allclose(m2, p, atol=1e-6))
+        self.assertAlmostEqual(float(1.0 - torch.minimum(p, m2).sum()), 0.0, places=6)
+        self.assertAlmostEqual(float(k2), 0.3, places=6)
 
     def test_learned_eta_gradient_and_param_delta(self):
         """Learned global eta adds +1 param and receives finite nonzero grad."""

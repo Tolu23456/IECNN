@@ -1,0 +1,88 @@
+[{"stream_name":"stderr","time":1.3180565770000001,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.31812705,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":7.723754243,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":7.723792822,"data":"\n"}
+,{"stream_name":"stdout","time":7.723798618,"data":"+ /usr/bin/python3 -m pytest -q\n"}
+,{"stream_name":"stdout","time":18.852870666,"data":".F..F................................................................... [ 88%]\n"}
+,{"stream_name":"stdout","time":23.99301872,"data":".........                                                                [100%]\n"}
+,{"stream_name":"stdout","time":23.993052113,"data":"=================================== FAILURES ===================================\n"}
+,{"stream_name":"stdout","time":23.993061621,"data":"_______________ TestEraseThenSettle.test_claim_multiset_symmetry _______________\n"}
+,{"stream_name":"stdout","time":23.993082996,"data":"\n"}
+,{"stream_name":"stdout","time":23.993103534,"data":"self = \u003ctest_ets_settlement.TestEraseThenSettle testMethod=test_claim_multiset_symmetry\u003e\n"}
+,{"stream_name":"stdout","time":23.99310963,"data":"\n"}
+,{"stream_name":"stdout","time":23.993199865,"data":"    def test_claim_multiset_symmetry(self):\n"}
+,{"stream_name":"stdout","time":23.993206823,"data":"        \"\"\"d=1-O(p,m), m and k are order-independent across claim permutations.\"\"\"\n"}
+,{"stream_name":"stdout","time":23.993212454000002,"data":"        eps = 1e-12\n"}
+,{"stream_name":"stdout","time":23.993227368,"data":"        p = torch.tensor([0.5, 0.3, 0.2, 0.0])\n"}
+,{"stream_name":"stdout","time":23.993232817,"data":"        claims = torch.tensor([\n"}
+,{"stream_name":"stdout","time":23.993237188,"data":"            [0.8, 0.1, 0.1, 0.0],\n"}
+,{"stream_name":"stdout","time":23.993240195,"data":"            [0.2, 0.7, 0.1, 0.0],\n"}
+,{"stream_name":"stdout","time":23.993243118,"data":"            [0.1, 0.1, 0.8, 0.0],\n"}
+,{"stream_name":"stdout","time":23.993256653,"data":"        ])\n"}
+,{"stream_name":"stdout","time":23.99326159,"data":"        w = torch.tensor([0.3, 0.4, 0.1])\n"}
+,{"stream_name":"stdout","time":23.99326607,"data":"        for perm in ((0, 1, 2), (2, 0, 1), (1, 2, 0)):\n"}
+,{"stream_name":"stdout","time":23.993284115,"data":"            q, cw = claims[list(perm)], w[list(perm)]\n"}
+,{"stream_name":"stdout","time":23.993289291,"data":"            W = cw.sum()\n"}
+,{"stream_name":"stdout","time":23.993293584,"data":"            m = (cw.unsqueeze(-1) * q).sum(dim=0) / W.clamp(min=eps)\n"}
+,{"stream_name":"stdout","time":23.993309603,"data":"            k = (cw * (1.0 - torch.minimum(q, m).sum(dim=-1))).sum() / W.clamp(min=eps)\n"}
+,{"stream_name":"stdout","time":23.993314764,"data":"            d = 1.0 - torch.minimum(p, m).sum()\n"}
+,{"stream_name":"stdout","time":23.993319391,"data":"            self.assertAlmostEqual(float(m.sum()), 1.0, places=6)\n"}
+,{"stream_name":"stdout","time":23.993337951,"data":"            self.assertAlmostEqual(float(k), 0.371875, places=6)\n"}
+,{"stream_name":"stdout","time":23.993341238,"data":"            self.assertAlmostEqual(float(1.0 - d), 0.9, places=6)  # overlap O\n"}
+,{"stream_name":"stdout","time":23.993344426,"data":"        # m=p split claims: d=0 but k\u003e0 (ETS cannot see claim spread).\n"}
+,{"stream_name":"stdout","time":23.993347763,"data":"        q2 = torch.tensor([[0.5, 0.5, 0.0, 0.0], [0.5, 0.5, 0.0, 0.0]])\n"}
+,{"stream_name":"stdout","time":23.993360793,"data":"        w2 = torch.tensor([0.5, 0.5])\n"}
+,{"stream_name":"stdout","time":23.993382116,"data":"        m2 = (w2.unsqueeze(-1) * q2).sum(dim=0)\n"}
+,{"stream_name":"stdout","time":23.993397758,"data":"        k2 = (w2 * (1.0 - torch.minimum(q2, m2).sum(dim=-1))).sum()\n"}
+,{"stream_name":"stdout","time":23.993402983,"data":"        p2 = m2.clone()  # m=p degenerate: d=0 yet k\u003e0\n"}
+,{"stream_name":"stdout","time":23.993407845,"data":"        self.assertAlmostEqual(float(1.0 - torch.minimum(p2, m2).sum()), 0.0, places=6)\n"}
+,{"stream_name":"stdout","time":23.993412651,"data":"\u003e       self.assertAlmostEqual(float(k2), 0.5, places=6)\n"}
+,{"stream_name":"stdout","time":23.993429155,"data":"E       AssertionError: 0.0 != 0.5 within 6 places (0.5 difference)\n"}
+,{"stream_name":"stdout","time":23.993434191,"data":"\n"}
+,{"stream_name":"stdout","time":23.993447195999998,"data":"tests/test_ets_settlement.py:172: AssertionError\n"}
+,{"stream_name":"stdout","time":23.993624181,"data":"____________ TestEraseThenSettle.test_scalar_and_vector_closed_form ____________\n"}
+,{"stream_name":"stdout","time":23.99363218,"data":"\n"}
+,{"stream_name":"stdout","time":23.99363655,"data":"self = \u003ctest_ets_settlement.TestEraseThenSettle testMethod=test_scalar_and_vector_closed_form\u003e\n"}
+,{"stream_name":"stdout","time":23.993641353,"data":"\n"}
+,{"stream_name":"stdout","time":23.993755055,"data":"    def test_scalar_and_vector_closed_form(self):\n"}
+,{"stream_name":"stdout","time":23.993766041,"data":"        \"\"\"Hand-computed ETS/C2 settlement matches the model exactly.\"\"\"\n"}
+,{"stream_name":"stdout","time":23.993771313,"data":"        ids, mask = self._fixture()\n"}
+,{"stream_name":"stdout","time":23.993775761,"data":"        for mode in (\"scalar\", \"vector\"):\n"}
+,{"stream_name":"stdout","time":23.993781009,"data":"            for eta in (0.0, 0.25, 0.5, 1.0):\n"}
+,{"stream_name":"stdout","time":23.99378531,"data":"                m = self._model(ets_mode=mode, ets_eta_init=eta)\n"}
+,{"stream_name":"stdout","time":23.993806504,"data":"                out = m(ids, mask)\n"}
+,{"stream_name":"stdout","time":23.993811583,"data":"                p, u, c = self._round1_expected(out, eta, mode)\n"}
+,{"stream_name":"stdout","time":23.993816426,"data":"\u003e               self.assertTrue(torch.allclose(out[\"final_beliefs\"], p, atol=1e-6),\n"}
+,{"stream_name":"stdout","time":23.993821733,"data":"                                (mode, eta))\n"}
+,{"stream_name":"stdout","time":23.993826843,"data":"E               AssertionError: False is not true : ('scalar', 0.0)\n"}
+,{"stream_name":"stdout","time":23.993831753,"data":"\n"}
+,{"stream_name":"stdout","time":23.993836122,"data":"tests/test_ets_settlement.py:120: AssertionError\n"}
+,{"stream_name":"stdout","time":23.993936056,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":23.993942314999998,"data":"tests/test_torch_model.py::TestTorchModel::test_chain_recurrent_joint_readout_and_decode\n"}
+,{"stream_name":"stdout","time":23.99395642,"data":"  /tmp/iecnn_work/iecnn/tests/test_torch_model.py:257: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stdout","time":23.993961964,"data":"  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stdout","time":23.993966969,"data":"    self.assertAlmostEqual(float(torch.logsumexp(logp_all, dim=0)), 0.0, places=4)\n"}
+,{"stream_name":"stdout","time":23.993971946,"data":"\n"}
+,{"stream_name":"stdout","time":23.993983878,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":23.994359776,"data":"=========================== short test summary info ============================\n"}
+,{"stream_name":"stdout","time":23.994369586,"data":"FAILED tests/test_ets_settlement.py::TestEraseThenSettle::test_claim_multiset_symmetry\n"}
+,{"stream_name":"stdout","time":23.994374723,"data":"FAILED tests/test_ets_settlement.py::TestEraseThenSettle::test_scalar_and_vector_closed_form\n"}
+,{"stream_name":"stdout","time":23.994603441,"data":"2 failed, 79 passed, 1 warning in 13.49s\n"}
+,{"stream_name":"stdout","time":25.703714757,"data":"[exit 1]\n"}
+,{"stream_name":"stdout","time":25.703750945,"data":"PYTEST_RC 1\n"}
+,{"stream_name":"stdout","time":25.703864975,"data":"\n"}
+,{"stream_name":"stdout","time":25.703872344,"data":"+ /usr/bin/python3 scripts/ets_diag.py\n"}
+,{"stream_name":"stderr","time":27.531048801,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":27.531094543000002,"data":"  File \"/tmp/iecnn_work/iecnn/scripts/ets_diag.py\", line 3, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":27.531102366,"data":"    from tests.test_ets_settlement import TestEraseThenSettle as T\n"}
+,{"stream_name":"stderr","time":27.531107243,"data":"ModuleNotFoundError: No module named 'tests.test_ets_settlement'\n"}
+,{"stream_name":"stdout","time":27.946547958,"data":"[exit 1]\n"}
+,{"stream_name":"stdout","time":27.946582666,"data":"ETS_DIAG_RC 1\n"}
+,{"stream_name":"stdout","time":27.946588605,"data":"CPU28_DONE\n"}
+,{"stream_name":"stderr","time":31.413859995,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":31.413897051,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":31.786284438,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":31.786316986,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":32.891999335,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":34.449862287,"data":"[NbConvertApp] Writing 499206 bytes to __results__.html\n"}
+]

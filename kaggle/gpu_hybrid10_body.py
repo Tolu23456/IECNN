@@ -278,22 +278,6 @@ for label, seed in baseline_runs:
         "reduce-overhead",
     ], check=True)
     TIMING[label] = time.time() - t_run
-    if model_ov.get("ets_mode", "none") != "none":
-        import torch as _torch
-        _ckpt = _torch.load(out, map_location="cpu", weights_only=False)
-        _m = IECNN(IECNNConfig(vocab_size=V, **cfg_dict))
-        _m.load_state_dict(_ckpt["state_dict"])
-        _g = _torch.Generator().manual_seed(seed + 100)
-        _ids = _torch.randint(1, V, (8, 12), generator=_g)
-        _mask = _torch.ones((8, 12))
-        with _torch.no_grad():
-            _o = _m(_ids, _mask)
-        _hs = _o["histories"]
-        _act = [
-            (((h["resistance"] > 0) & (h.get("ets_d", 0) > 0)).float().mean().item())
-            for h in _hs if "ets_d" in h
-        ]
-        print(f"ets_activity {label} per_round {_act}", flush=True)
     rec = json.load(open(out[:-3] + ".metrics.json"))
     results[label] = rec
     variant_meta[label] = {"kind": "baseline", "seed": seed, "params": bparams}
@@ -326,6 +310,22 @@ for name, seed, (model_ov, loss_ov), train_ov in ie_runs:
         "--max-seconds", f"{cap:.1f}",
     ], check=True)
     TIMING[label] = time.time() - t_run
+    if model_ov.get("ets_mode", "none") != "none":
+        import torch as _torch
+        _ckpt = _torch.load(out, map_location="cpu", weights_only=False)
+        _m = IECNN(IECNNConfig(vocab_size=V, **cfg_dict))
+        _m.load_state_dict(_ckpt["state_dict"])
+        _g = _torch.Generator().manual_seed(seed + 100)
+        _ids = _torch.randint(1, V, (8, 12), generator=_g)
+        _mask = _torch.ones((8, 12))
+        with _torch.no_grad():
+            _o = _m(_ids, _mask)
+        _hs = _o["histories"]
+        _act = [
+            (((h["resistance"] > 0) & (h.get("ets_d", 0) > 0)).float().mean().item())
+            for h in _hs if "ets_d" in h
+        ]
+        print(f"ets_activity {label} per_round {_act}", flush=True)
     rec = json.load(open(out[:-3] + ".metrics.json"))
     results[label] = rec
     variant_meta[label] = {
