@@ -77,16 +77,16 @@ silently rewritten; corrections are recorded as later entries.
 
 | Field | Value |
 |---|---|
-| Current iteration | **008 running (GPU4 queued)** |
-| Next iteration | 009 |
+| Current iteration | **009 complete** |
+| Next iteration | 010 |
 | Target span | 001 → 1000 |
-| Best unconstrained hybrid at matched budget (equal steps) | `m103_claim0` 3-seed mean 2.9530 bpb (sd 0.0256; baseline 2.9878) — equal-compute FAILS (baseline 2.5135 at equal wall clock) |
+| Best unconstrained hybrid at matched budget (equal steps) | `m103_claim0` 3-seed mean 2.9530 bpb (sd 0.0256; baseline 2.9878); mechanism-preserving `m103_claim15` 2.9610 (sd 0.0266) — equal-compute FAILS (GPU4 equal-clock baseline 2.5902 vs 2.9256 best seed0) |
 | Best hybrid (over-budget, excluded) | `h_e36_H40_2L104_noscan` 2.9593 bpb (64,363 params, +47 over budget) — diagnostic only |
 | Best strict G4 reference | `z_base_prefix_step` 3.2123 bpb, 62,834 params, 5k seed 0 |
 | Matched baseline anchor | 2.9718 bpb (5k seed 0; 3-seed mean 2.9878) |
 | Protected `main` | `b7d4f02` / tag `g4-stable` — untouched |
 | Latest CPU torch validation | `hybrid-cpu8`: 70 passed, 3 warnings (`results/hybrid_cpu8/`) |
-| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu4` running (T4; efficiency parity, claim-0.15 3-seed, max_rounds probes, re-timed equal-clock baseline) |
+| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu4` complete (T4, 1,491.1 s; exact parity, ~1.5x speedup, claim-0.15 3-seed, rounds probes, equal-clock gap 0.335; `results/hybrid_gpu4/`) |
 
 ---
 
@@ -553,3 +553,86 @@ silently rewritten; corrections are recorded as later entries.
   3-seed mean, compare `max_rounds=1/2` against re-timed equal-clock baseline,
   and record iteration 009. Unconstrained experiment-branch evidence only; no
   G4 claim and no change to protected `main`.
+
+
+### Iteration 009 — GPU4 results: exact semantic parity, ~1.5x speedup, claim-0.15 3-seed and equal-compute failure persists
+- **Date:** 2026-12-24 11:20 UTC
+- **Type:** GPU experiment results + analysis (unconstrained experiment branch; no model-law change)
+- **Status:** complete
+- **Hypothesis / purpose:** verify the iteration-008 implementation
+  optimisations preserve outputs/gradients exactly, measure throughput gain,
+  confirm claim-0.15 across seeds 0/1/2, test round-reduced compute probes,
+  and re-time the equal-wall-clock baseline on the optimised code.
+- **Change:** none to model equations; pulled kernel
+  `voidmaster000/iecnn-v0-hybrid-gpu4` (id 154621294) into
+  `results/hybrid_gpu4/` (summary, per-run metrics/samples, manifest, UBM,
+  log).
+- **Evidence:** T4, 5,000 steps, batch 32, 256 eval blocks, same enwik8
+  200 KB train-only UBM (vocab 543, fingerprint
+  `20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229`),
+  10 MB train / 500 KB val slices, test never read; manifest train/val
+  hashes match GPU1–GPU3; total kernel **1,491.1 s** (24.9 min); all 7 IE
+  runs completed 5,000 steps; zero tracebacks. In-kernel prevalidation:
+  `m103_*` 64,217, `_r2` 64,145, `_r1` 64,109, baseline d38/h2/L2/ff200
+  64,316, all `<= 64,316`; seeds confirmed in model/train records.
+
+  **Semantics parity under optimised code (seed 0):**
+
+  | Variant | GPU4 bpb | prior GPU2/3 bpb | Δ | train s (GPU4) | prior train s | speedup |
+  |---|---:|---:|---:|---:|---:|---:|
+  | `m103_claim0` | 2.92559 | 2.9256 | -0.00001 | 170.2 | 268.4 | 1.58× |
+  | `m103_base` | 2.97785 | 2.9778 | +0.00005 | 174.4 | 265.0 | 1.52× |
+  | `m103_claim15` | 2.93237 | 2.9324 | -0.00004 | 171.8 | 251.4 | 1.46× |
+
+  Parity to 4 decimals confirms the focus-math skip and write-mask fast path
+  are exact. Full-round hybrid step rate rose from ~18–19 to ~29.1–29.4
+  steps/s; full-round mean training time 171.5 s (still ~4.3× the old
+  ~39.8 s 5k baseline anchor; GPU4 equal-clock baseline 136.45 steps/s).
+
+  **Claim-0.15 3-seed confirmation (seeds 0/1/2, model+train+generation seed):**
+  `[2.9324, 2.9848, 2.9657]`, mean **2.9610 ± 0.0266**; paired Δ vs baseline
+  seeds `[2.9718, 2.9311, 3.0605]`: `[-0.0394, +0.0537, -0.0948]` → 2/3 wins,
+  mean Δ **-0.0268** vs baseline mean 2.9878. Unlike `m103_claim0`
+  (mean 2.9530, settle 0.043–0.115, unary 4.88–5.01), claim-0.15 keeps
+  settlement active (0.994–1.000, rounds 3.82–3.89, unary 4.325–4.362,
+  claims/dot 14.34–15.32, entropy 4.00–4.10). It is a mechanism-preserving
+  equal-step candidate, though mean is +0.0080 worse than claim0 and only
+  2/3 seeds beat baseline; still modest/noisy, not a robust win.
+
+  **Round-reduction probes (seed 0, claim 0.15):**
+  - `m103_claim15_r2` (max_rounds=2, 64,145): **2.9329 bpb**, unary 4.3422,
+    settle **0.000**, rounds 2.0, claims/dot 8.0, **118.7 s** (42.1 steps/s;
+    ~31% faster than full claim15, +0.0005 bpb at different init stream).
+  - `m103_claim15_r1` (max_rounds=1, 64,109): **3.0173 bpb**, unary 4.3345,
+    settle **0.000**, rounds 1.0, claims/dot 4.0, **91.7 s** (54.5 steps/s;
+    ~47% faster, +0.0849 bpb).
+  - With `stable_rounds=2`, settlement/freezing is structurally impossible in
+    ≤2 rounds (round 1 delta=1 > change threshold; round 2 streak reaches 1
+    < 2). Thus r2 matches full-round bpb while disabling settlement
+    entirely, suggesting settlement/freezing contributes little to bpb at
+    this budget (seed 0, different init stream); mechanism contribution
+    remains unproven.
+
+  **Equal-compute still decisively lost:** re-timed equal-wall-clock baseline
+  (budget = mean of all 7 GPU4 hybrid training times = **152.5 s**) trained
+  **20,814 steps** at 136.45 steps/s to **2.5902 bpb** (acc 0.349).
+  - Best seed-0 `m103_claim0`: 2.9256 in 170.2 s → **+0.3354 bpb** worse
+    than equal-clock baseline (and 1.116× the time).
+  - `m103_claim15`: 2.9324 in 171.8 s → **+0.3421** (1.126× time).
+  - `m103_base`: 2.9778 in 174.4 s → **+0.3876** (1.144× time).
+  - `m103_claim15_r2`: 2.9329 in 118.7 s → **+0.3427** vs the longer
+    152.5 s baseline (and worse at its own 118.7 s equal time, where
+    baseline was ~2.61 by eval curve); `m103_claim15_r1`: 3.0173 in 91.7 s →
+    **+0.4271** (baseline ~2.67 at 91.7 s). Throughput gap narrowed from
+    ~7–8× to ~4.7× full-round / ~3.2× r2 / ~2.5× r1, but equal-compute
+    remains out of reach.
+- **Verdict / next:** optimisations are exact and worthwhile, claim-0.15 is
+  the best settlement-preserving equal-step variant (2.9610 vs 2.9878, 2/3
+  seeds), but equal-compute loses by >0.33 bpb, settlement/freezing is not
+  shown to contribute (r2 equal bpb with zero settlement), and no success
+  criterion is met. G4 not passed; unconstrained experiment-branch evidence
+  only. Iteration 010: (a) test `max_rounds=2, stable_rounds=1, claim=0.15`
+  to restore round-2 freezing while keeping ~31% compute saving, (b) run
+  further exact throughput optimisations (tail-position attention logits,
+  cached masks) with CPU/pytest + GPU parity, and (c) add a claim-0.15
+  ablation/seed check against equal-clock baseline.

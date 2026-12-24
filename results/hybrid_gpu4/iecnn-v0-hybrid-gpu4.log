@@ -1,0 +1,1555 @@
+[{"stream_name":"stderr","time":1.044185042,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.04423662,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":9.589467672,"data":"torch 2.11.0+cu130 cuda True Tesla T4\n"}
+,{"stream_name":"stdout","time":9.594602516,"data":"device: Tesla T4 torch 2.11.0+cu130\n"}
+,{"stream_name":"stdout","time":9.84054834,"data":"raw enwik8: /kaggle/input/datasets/nightfury1103/enwik8/enwik8 100000000\n"}
+,{"stream_name":"stdout","time":9.840574814,"data":"\n"}
+,{"stream_name":"stdout","time":9.840581662,"data":"+ /usr/bin/python3 scripts/prepare_enwik8.py --input /kaggle/input/datasets/nightfury1103/enwik8/enwik8 --out-dir /tmp/iecnn_work/enwik8_gpu_hybrid4 --ubm-train-bytes 200000 --max-compounds 32 --max-len 6 --min-occ 3 --mu 2.0\n"}
+,{"stream_name":"stdout","time":10.837517884,"data":"training UBM on 200000 training bytes ...\n"}
+,{"stream_name":"stdout","time":36.727855347,"data":"wrote splits + manifest to /tmp/iecnn_work/enwik8_gpu_hybrid4\n"}
+,{"stream_name":"stdout","time":36.769279961,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":36.889676843,"data":"vocab 543; IECNN params 64328; matched baseline d=38 h=2 L=2 ff=200 params 64316\n"}
+,{"stream_name":"stdout","time":37.223048045,"data":"accelerator_matmul_probe_sec 0.1148\n"}
+,{"stream_name":"stdout","time":37.281688234,"data":"prevalidated m103_claim0 seed 0: 64217 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":37.285049906,"data":"prevalidated m103_base seed 0: 64217 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":37.288349315,"data":"prevalidated m103_claim15 seed 0: 64217 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":37.291554181,"data":"prevalidated m103_claim15 seed 1: 64217 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":37.294828402,"data":"prevalidated m103_claim15 seed 2: 64217 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":37.298122769,"data":"prevalidated m103_claim15_r2 seed 0: 64145 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":37.301288708,"data":"prevalidated m103_claim15_r1 seed 0: 64109 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":37.301768594,"data":"prevalidated equal-clock baseline: d38/h2/L2/ff200\n"}
+,{"stream_name":"stdout","time":37.305179808,"data":"variant m103_claim0_s0: 64217 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":37.305351818,"data":"\n"}
+,{"stream_name":"stdout","time":37.305363005,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/enwik8_gpu_hybrid4/configs/diag_m103_claim0_s0.json --ubm /tmp/iecnn_work/enwik8_gpu_hybrid4/ubm.json --train /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_train.bin --val /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_val.bin --out /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim0_s0.pt --device cuda --steps 5000 --batch-size 32 --seed 0 --max-seconds 450.0\n"}
+,{"stream_name":"stdout","time":70.841051991,"data":"step 1/5000 loss 8.2403 (block 8.0457 claim 6.3580 conf 0.2351 bid 0.1379 cost 12.00) 1.3713s/step 0.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":77.461068425,"data":"step 200/5000 loss 3.9153 (block 3.7367 claim 5.0530 conf 0.0276 bid 0.0656 cost 16.00) 0.0400s/step 25.0steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":84.1590996,"data":"step 400/5000 loss 3.9890 (block 3.8075 claim 4.7398 conf 0.0220 bid 0.0855 cost 16.00) 0.0367s/step 27.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":87.647169115,"data":"eval step 500: bpb 3.6722 unary_bpb 4.9772 bits/token 4.9488 acc 0.074 settle 0.012 blocks 256 spot_nll [3.431, 3.502, 3.359, 3.429] unary_nll [4.599, 4.659, 4.614, 4.725]\n"}
+,{"stream_name":"stdout","time":90.963695641,"data":"step 600/5000 loss 3.5668 (block 3.3874 claim 4.7101 conf 0.0154 bid 0.0816 cost 16.00) 0.0358s/step 27.9steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":97.561800533,"data":"step 800/5000 loss 3.2988 (block 3.1195 claim 4.7493 conf 0.0144 bid 0.0822 cost 16.00) 0.0351s/step 28.5steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":104.342572648,"data":"step 1000/5000 loss 3.2041 (block 3.0231 claim 4.5123 conf 0.0115 bid 0.0939 cost 16.00) 0.0349s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":104.529826134,"data":"eval step 1000: bpb 3.3683 unary_bpb 4.8343 bits/token 4.5393 acc 0.089 settle 0.274 blocks 256 spot_nll [3.172, 3.179, 3.175, 3.059] unary_nll [4.463, 4.501, 4.482, 4.618]\n"}
+,{"stream_name":"stdout","time":111.23714268,"data":"step 1200/5000 loss 3.2368 (block 3.0572 claim 4.7003 conf 0.0126 bid 0.0854 cost 16.00) 0.0348s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":117.978661915,"data":"step 1400/5000 loss 3.2729 (block 3.0915 claim 4.6403 conf 0.0158 bid 0.0911 cost 16.00) 0.0346s/step 28.9steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":121.498638498,"data":"eval step 1500: bpb 3.2218 unary_bpb 4.8568 bits/token 4.3418 acc 0.082 settle 0.152 blocks 256 spot_nll [2.998, 3.069, 3.006, 2.964] unary_nll [4.466, 4.535, 4.52, 4.627]\n"}
+,{"stream_name":"stdout","time":124.899709592,"data":"step 1600/5000 loss 3.0523 (block 2.8692 claim 4.4984 conf 0.0141 bid 0.1013 cost 16.00) 0.0346s/step 28.9steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":131.531244537,"data":"step 1800/5000 loss 3.2904 (block 3.1102 claim 4.6462 conf 0.0123 bid 0.0886 cost 16.00) 0.0345s/step 29.0steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":138.198539278,"data":"step 2000/5000 loss 3.4220 (block 3.2418 claim 4.6763 conf 0.0130 bid 0.0884 cost 16.00) 0.0344s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":138.379978785,"data":"eval step 2000: bpb 3.1724 unary_bpb 4.8756 bits/token 4.2753 acc 0.108 settle 0.164 blocks 256 spot_nll [2.908, 3.063, 2.934, 2.949] unary_nll [4.501, 4.541, 4.529, 4.647]\n"}
+,{"stream_name":"stdout","time":145.067040591,"data":"step 2200/5000 loss 2.9997 (block 2.8179 claim 4.5354 conf 0.0118 bid 0.0970 cost 16.00) 0.0344s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":151.671369591,"data":"step 2400/5000 loss 2.9973 (block 2.8169 claim 4.6135 conf 0.0118 bid 0.0902 cost 16.00) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":155.183357856,"data":"eval step 2500: bpb 3.0558 unary_bpb 4.8712 bits/token 4.1181 acc 0.104 settle 0.029 blocks 256 spot_nll [2.813, 2.94, 2.851, 2.813] unary_nll [4.458, 4.559, 4.543, 4.641]\n"}
+,{"stream_name":"stdout","time":158.512300329,"data":"step 2600/5000 loss 2.8554 (block 2.6742 claim 4.5977 conf 0.0125 bid 0.0933 cost 16.00) 0.0342s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":165.155650961,"data":"step 2800/5000 loss 3.1417 (block 2.9618 claim 4.6165 conf 0.0102 bid 0.0897 cost 16.00) 0.0342s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":171.824294157,"data":"step 3000/5000 loss 2.7503 (block 2.5695 claim 4.5631 conf 0.0104 bid 0.0934 cost 16.00) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":172.018867113,"data":"eval step 3000: bpb 3.0398 unary_bpb 4.8687 bits/token 4.0966 acc 0.120 settle 0.125 blocks 256 spot_nll [2.771, 2.987, 2.783, 2.817] unary_nll [4.484, 4.539, 4.54, 4.629]\n"}
+,{"stream_name":"stdout","time":178.753464068,"data":"step 3200/5000 loss 3.1562 (block 2.9762 claim 4.6777 conf 0.0118 bid 0.0879 cost 16.00) 0.0342s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":185.5040237,"data":"step 3400/5000 loss 3.2424 (block 3.0625 claim 4.6812 conf 0.0118 bid 0.0878 cost 16.00) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":188.996457419,"data":"eval step 3500: bpb 2.9673 unary_bpb 4.8771 bits/token 3.9989 acc 0.113 settle 0.116 blocks 256 spot_nll [2.739, 2.896, 2.692, 2.761] unary_nll [4.501, 4.54, 4.548, 4.635]\n"}
+,{"stream_name":"stdout","time":192.370924136,"data":"step 3600/5000 loss 2.8993 (block 2.7197 claim 4.6245 conf 0.0098 bid 0.0881 cost 16.00) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":198.952571567,"data":"step 3800/5000 loss 2.5044 (block 2.3223 claim 4.6054 conf 0.0138 bid 0.0963 cost 16.00) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":205.568270068,"data":"step 4000/5000 loss 2.6445 (block 2.4641 claim 4.6668 conf 0.0119 bid 0.0902 cost 16.00) 0.0340s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":205.749474516,"data":"eval step 4000: bpb 2.9421 unary_bpb 4.9230 bits/token 3.9649 acc 0.122 settle 0.096 blocks 256 spot_nll [2.692, 2.889, 2.679, 2.733] unary_nll [4.519, 4.609, 4.59, 4.677]\n"}
+,{"stream_name":"stdout","time":212.466670065,"data":"step 4200/5000 loss 3.0940 (block 2.9132 claim 4.6075 conf 0.0098 bid 0.0938 cost 16.00) 0.0340s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":219.13163003,"data":"step 4400/5000 loss 2.7446 (block 2.5637 claim 4.5931 conf 0.0102 bid 0.0944 cost 16.00) 0.0340s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":222.715492605,"data":"eval step 4500: bpb 2.9389 unary_bpb 4.9203 bits/token 3.9607 acc 0.131 settle 0.063 blocks 256 spot_nll [2.683, 2.843, 2.697, 2.758] unary_nll [4.532, 4.59, 4.584, 4.678]\n"}
+,{"stream_name":"stdout","time":226.151538518,"data":"step 4600/5000 loss 2.6137 (block 2.4326 claim 4.6146 conf 0.0120 bid 0.0936 cost 16.00) 0.0341s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":232.824258482,"data":"step 4800/5000 loss 2.9374 (block 2.7559 claim 4.5617 conf 0.0112 bid 0.0963 cost 16.00) 0.0340s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":239.45570786,"data":"step 5000/5000 loss 2.8022 (block 2.6198 claim 4.6610 conf 0.0156 bid 0.0960 cost 16.00) 0.0340s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":239.63546434,"data":"eval step 5000: bpb 2.9256 unary_bpb 4.8832 bits/token 3.9427 acc 0.135 settle 0.043 blocks 256 spot_nll [2.704, 2.833, 2.687, 2.707] unary_nll [4.499, 4.55, 4.541, 4.656]\n"}
+,{"stream_name":"stdout","time":240.857351895,"data":"=== iecnn samples (4 completions) -\u003e /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim0_s0.samples.json ===\n"}
+,{"stream_name":"stdout","time":240.857383208,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.0 tokens=64 bytes=73\n"}
+,{"stream_name":"stdout","time":240.857391855,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":240.857397034,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":240.85740246,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":240.857407322,"data":"    \u003ctitle\u003eAngusents\u003c/id\u003e\n"}
+,{"stream_name":"stdout","time":240.857412794,"data":"  \u003cp:Stptp:////damel/papph/paph/pta/pp\n"}
+,{"stream_name":"stdout","time":240.857417473,"data":"---\n"}
+,{"stream_name":"stdout","time":240.857421795,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.7 tokens=64 bytes=71\n"}
+,{"stream_name":"stdout","time":240.857444119,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":240.857447788,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":240.857450308,"data":"  \u003c/page\u003e\n"}
+,{"stream_name":"stdout","time":240.857452632,"data":"  \u003cpage soomen, groupt super, first bespicshight:\u003c/:///www.ho\n"}
+,{"stream_name":"stdout","time":240.85745513,"data":"---\n"}
+,{"stream_name":"stdout","time":240.857457388,"data":"PROMPT 'The history of the ' temp=0.0 tokens=64 bytes=75\n"}
+,{"stream_name":"stdout","time":240.85745986,"data":"The history of the sea most to proppled in proppled in proppled in proppled in proppled in pro\n"}
+,{"stream_name":"stdout","time":240.857462293,"data":"---\n"}
+,{"stream_name":"stdout","time":240.85746453,"data":"PROMPT 'The history of the ' temp=0.7 tokens=64 bytes=78\n"}
+,{"stream_name":"stdout","time":240.857466921,"data":"The history of the compent refim partur shought sear comels poctracte in mamer imphal wasent of d\n"}
+,{"stream_name":"stdout","time":240.857469425,"data":"---\n"}
+,{"stream_name":"stdout","time":240.857752329,"data":"saved /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim0_s0.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim0_s0.best.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim0_s0.metrics.json (best bpb 2.9256)\n"}
+,{"stream_name":"stdout","time":244.040316091,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":244.04545283,"data":"variant m103_base_s0: 64217 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":244.045466612,"data":"\n"}
+,{"stream_name":"stdout","time":244.045470534,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/enwik8_gpu_hybrid4/configs/diag_m103_base_s0.json --ubm /tmp/iecnn_work/enwik8_gpu_hybrid4/ubm.json --train /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_train.bin --val /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_val.bin --out /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_base_s0.pt --device cuda --steps 5000 --batch-size 32 --seed 0 --max-seconds 450.0\n"}
+,{"stream_name":"stdout","time":272.564322282,"data":"step 1/5000 loss 9.8298 (block 8.0457 claim 6.3580 conf 0.2351 bid 0.1379 cost 12.00) 0.7886s/step 1.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":279.39413909,"data":"step 200/5000 loss 4.9637 (block 3.7545 claim 4.0596 conf 0.0208 bid 0.1506 cost 16.00) 0.0381s/step 26.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":286.283985905,"data":"step 400/5000 loss 5.0901 (block 3.8461 claim 4.2115 conf 0.0233 bid 0.1400 cost 15.84) 0.0363s/step 27.6steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":289.933062157,"data":"eval step 500: bpb 3.7257 unary_bpb 4.4881 bits/token 5.0210 acc 0.066 settle 0.885 blocks 256 spot_nll [3.498, 3.529, 3.404, 3.49] unary_nll [4.109, 4.194, 4.172, 4.295]\n"}
+,{"stream_name":"stdout","time":293.408280932,"data":"step 600/5000 loss 4.7105 (block 3.4477 claim 4.2862 conf 0.0235 bid 0.1387 cost 15.88) 0.0361s/step 27.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":300.208283201,"data":"step 800/5000 loss 4.3723 (block 3.1382 claim 4.1794 conf 0.0223 bid 0.1409 cost 15.66) 0.0355s/step 28.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":307.059711047,"data":"step 1000/5000 loss 4.2597 (block 3.0824 claim 3.9815 conf 0.0171 bid 0.1567 cost 14.72) 0.0353s/step 28.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":307.252019548,"data":"eval step 1000: bpb 3.4643 unary_bpb 4.4321 bits/token 4.6687 acc 0.077 settle 0.994 blocks 256 spot_nll [3.309, 3.224, 3.237, 3.175] unary_nll [4.046, 4.139, 4.119, 4.257]\n"}
+,{"stream_name":"stdout","time":314.185082186,"data":"step 1200/5000 loss 4.3298 (block 3.1038 claim 4.1904 conf 0.0246 bid 0.1425 cost 14.50) 0.0353s/step 28.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":320.963609521,"data":"step 1400/5000 loss 4.3427 (block 3.1246 claim 4.0979 conf 0.0267 bid 0.1538 cost 15.75) 0.0351s/step 28.5steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":324.57876088,"data":"eval step 1500: bpb 3.2909 unary_bpb 4.3763 bits/token 4.4350 acc 0.076 settle 1.000 blocks 256 spot_nll [3.085, 3.124, 3.092, 2.995] unary_nll [3.962, 4.103, 4.087, 4.2]\n"}
+,{"stream_name":"stdout","time":327.960088795,"data":"step 1600/5000 loss 4.1672 (block 2.9979 claim 3.9133 conf 0.0237 bid 0.1705 cost 15.22) 0.0351s/step 28.5steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":334.827505193,"data":"step 1800/5000 loss 4.3788 (block 3.1632 claim 4.1049 conf 0.0243 bid 0.1521 cost 15.41) 0.0350s/step 28.5steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":341.748473274,"data":"step 2000/5000 loss 4.3999 (block 3.1864 claim 4.0982 conf 0.0208 bid 0.1523 cost 15.44) 0.0350s/step 28.6steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":341.938654593,"data":"eval step 2000: bpb 3.1998 unary_bpb 4.3619 bits/token 4.3122 acc 0.096 settle 0.993 blocks 256 spot_nll [2.976, 3.025, 2.933, 3.022] unary_nll [3.899, 4.072, 4.086, 4.242]\n"}
+,{"stream_name":"stdout","time":348.805180759,"data":"step 2200/5000 loss 4.0836 (block 2.9079 claim 3.9530 conf 0.0203 bid 0.1687 cost 14.97) 0.0350s/step 28.6steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":355.657321992,"data":"step 2400/5000 loss 4.0131 (block 2.8240 claim 4.0045 conf 0.0211 bid 0.1581 cost 15.22) 0.0350s/step 28.6steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":359.281715045,"data":"eval step 2500: bpb 3.1445 unary_bpb 4.3230 bits/token 4.2377 acc 0.100 settle 0.959 blocks 256 spot_nll [2.882, 2.996, 2.907, 2.964] unary_nll [3.864, 4.053, 4.032, 4.204]\n"}
+,{"stream_name":"stdout","time":362.730968565,"data":"step 2600/5000 loss 3.8365 (block 2.6569 claim 3.9955 conf 0.0220 bid 0.1613 cost 14.41) 0.0350s/step 28.6steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":369.551225184,"data":"step 2800/5000 loss 4.1265 (block 2.9216 claim 4.0541 conf 0.0217 bid 0.1554 cost 15.59) 0.0349s/step 28.6steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":376.371354309,"data":"step 3000/5000 loss 3.7677 (block 2.5917 claim 3.9320 conf 0.0175 bid 0.1619 cost 15.72) 0.0349s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":376.561193748,"data":"eval step 3000: bpb 3.1204 unary_bpb 4.3358 bits/token 4.2052 acc 0.093 settle 0.992 blocks 256 spot_nll [2.896, 3.037, 2.853, 2.874] unary_nll [3.87, 4.069, 4.047, 4.215]\n"}
+,{"stream_name":"stdout","time":383.492815704,"data":"step 3200/5000 loss 4.1103 (block 2.9283 claim 4.0012 conf 0.0206 bid 0.1584 cost 14.59) 0.0349s/step 28.6steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":390.271662458,"data":"step 3400/5000 loss 4.3510 (block 3.1394 claim 4.1288 conf 0.0282 bid 0.1595 cost 14.19) 0.0349s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":393.88038121,"data":"eval step 3500: bpb 3.0431 unary_bpb 4.3279 bits/token 4.1011 acc 0.111 settle 1.000 blocks 256 spot_nll [2.829, 2.911, 2.815, 2.816] unary_nll [3.877, 4.045, 4.057, 4.193]\n"}
+,{"stream_name":"stdout","time":397.292381052,"data":"step 3600/5000 loss 3.9526 (block 2.7683 claim 4.0182 conf 0.0173 bid 0.1552 cost 14.53) 0.0349s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":404.160145135,"data":"step 3800/5000 loss 3.5013 (block 2.3382 claim 3.8836 conf 0.0232 bid 0.1733 cost 15.28) 0.0348s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":411.051884681,"data":"step 4000/5000 loss 3.5921 (block 2.4444 claim 3.8189 conf 0.0194 bid 0.1767 cost 15.38) 0.0348s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":411.267975138,"data":"eval step 4000: bpb 3.0169 unary_bpb 4.3199 bits/token 4.0657 acc 0.122 settle 0.997 blocks 256 spot_nll [2.822, 2.859, 2.789, 2.803] unary_nll [3.814, 4.043, 4.065, 4.22]\n"}
+,{"stream_name":"stdout","time":418.257441711,"data":"step 4200/5000 loss 4.1853 (block 2.9521 claim 4.1756 conf 0.0229 bid 0.1518 cost 15.44) 0.0349s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":425.197547285,"data":"step 4400/5000 loss 3.7370 (block 2.5789 claim 3.8561 conf 0.0214 bid 0.1740 cost 15.50) 0.0349s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":428.827892463,"data":"eval step 4500: bpb 3.0108 unary_bpb 4.2889 bits/token 4.0575 acc 0.114 settle 0.995 blocks 256 spot_nll [2.771, 2.876, 2.797, 2.806] unary_nll [3.807, 4.004, 4.014, 4.2]\n"}
+,{"stream_name":"stdout","time":432.30020803,"data":"step 4600/5000 loss 3.7035 (block 2.5224 claim 3.9715 conf 0.0176 bid 0.1578 cost 15.31) 0.0349s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":439.135292137,"data":"step 4800/5000 loss 4.0409 (block 2.8588 claim 3.9986 conf 0.0273 bid 0.1676 cost 14.34) 0.0349s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":446.025181813,"data":"step 5000/5000 loss 3.7427 (block 2.6020 claim 3.8320 conf 0.0192 bid 0.1741 cost 14.41) 0.0348s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":446.211751915,"data":"eval step 5000: bpb 2.9778 unary_bpb 4.2884 bits/token 4.0131 acc 0.118 settle 1.000 blocks 256 spot_nll [2.788, 2.839, 2.769, 2.731] unary_nll [3.812, 4.011, 4.018, 4.183]\n"}
+,{"stream_name":"stdout","time":447.41418775,"data":"=== iecnn samples (4 completions) -\u003e /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_base_s0.samples.json ===\n"}
+,{"stream_name":"stdout","time":447.414242485,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.0 tokens=64 bytes=64\n"}
+,{"stream_name":"stdout","time":447.41425017,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":447.41425517,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":447.414260463,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":447.414267494,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":447.414276647,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":447.41428008,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":447.414283424,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":447.41428709,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":447.41429043,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":447.41429393,"data":" \n"}
+,{"stream_name":"stdout","time":447.414297194,"data":"---\n"}
+,{"stream_name":"stdout","time":447.414300544,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.7 tokens=64 bytes=77\n"}
+,{"stream_name":"stdout","time":447.41430436,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":447.41430776,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":447.414311169,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":447.414314477,"data":"  \u003cpain compen, again poverser, by pabler]]\n"}
+,{"stream_name":"stdout","time":447.414317922,"data":"* [[hight]]\u003c/:And to (In\n"}
+,{"stream_name":"stdout","time":447.414321467,"data":"---\n"}
+,{"stream_name":"stdout","time":447.414335737,"data":"PROMPT 'The history of the ' temp=0.0 tokens=64 bytes=74\n"}
+,{"stream_name":"stdout","time":447.414338847,"data":"The history of the with posidice positic posident popelation posident which propelling poplec\n"}
+,{"stream_name":"stdout","time":447.414341589,"data":"---\n"}
+,{"stream_name":"stdout","time":447.414344154,"data":"PROMPT 'The history of the ' temp=0.7 tokens=64 bytes=86\n"}
+,{"stream_name":"stdout","time":447.414346819,"data":"The history of the farapy readsid of the Warmen Aurialian Clacelitic]] [[Chromin Apangeria palsers, diary\n"}
+,{"stream_name":"stdout","time":447.414349573,"data":"---\n"}
+,{"stream_name":"stdout","time":447.414841887,"data":"saved /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_base_s0.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_base_s0.best.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_base_s0.metrics.json (best bpb 2.9778)\n"}
+,{"stream_name":"stdout","time":448.198198506,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":448.202846483,"data":"variant m103_claim15_s0: 64217 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":448.202887788,"data":"\n"}
+,{"stream_name":"stdout","time":448.202893616,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/enwik8_gpu_hybrid4/configs/diag_m103_claim15_s0.json --ubm /tmp/iecnn_work/enwik8_gpu_hybrid4/ubm.json --train /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_train.bin --val /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_val.bin --out /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s0.pt --device cuda --steps 5000 --batch-size 32 --seed 0 --max-seconds 450.0\n"}
+,{"stream_name":"stdout","time":476.62460826,"data":"step 1/5000 loss 9.1940 (block 8.0457 claim 6.3580 conf 0.2351 bid 0.1379 cost 12.00) 0.7707s/step 1.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":483.360475457,"data":"step 200/5000 loss 4.5481 (block 3.7417 claim 4.0881 conf 0.0202 bid 0.1456 cost 16.00) 0.0375s/step 26.6steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":490.083885434,"data":"step 400/5000 loss 4.6603 (block 3.8343 claim 4.2263 conf 0.0223 bid 0.1379 cost 16.00) 0.0356s/step 28.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":493.70110714,"data":"eval step 500: bpb 3.7112 unary_bpb 4.4983 bits/token 5.0014 acc 0.065 settle 0.897 blocks 256 spot_nll [3.48, 3.522, 3.395, 3.469] unary_nll [4.129, 4.205, 4.179, 4.295]\n"}
+,{"stream_name":"stdout","time":497.040956072,"data":"step 600/5000 loss 4.2748 (block 3.4398 claim 4.2960 conf 0.0229 bid 0.1364 cost 15.88) 0.0353s/step 28.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":503.801474902,"data":"step 800/5000 loss 3.9435 (block 3.1220 claim 4.2016 conf 0.0221 bid 0.1392 cost 15.91) 0.0349s/step 28.6steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":510.549915778,"data":"step 1000/5000 loss 3.8593 (block 3.0744 claim 4.0039 conf 0.0172 bid 0.1545 cost 15.00) 0.0347s/step 28.8steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":510.740196432,"data":"eval step 1000: bpb 3.4711 unary_bpb 4.4449 bits/token 4.6779 acc 0.077 settle 0.973 blocks 256 spot_nll [3.312, 3.241, 3.251, 3.167] unary_nll [4.067, 4.156, 4.127, 4.258]\n"}
+,{"stream_name":"stdout","time":517.500192859,"data":"step 1200/5000 loss 3.9025 (block 3.0890 claim 4.2252 conf 0.0239 bid 0.1391 cost 14.72) 0.0347s/step 28.8steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":524.278244015,"data":"step 1400/5000 loss 3.9487 (block 3.1391 claim 4.1189 conf 0.0248 bid 0.1496 cost 15.69) 0.0346s/step 28.9steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":527.805689352,"data":"eval step 1500: bpb 3.2815 unary_bpb 4.3999 bits/token 4.4224 acc 0.077 settle 0.998 blocks 256 spot_nll [3.074, 3.119, 3.099, 2.97] unary_nll [4.002, 4.124, 4.104, 4.211]\n"}
+,{"stream_name":"stdout","time":531.148740812,"data":"step 1600/5000 loss 3.7487 (block 2.9615 claim 3.9476 conf 0.0235 bid 0.1674 cost 15.69) 0.0346s/step 28.9steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":537.945129874,"data":"step 1800/5000 loss 3.9818 (block 3.1714 claim 4.1304 conf 0.0237 bid 0.1491 cost 15.62) 0.0345s/step 29.0steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":544.744404051,"data":"step 2000/5000 loss 4.0156 (block 3.2112 claim 4.1243 conf 0.0201 bid 0.1480 cost 15.22) 0.0344s/step 29.0steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":544.933949466,"data":"eval step 2000: bpb 3.2156 unary_bpb 4.3986 bits/token 4.3335 acc 0.095 settle 0.996 blocks 256 spot_nll [2.972, 3.07, 2.96, 3.013] unary_nll [3.982, 4.105, 4.096, 4.252]\n"}
+,{"stream_name":"stdout","time":551.657360172,"data":"step 2200/5000 loss 3.7110 (block 2.9259 claim 3.9889 conf 0.0189 bid 0.1631 cost 15.03) 0.0345s/step 29.0steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":558.337817908,"data":"step 2400/5000 loss 3.6742 (block 2.8781 claim 4.0362 conf 0.0191 bid 0.1529 cost 15.62) 0.0344s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":561.833640289,"data":"eval step 2500: bpb 3.1345 unary_bpb 4.3591 bits/token 4.2243 acc 0.106 settle 0.967 blocks 256 spot_nll [2.861, 2.988, 2.951, 2.912] unary_nll [3.942, 4.078, 4.053, 4.215]\n"}
+,{"stream_name":"stdout","time":565.230260835,"data":"step 2600/5000 loss 3.4597 (block 2.6668 claim 4.0240 conf 0.0202 bid 0.1564 cost 15.41) 0.0344s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":571.904837312,"data":"step 2800/5000 loss 3.7278 (block 2.9226 claim 4.0884 conf 0.0203 bid 0.1504 cost 15.78) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":578.657451746,"data":"step 3000/5000 loss 3.3741 (block 2.5841 claim 3.9772 conf 0.0167 bid 0.1562 cost 15.88) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":578.846079998,"data":"eval step 3000: bpb 3.1084 unary_bpb 4.3843 bits/token 4.1890 acc 0.112 settle 0.978 blocks 256 spot_nll [2.833, 3.043, 2.887, 2.852] unary_nll [3.958, 4.117, 4.079, 4.229]\n"}
+,{"stream_name":"stdout","time":585.618668735,"data":"step 3200/5000 loss 3.6910 (block 2.8982 claim 4.0398 conf 0.0194 bid 0.1538 cost 15.22) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":592.308664023,"data":"step 3400/5000 loss 3.9376 (block 3.1434 claim 4.1248 conf 0.0257 bid 0.1563 cost 13.91) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":595.829747725,"data":"eval step 3500: bpb 3.0595 unary_bpb 4.3727 bits/token 4.1232 acc 0.103 settle 1.000 blocks 256 spot_nll [2.795, 2.967, 2.848, 2.822] unary_nll [3.983, 4.082, 4.075, 4.198]\n"}
+,{"stream_name":"stdout","time":599.22329378,"data":"step 3600/5000 loss 3.5516 (block 2.7569 claim 4.0664 conf 0.0162 bid 0.1483 cost 15.19) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":606.096613626,"data":"step 3800/5000 loss 3.1417 (block 2.3523 claim 3.9558 conf 0.0224 bid 0.1654 cost 15.84) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":612.954265659,"data":"step 4000/5000 loss 3.2550 (block 2.4719 claim 3.9155 conf 0.0184 bid 0.1649 cost 15.91) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":613.142435826,"data":"eval step 4000: bpb 2.9990 unary_bpb 4.3609 bits/token 4.0416 acc 0.110 settle 0.991 blocks 256 spot_nll [2.761, 2.852, 2.808, 2.785] unary_nll [3.923, 4.07, 4.079, 4.222]\n"}
+,{"stream_name":"stdout","time":619.943507799,"data":"step 4200/5000 loss 3.8762 (block 3.0548 claim 4.2058 conf 0.0226 bid 0.1469 cost 15.66) 0.0343s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":626.760873418,"data":"step 4400/5000 loss 3.3450 (block 2.5635 claim 3.9104 conf 0.0204 bid 0.1668 cost 15.75) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":630.343842854,"data":"eval step 4500: bpb 3.0018 unary_bpb 4.3389 bits/token 4.0455 acc 0.117 settle 0.990 blocks 256 spot_nll [2.733, 2.884, 2.805, 2.794] unary_nll [3.911, 4.039, 4.045, 4.217]\n"}
+,{"stream_name":"stdout","time":633.767010592,"data":"step 4600/5000 loss 3.2624 (block 2.4687 claim 4.0233 conf 0.0177 bid 0.1522 cost 15.62) 0.0343s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":640.581314895,"data":"step 4800/5000 loss 3.6709 (block 2.8780 claim 4.0137 conf 0.0251 bid 0.1637 cost 15.31) 0.0343s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":647.460434619,"data":"step 5000/5000 loss 3.4417 (block 2.6635 claim 3.9022 conf 0.0180 bid 0.1667 cost 15.59) 0.0343s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":647.644368383,"data":"eval step 5000: bpb 2.9324 unary_bpb 4.3353 bits/token 3.9518 acc 0.121 settle 1.000 blocks 256 spot_nll [2.709, 2.83, 2.71, 2.708] unary_nll [3.915, 4.039, 4.044, 4.2]\n"}
+,{"stream_name":"stdout","time":648.863196193,"data":"=== iecnn samples (4 completions) -\u003e /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s0.samples.json ===\n"}
+,{"stream_name":"stdout","time":648.863243352,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.0 tokens=64 bytes=121\n"}
+,{"stream_name":"stdout","time":648.863249404,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":648.863253426,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":648.863259431,"data":"        \u003cid\u003e20000\u003c/p\u003e\n"}
+,{"stream_name":"stdout","time":648.863267159,"data":"    \u003crevision\u003e\n"}
+,{"stream_name":"stdout","time":648.863269865,"data":"      \u003cid\u003e19999-00-2T2000:1Z\u003c/timestamp\u003e\n"}
+,{"stream_name":"stdout","time":648.863272706,"data":"      \u003ccontributor\u003e\n"}
+,{"stream_name":"stdout","time":648.863275261,"data":"        \u003cusername\u003e\n"}
+,{"stream_name":"stdout","time":648.863277744,"data":"    \n"}
+,{"stream_name":"stdout","time":648.863280222,"data":"---\n"}
+,{"stream_name":"stdout","time":648.863282684,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.7 tokens=64 bytes=121\n"}
+,{"stream_name":"stdout","time":648.863285777,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":648.863288214,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":648.863290846,"data":"        \u003cid\u003emle\u003e4205\u003c/id\u003e\n"}
+,{"stream_name":"stdout","time":648.863293485,"data":"    \u003crevision\u003e\n"}
+,{"stream_name":"stdout","time":648.863296009,"data":"      \u003cid\u003e1860495-147\u003c/timestamp\u003e\n"}
+,{"stream_name":"stdout","time":648.863298615,"data":"      \u003c/contributor\u003e\n"}
+,{"stream_name":"stdout","time":648.863301155,"data":"      \u003cmit\u003e{{{Anants muss\n"}
+,{"stream_name":"stdout","time":648.863303688,"data":"---\n"}
+,{"stream_name":"stdout","time":648.863306078,"data":"PROMPT 'The history of the ' temp=0.0 tokens=64 bytes=71\n"}
+,{"stream_name":"stdout","time":648.863308701,"data":"The history of the Arica Anica]]\n"}
+,{"stream_name":"stdout","time":648.863311322,"data":"*[[Allica]] ([[Alica]])\n"}
+,{"stream_name":"stdout","time":648.863313779,"data":"*[[Ala]] in Andica]]\n"}
+,{"stream_name":"stdout","time":648.863326334,"data":"*[[Allica]] \n"}
+,{"stream_name":"stdout","time":648.863328944,"data":"---\n"}
+,{"stream_name":"stdout","time":648.863331326,"data":"PROMPT 'The history of the ' temp=0.7 tokens=64 bytes=83\n"}
+,{"stream_name":"stdout","time":648.863333913,"data":"The history of the farmeny readid in fulms (were with Allican in scoplisteden in for imer sectsent a d\n"}
+,{"stream_name":"stdout","time":648.86333651,"data":"---\n"}
+,{"stream_name":"stdout","time":648.863754055,"data":"saved /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s0.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s0.best.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s0.metrics.json (best bpb 2.9324)\n"}
+,{"stream_name":"stdout","time":649.65128775,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":649.656315419,"data":"variant m103_claim15_s1: 64217 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":649.656334559,"data":"\n"}
+,{"stream_name":"stdout","time":649.656339247,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/enwik8_gpu_hybrid4/configs/diag_m103_claim15_s1.json --ubm /tmp/iecnn_work/enwik8_gpu_hybrid4/ubm.json --train /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_train.bin --val /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_val.bin --out /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s1.pt --device cuda --steps 5000 --batch-size 32 --seed 1 --max-seconds 450.0\n"}
+,{"stream_name":"stdout","time":678.092282464,"data":"step 1/5000 loss 8.7914 (block 7.6527 claim 6.2992 conf 0.2177 bid 0.1451 cost 12.12) 0.7845s/step 1.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":684.727214118,"data":"step 200/5000 loss 4.7678 (block 3.9256 claim 4.3442 conf 0.0277 bid 0.1326 cost 15.84) 0.0371s/step 27.0steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":691.416044738,"data":"step 400/5000 loss 4.4394 (block 3.6158 claim 4.2091 conf 0.0231 bid 0.1409 cost 15.94) 0.0353s/step 28.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":694.978745277,"data":"eval step 500: bpb 3.6484 unary_bpb 4.4347 bits/token 4.9168 acc 0.057 settle 0.827 blocks 256 spot_nll [3.428, 3.431, 3.413, 3.36] unary_nll [4.054, 4.141, 4.132, 4.243]\n"}
+,{"stream_name":"stdout","time":698.338266829,"data":"step 600/5000 loss 4.2543 (block 3.4370 claim 4.1848 conf 0.0266 bid 0.1523 cost 15.38) 0.0351s/step 28.5steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":705.115375601,"data":"step 800/5000 loss 4.1015 (block 3.2756 claim 4.2444 conf 0.0272 bid 0.1439 cost 15.50) 0.0348s/step 28.8steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":711.8333134,"data":"step 1000/5000 loss 3.8579 (block 3.0630 claim 4.0252 conf 0.0203 bid 0.1543 cost 15.62) 0.0345s/step 29.0steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":712.026196153,"data":"eval step 1000: bpb 3.4540 unary_bpb 4.4332 bits/token 4.6549 acc 0.064 settle 0.940 blocks 256 spot_nll [3.203, 3.311, 3.204, 3.187] unary_nll [4.036, 4.137, 4.15, 4.241]\n"}
+,{"stream_name":"stdout","time":718.715703936,"data":"step 1200/5000 loss 3.8853 (block 3.0804 claim 4.0672 conf 0.0268 bid 0.1584 cost 15.78) 0.0345s/step 29.0steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":725.459532559,"data":"step 1400/5000 loss 3.5891 (block 2.7988 claim 4.0084 conf 0.0177 bid 0.1538 cost 15.47) 0.0344s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":729.00232543,"data":"eval step 1500: bpb 3.3526 unary_bpb 4.4120 bits/token 4.5181 acc 0.089 settle 0.845 blocks 256 spot_nll [3.101, 3.143, 3.099, 3.184] unary_nll [4.022, 4.098, 4.121, 4.244]\n"}
+,{"stream_name":"stdout","time":732.471857499,"data":"step 1600/5000 loss 3.7584 (block 2.9470 claim 4.1160 conf 0.0251 bid 0.1543 cost 15.81) 0.0345s/step 29.0steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":739.142254002,"data":"step 1800/5000 loss 3.9325 (block 3.1325 claim 4.0823 conf 0.0159 bid 0.1445 cost 15.56) 0.0344s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":745.868931382,"data":"step 2000/5000 loss 3.7803 (block 2.9759 claim 4.1294 conf 0.0246 bid 0.1502 cost 15.00) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":746.052419165,"data":"eval step 2000: bpb 3.2261 unary_bpb 4.3964 bits/token 4.3477 acc 0.093 settle 0.975 blocks 256 spot_nll [2.974, 3.035, 2.975, 3.07] unary_nll [3.996, 4.068, 4.118, 4.245]\n"}
+,{"stream_name":"stdout","time":752.80668656,"data":"step 2200/5000 loss 3.3120 (block 2.5652 claim 3.7481 conf 0.0205 bid 0.1855 cost 14.34) 0.0343s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":759.484632065,"data":"step 2400/5000 loss 3.8299 (block 3.0290 claim 4.0780 conf 0.0171 bid 0.1510 cost 15.56) 0.0342s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":763.042988477,"data":"eval step 2500: bpb 3.1414 unary_bpb 4.3778 bits/token 4.2336 acc 0.105 settle 0.996 blocks 256 spot_nll [2.878, 2.999, 2.882, 2.979] unary_nll [3.986, 4.076, 4.079, 4.216]\n"}
+,{"stream_name":"stdout","time":766.393324902,"data":"step 2600/5000 loss 3.4387 (block 2.6445 claim 4.0111 conf 0.0219 bid 0.1594 cost 15.62) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":773.178696617,"data":"step 2800/5000 loss 3.4973 (block 2.7120 claim 3.9695 conf 0.0193 bid 0.1600 cost 15.41) 0.0342s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":779.871599567,"data":"step 3000/5000 loss 3.6147 (block 2.8308 claim 4.0093 conf 0.0205 bid 0.1577 cost 14.69) 0.0342s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":780.0582644,"data":"eval step 3000: bpb 3.1106 unary_bpb 4.3629 bits/token 4.1920 acc 0.107 settle 0.999 blocks 256 spot_nll [2.923, 2.958, 2.814, 2.928] unary_nll [3.973, 4.067, 4.057, 4.205]\n"}
+,{"stream_name":"stdout","time":786.7775407,"data":"step 3200/5000 loss 3.7006 (block 2.9035 claim 4.0685 conf 0.0237 bid 0.1558 cost 15.09) 0.0342s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":793.451023492,"data":"step 3400/5000 loss 3.6805 (block 2.8830 claim 4.0683 conf 0.0245 bid 0.1572 cost 15.09) 0.0342s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":796.926962166,"data":"eval step 3500: bpb 3.0988 unary_bpb 4.3619 bits/token 4.1762 acc 0.110 settle 0.963 blocks 256 spot_nll [2.836, 3.022, 2.767, 2.954] unary_nll [3.927, 4.069, 4.082, 4.221]\n"}
+,{"stream_name":"stdout","time":800.275521495,"data":"step 3600/5000 loss 3.3246 (block 2.5622 claim 3.8888 conf 0.0221 bid 0.1733 cost 14.00) 0.0342s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":807.107017414,"data":"step 3800/5000 loss 3.8368 (block 3.0272 claim 4.1538 conf 0.0292 bid 0.1553 cost 14.97) 0.0342s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":813.793450951,"data":"step 4000/5000 loss 3.3139 (block 2.5298 claim 3.9722 conf 0.0245 bid 0.1683 cost 14.97) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":813.97307244,"data":"eval step 4000: bpb 3.0638 unary_bpb 4.3580 bits/token 4.1289 acc 0.114 settle 0.995 blocks 256 spot_nll [2.849, 2.901, 2.805, 2.893] unary_nll [3.952, 4.052, 4.063, 4.216]\n"}
+,{"stream_name":"stdout","time":820.649246908,"data":"step 4200/5000 loss 3.4812 (block 2.6886 claim 4.0635 conf 0.0235 bid 0.1558 cost 14.72) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":827.318359521,"data":"step 4400/5000 loss 3.3243 (block 2.5413 claim 4.0002 conf 0.0164 bid 0.1548 cost 14.88) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":830.825248308,"data":"eval step 4500: bpb 2.9848 unary_bpb 4.3623 bits/token 4.0225 acc 0.132 settle 0.998 blocks 256 spot_nll [2.771, 2.864, 2.733, 2.784] unary_nll [3.935, 4.057, 4.062, 4.245]\n"}
+,{"stream_name":"stdout","time":834.221511408,"data":"step 4600/5000 loss 3.5029 (block 2.7212 claim 3.9427 conf 0.0277 bid 0.1768 cost 14.94) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":840.964616963,"data":"step 4800/5000 loss 3.3674 (block 2.5783 claim 3.9765 conf 0.0227 bid 0.1653 cost 15.50) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":847.605065647,"data":"step 5000/5000 loss 3.6056 (block 2.8154 claim 4.0326 conf 0.0210 bid 0.1537 cost 15.03) 0.0341s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":847.790754093,"data":"eval step 5000: bpb 2.9874 unary_bpb 4.3463 bits/token 4.0260 acc 0.120 settle 0.991 blocks 256 spot_nll [2.782, 2.9, 2.715, 2.766] unary_nll [3.917, 4.035, 4.072, 4.217]\n"}
+,{"stream_name":"stdout","time":848.974627971,"data":"=== iecnn samples (4 completions) -\u003e /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s1.samples.json ===\n"}
+,{"stream_name":"stdout","time":848.974674335,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.0 tokens=64 bytes=98\n"}
+,{"stream_name":"stdout","time":848.974680582,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":848.974685648,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":848.974690897,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":848.974695657,"data":"    \u003ctitle\u003e\n"}
+,{"stream_name":"stdout","time":848.974700636,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":848.974704925,"data":"    \u003ctitle\u003e\n"}
+,{"stream_name":"stdout","time":848.974709114,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":848.974713141,"data":"    \u003ctitle\u003e\n"}
+,{"stream_name":"stdout","time":848.974717252,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":848.974721393,"data":"    \u003ctitle\u003e\n"}
+,{"stream_name":"stdout","time":848.974725501,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":848.974731155,"data":"    \u003c\n"}
+,{"stream_name":"stdout","time":848.974738366,"data":"---\n"}
+,{"stream_name":"stdout","time":848.974741326,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.7 tokens=64 bytes=76\n"}
+,{"stream_name":"stdout","time":848.974744635,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":848.974747485,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":848.974750473,"data":"  \u003c/page\u003e\n"}
+,{"stream_name":"stdout","time":848.974753379,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":848.974756296,"data":"  \u003ccamplame\u003e\n"}
+,{"stream_name":"stdout","time":848.974759144,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":848.974761932,"data":"  \u003c/page\u003e\n"}
+,{"stream_name":"stdout","time":848.974764766,"data":"      \u003ctitle\u003eAgashatic Am\n"}
+,{"stream_name":"stdout","time":848.974768945,"data":"---\n"}
+,{"stream_name":"stdout","time":848.974806124,"data":"PROMPT 'The history of the ' temp=0.0 tokens=64 bytes=67\n"}
+,{"stream_name":"stdout","time":848.974811538,"data":"The history of the [[America]] side]] sell such such such such such such such such suc\n"}
+,{"stream_name":"stdout","time":848.974829201,"data":"---\n"}
+,{"stream_name":"stdout","time":848.974832555,"data":"PROMPT 'The history of the ' temp=0.7 tokens=64 bytes=82\n"}
+,{"stream_name":"stdout","time":848.97483596,"data":"The history of the bewisten thimber leorn and had mosy frouds, to racce of the feadisae, had afited f\n"}
+,{"stream_name":"stdout","time":848.974839426,"data":"---\n"}
+,{"stream_name":"stdout","time":848.975030593,"data":"saved /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s1.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s1.best.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s1.metrics.json (best bpb 2.9848)\n"}
+,{"stream_name":"stdout","time":849.760973989,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":849.765907227,"data":"variant m103_claim15_s2: 64217 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":849.765970155,"data":"\n"}
+,{"stream_name":"stdout","time":849.765977792,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/enwik8_gpu_hybrid4/configs/diag_m103_claim15_s2.json --ubm /tmp/iecnn_work/enwik8_gpu_hybrid4/ubm.json --train /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_train.bin --val /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_val.bin --out /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s2.pt --device cuda --steps 5000 --batch-size 32 --seed 2 --max-seconds 450.0\n"}
+,{"stream_name":"stdout","time":878.138363063,"data":"step 1/5000 loss 9.0968 (block 7.9462 claim 6.3433 conf 0.2420 bid 0.1536 cost 12.00) 0.7913s/step 1.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":884.775490384,"data":"step 200/5000 loss 4.5854 (block 3.7450 claim 4.3272 conf 0.0260 bid 0.1308 cost 16.00) 0.0371s/step 26.9steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":891.400642446,"data":"step 400/5000 loss 4.1291 (block 3.3112 claim 4.1750 conf 0.0231 bid 0.1414 cost 15.88) 0.0351s/step 28.5steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":894.980405712,"data":"eval step 500: bpb 3.7160 unary_bpb 4.4995 bits/token 5.0079 acc 0.067 settle 0.709 blocks 256 spot_nll [3.492, 3.482, 3.486, 3.424] unary_nll [4.163, 4.213, 4.164, 4.273]\n"}
+,{"stream_name":"stdout","time":898.308943542,"data":"step 600/5000 loss 4.1682 (block 3.3646 claim 4.0922 conf 0.0159 bid 0.1453 cost 15.75) 0.0349s/step 28.6steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":905.253218954,"data":"step 800/5000 loss 4.0345 (block 3.2213 claim 4.1824 conf 0.0311 bid 0.1573 cost 14.81) 0.0349s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":912.281514826,"data":"step 1000/5000 loss 3.9752 (block 3.1768 claim 4.0850 conf 0.0210 bid 0.1495 cost 15.16) 0.0349s/step 28.6steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":912.46696561,"data":"eval step 1000: bpb 3.4521 unary_bpb 4.4265 bits/token 4.6522 acc 0.092 settle 0.892 blocks 256 spot_nll [3.228, 3.261, 3.202, 3.208] unary_nll [4.034, 4.129, 4.148, 4.229]\n"}
+,{"stream_name":"stdout","time":919.131784628,"data":"step 1200/5000 loss 3.7760 (block 2.9854 claim 4.0539 conf 0.0179 bid 0.1491 cost 14.91) 0.0348s/step 28.7steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":925.780127503,"data":"step 1400/5000 loss 3.7968 (block 2.9888 claim 4.1525 conf 0.0156 bid 0.1397 cost 15.41) 0.0346s/step 28.9steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":929.265063431,"data":"eval step 1500: bpb 3.3063 unary_bpb 4.4070 bits/token 4.4557 acc 0.089 settle 0.931 blocks 256 spot_nll [3.095, 3.17, 3.024, 3.064] unary_nll [4.017, 4.096, 4.12, 4.233]\n"}
+,{"stream_name":"stdout","time":932.64568283,"data":"step 1600/5000 loss 3.5720 (block 2.7738 claim 4.1339 conf 0.0276 bid 0.1520 cost 14.22) 0.0346s/step 28.9steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":939.298833007,"data":"step 1800/5000 loss 3.5988 (block 2.8101 claim 3.9620 conf 0.0191 bid 0.1592 cost 15.88) 0.0344s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":946.025163311,"data":"step 2000/5000 loss 4.2206 (block 3.4224 claim 4.1189 conf 0.0206 bid 0.1484 cost 14.66) 0.0343s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":946.21241817,"data":"eval step 2000: bpb 3.2329 unary_bpb 4.3700 bits/token 4.3569 acc 0.112 settle 1.000 blocks 256 spot_nll [2.979, 3.108, 3.038, 2.955] unary_nll [3.97, 4.069, 4.085, 4.205]\n"}
+,{"stream_name":"stdout","time":952.971269531,"data":"step 2200/5000 loss 3.4398 (block 2.6678 claim 3.8423 conf 0.0195 bid 0.1742 cost 15.69) 0.0344s/step 29.1steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":959.622140916,"data":"step 2400/5000 loss 3.7674 (block 2.9735 claim 4.0613 conf 0.0263 bid 0.1593 cost 14.75) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":963.215915847,"data":"eval step 2500: bpb 3.0842 unary_bpb 4.3809 bits/token 4.1564 acc 0.112 settle 1.000 blocks 256 spot_nll [2.849, 2.938, 2.871, 2.865] unary_nll [3.977, 4.052, 4.124, 4.216]\n"}
+,{"stream_name":"stdout","time":966.491016987,"data":"step 2600/5000 loss 3.6150 (block 2.8212 claim 4.0996 conf 0.0222 bid 0.1489 cost 14.47) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":973.256004274,"data":"step 2800/5000 loss 3.6338 (block 2.8448 claim 4.0271 conf 0.0173 bid 0.1527 cost 15.09) 0.0343s/step 29.2steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":979.805244617,"data":"step 3000/5000 loss 3.4744 (block 2.6952 claim 3.8858 conf 0.0215 bid 0.1726 cost 15.75) 0.0342s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":979.99100223,"data":"eval step 3000: bpb 3.1131 unary_bpb 4.3533 bits/token 4.1954 acc 0.112 settle 0.987 blocks 256 spot_nll [2.912, 2.952, 2.847, 2.92] unary_nll [3.955, 4.034, 4.051, 4.226]\n"}
+,{"stream_name":"stdout","time":986.649414074,"data":"step 3200/5000 loss 3.5653 (block 2.7704 claim 4.0137 conf 0.0228 bid 0.1616 cost 15.59) 0.0342s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":993.267286207,"data":"step 3400/5000 loss 3.3766 (block 2.5966 claim 4.0561 conf 0.0186 bid 0.1505 cost 13.78) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":996.748743417,"data":"eval step 3500: bpb 3.0038 unary_bpb 4.3226 bits/token 4.0480 acc 0.124 settle 0.996 blocks 256 spot_nll [2.716, 2.872, 2.796, 2.84] unary_nll [3.921, 4.017, 4.037, 4.177]\n"}
+,{"stream_name":"stdout","time":1000.10489402,"data":"step 3600/5000 loss 3.6981 (block 2.9043 claim 4.0663 conf 0.0248 bid 0.1540 cost 14.81) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":1006.822047737,"data":"step 3800/5000 loss 3.0618 (block 2.2937 claim 3.8340 conf 0.0149 bid 0.1706 cost 15.59) 0.0341s/step 29.3steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":1013.528781742,"data":"step 4000/5000 loss 3.6416 (block 2.8669 claim 3.9243 conf 0.0210 bid 0.1659 cost 14.88) 0.0340s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":1013.71804916,"data":"eval step 4000: bpb 3.0005 unary_bpb 4.3215 bits/token 4.0436 acc 0.127 settle 0.993 blocks 256 spot_nll [2.782, 2.886, 2.71, 2.833] unary_nll [3.927, 4.01, 4.026, 4.184]\n"}
+,{"stream_name":"stdout","time":1020.40854416,"data":"step 4200/5000 loss 3.2245 (block 2.4546 claim 3.9186 conf 0.0174 bid 0.1619 cost 14.62) 0.0341s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":1027.107084745,"data":"step 4400/5000 loss 3.2590 (block 2.4686 claim 3.9751 conf 0.0253 bid 0.1658 cost 15.59) 0.0340s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":1030.626868151,"data":"eval step 4500: bpb 2.9810 unary_bpb 4.3260 bits/token 4.0173 acc 0.118 settle 0.972 blocks 256 spot_nll [2.774, 2.848, 2.709, 2.807] unary_nll [3.913, 4.022, 4.041, 4.189]\n"}
+,{"stream_name":"stdout","time":1034.008476577,"data":"step 4600/5000 loss 3.6702 (block 2.9043 claim 3.8384 conf 0.0189 bid 0.1740 cost 15.16) 0.0341s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":1040.748113145,"data":"step 4800/5000 loss 3.3008 (block 2.5487 claim 3.8147 conf 0.0180 bid 0.1757 cost 14.12) 0.0340s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":1047.499590718,"data":"step 5000/5000 loss 3.3421 (block 2.5543 claim 3.9694 conf 0.0216 bid 0.1656 cost 15.50) 0.0340s/step 29.4steps/s device cuda params 64217\n"}
+,{"stream_name":"stdout","time":1047.696396594,"data":"eval step 5000: bpb 2.9657 unary_bpb 4.3253 bits/token 3.9968 acc 0.124 settle 0.994 blocks 256 spot_nll [2.744, 2.834, 2.726, 2.778] unary_nll [3.896, 4.034, 4.035, 4.196]\n"}
+,{"stream_name":"stdout","time":1048.914847377,"data":"=== iecnn samples (4 completions) -\u003e /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s2.samples.json ===\n"}
+,{"stream_name":"stdout","time":1048.914873158,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.0 tokens=64 bytes=85\n"}
+,{"stream_name":"stdout","time":1048.914878322,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1048.914888349,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":1048.914905842,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1048.914909883,"data":"    \u003ctitle\u003e\n"}
+,{"stream_name":"stdout","time":1048.914913715,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1048.914917715,"data":"    \u003ctitle\u003eAllication Andication Andican Andican Arican\n"}
+,{"stream_name":"stdout","time":1048.914921937,"data":"---\n"}
+,{"stream_name":"stdout","time":1048.91492566,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.7 tokens=64 bytes=86\n"}
+,{"stream_name":"stdout","time":1048.914929568,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1048.914932836,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":1048.914936196,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1048.914939478,"data":"    \u003ctitle\u003e\n"}
+,{"stream_name":"stdout","time":1048.91494268,"data":"  \u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1048.914945917,"data":"    \u003ctitle\u003eAmerican Witling en their Movadaguage]]\n"}
+,{"stream_name":"stdout","time":1048.914951032,"data":" [[Al\n"}
+,{"stream_name":"stdout","time":1048.91495753,"data":"---\n"}
+,{"stream_name":"stdout","time":1048.914959933,"data":"PROMPT 'The history of the ' temp=0.0 tokens=64 bytes=73\n"}
+,{"stream_name":"stdout","time":1048.914962258,"data":"The history of the [[Allican Arica]] ([[1999]] ([[1999]] (1999]]\n"}
+,{"stream_name":"stdout","time":1048.914964461,"data":"[[1999]] - [[Allican Sepech\n"}
+,{"stream_name":"stdout","time":1048.91496668,"data":"---\n"}
+,{"stream_name":"stdout","time":1048.914968759,"data":"PROMPT 'The history of the ' temp=0.7 tokens=64 bytes=76\n"}
+,{"stream_name":"stdout","time":1048.914970994,"data":"The history of the Engnicallot eone arelber had sexte chipe [[de ban while]]\n"}
+,{"stream_name":"stdout","time":1048.91497328,"data":"* [http://www.sch/\n"}
+,{"stream_name":"stdout","time":1048.914975503,"data":"---\n"}
+,{"stream_name":"stdout","time":1048.915206087,"data":"saved /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s2.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s2.best.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_s2.metrics.json (best bpb 2.9657)\n"}
+,{"stream_name":"stdout","time":1049.713003054,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":1049.718275766,"data":"variant m103_claim15_r2_s0: 64145 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":1049.718294209,"data":"\n"}
+,{"stream_name":"stdout","time":1049.718299893,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/enwik8_gpu_hybrid4/configs/diag_m103_claim15_r2_s0.json --ubm /tmp/iecnn_work/enwik8_gpu_hybrid4/ubm.json --train /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_train.bin --val /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_val.bin --out /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_r2_s0.pt --device cuda --steps 5000 --batch-size 32 --seed 0 --max-seconds 450.0\n"}
+,{"stream_name":"stdout","time":1078.348755009,"data":"step 1/5000 loss 9.4082 (block 8.3001 claim 6.3549 conf 0.2159 bid 0.1585 cost 8.00) 0.7734s/step 1.3steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1083.053112279,"data":"step 200/5000 loss 4.3990 (block 3.6692 claim 4.1130 conf 0.0203 bid 0.1440 cost 8.00) 0.0274s/step 36.5steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1087.650021323,"data":"step 400/5000 loss 4.4809 (block 3.7345 claim 4.2247 conf 0.0231 bid 0.1406 cost 8.00) 0.0252s/step 39.7steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1090.164805265,"data":"eval step 500: bpb 3.6664 unary_bpb 4.4904 bits/token 4.9411 acc 0.072 settle 0.000 blocks 256 spot_nll [3.406, 3.507, 3.333, 3.453] unary_nll [4.13, 4.208, 4.153, 4.288]\n"}
+,{"stream_name":"stdout","time":1092.515647955,"data":"step 600/5000 loss 4.2375 (block 3.4778 claim 4.3160 conf 0.0253 bid 0.1363 cost 8.00) 0.0249s/step 40.2steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1097.144192805,"data":"step 800/5000 loss 3.7999 (block 3.0627 claim 4.1634 conf 0.0205 bid 0.1432 cost 8.00) 0.0245s/step 40.9steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1101.802644098,"data":"step 1000/5000 loss 3.7440 (block 3.0237 claim 4.0370 conf 0.0198 bid 0.1544 cost 8.00) 0.0242s/step 41.3steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1101.951495356,"data":"eval step 1000: bpb 3.4422 unary_bpb 4.4638 bits/token 4.6389 acc 0.072 settle 0.000 blocks 256 spot_nll [3.319, 3.191, 3.166, 3.186] unary_nll [4.132, 4.17, 4.129, 4.248]\n"}
+,{"stream_name":"stdout","time":1106.622509979,"data":"step 1200/5000 loss 3.8539 (block 3.1089 claim 4.2214 conf 0.0209 bid 0.1381 cost 8.00) 0.0242s/step 41.3steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1111.254403245,"data":"step 1400/5000 loss 3.8205 (block 3.0844 claim 4.1379 conf 0.0261 bid 0.1507 cost 8.00) 0.0241s/step 41.6steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1113.754303987,"data":"eval step 1500: bpb 3.2802 unary_bpb 4.4190 bits/token 4.4205 acc 0.081 settle 0.000 blocks 256 spot_nll [3.088, 3.115, 3.01, 3.043] unary_nll [4.056, 4.15, 4.092, 4.213]\n"}
+,{"stream_name":"stdout","time":1116.082484787,"data":"step 1600/5000 loss 3.7325 (block 3.0193 claim 3.9759 conf 0.0216 bid 0.1626 cost 8.00) 0.0241s/step 41.6steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1120.749453644,"data":"step 1800/5000 loss 3.9260 (block 3.1926 claim 4.1304 conf 0.0213 bid 0.1479 cost 8.00) 0.0240s/step 41.7steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1125.417685446,"data":"step 2000/5000 loss 3.9631 (block 3.2252 claim 4.1547 conf 0.0230 bid 0.1509 cost 8.00) 0.0239s/step 41.8steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1125.568091453,"data":"eval step 2000: bpb 3.2139 unary_bpb 4.4115 bits/token 4.3312 acc 0.104 settle 0.000 blocks 256 spot_nll [2.932, 3.042, 2.955, 3.079] unary_nll [3.992, 4.129, 4.106, 4.257]\n"}
+,{"stream_name":"stdout","time":1130.181747587,"data":"step 2200/5000 loss 3.6721 (block 2.9566 claim 3.9886 conf 0.0205 bid 0.1659 cost 8.00) 0.0239s/step 41.8steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1134.869828081,"data":"step 2400/5000 loss 3.7258 (block 3.0048 claim 4.0421 conf 0.0201 bid 0.1533 cost 8.00) 0.0239s/step 41.9steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1137.357500297,"data":"eval step 2500: bpb 3.1782 unary_bpb 4.3658 bits/token 4.2832 acc 0.101 settle 0.000 blocks 256 spot_nll [2.902, 3.051, 2.963, 2.959] unary_nll [3.952, 4.089, 4.067, 4.205]\n"}
+,{"stream_name":"stdout","time":1139.700768356,"data":"step 2600/5000 loss 3.4700 (block 2.7477 claim 4.0417 conf 0.0221 bid 0.1580 cost 8.00) 0.0239s/step 41.9steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1144.367539369,"data":"step 2800/5000 loss 3.6529 (block 2.9186 claim 4.1328 conf 0.0228 bid 0.1493 cost 8.00) 0.0239s/step 41.9steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1148.980903123,"data":"step 3000/5000 loss 3.2867 (block 2.5714 claim 4.0034 conf 0.0180 bid 0.1560 cost 8.00) 0.0238s/step 42.0steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1149.134381947,"data":"eval step 3000: bpb 3.0596 unary_bpb 4.3819 bits/token 4.1233 acc 0.116 settle 0.000 blocks 256 spot_nll [2.818, 2.982, 2.768, 2.865] unary_nll [3.973, 4.104, 4.084, 4.213]\n"}
+,{"stream_name":"stdout","time":1153.833416061,"data":"step 3200/5000 loss 3.6784 (block 2.9585 claim 4.0217 conf 0.0233 bid 0.1596 cost 8.00) 0.0238s/step 42.0steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1158.501960538,"data":"step 3400/5000 loss 3.8166 (block 3.0767 claim 4.1587 conf 0.0250 bid 0.1552 cost 8.00) 0.0238s/step 42.0steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1160.976944935,"data":"eval step 3500: bpb 3.0669 unary_bpb 4.3759 bits/token 4.1332 acc 0.105 settle 0.000 blocks 256 spot_nll [2.865, 2.903, 2.831, 2.86] unary_nll [3.975, 4.081, 4.084, 4.21]\n"}
+,{"stream_name":"stdout","time":1163.402053689,"data":"step 3600/5000 loss 3.5387 (block 2.8066 claim 4.1303 conf 0.0185 bid 0.1439 cost 8.00) 0.0238s/step 41.9steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1168.040740212,"data":"step 3800/5000 loss 3.0263 (block 2.3079 claim 4.0064 conf 0.0254 bid 0.1615 cost 8.00) 0.0238s/step 42.0steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1172.705230798,"data":"step 4000/5000 loss 3.2064 (block 2.5066 claim 3.8823 conf 0.0197 bid 0.1678 cost 8.00) 0.0238s/step 42.0steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1172.851043427,"data":"eval step 4000: bpb 3.0440 unary_bpb 4.3620 bits/token 4.1023 acc 0.121 settle 0.000 blocks 256 spot_nll [2.777, 2.912, 2.824, 2.861] unary_nll [3.936, 4.075, 4.082, 4.205]\n"}
+,{"stream_name":"stdout","time":1177.441299231,"data":"step 4200/5000 loss 3.6980 (block 2.9579 claim 4.1746 conf 0.0209 bid 0.1486 cost 8.00) 0.0238s/step 42.1steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1182.085174012,"data":"step 4400/5000 loss 3.2628 (block 2.5533 claim 3.9468 conf 0.0228 bid 0.1649 cost 8.00) 0.0238s/step 42.1steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1184.582861077,"data":"eval step 4500: bpb 2.9629 unary_bpb 4.3307 bits/token 3.9929 acc 0.124 settle 0.000 blocks 256 spot_nll [2.73, 2.82, 2.729, 2.792] unary_nll [3.898, 4.04, 4.043, 4.2]\n"}
+,{"stream_name":"stdout","time":1186.888543631,"data":"step 4600/5000 loss 3.1756 (block 2.4553 claim 4.0420 conf 0.0186 bid 0.1512 cost 8.00) 0.0238s/step 42.1steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1191.504285352,"data":"step 4800/5000 loss 3.5430 (block 2.8208 claim 4.0286 conf 0.0256 bid 0.1639 cost 8.00) 0.0237s/step 42.1steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1196.162739718,"data":"step 5000/5000 loss 3.4906 (block 2.7900 claim 3.8749 conf 0.0221 bid 0.1751 cost 8.00) 0.0237s/step 42.2steps/s device cuda params 64145\n"}
+,{"stream_name":"stdout","time":1196.313846431,"data":"eval step 5000: bpb 2.9329 unary_bpb 4.3422 bits/token 3.9526 acc 0.120 settle 0.000 blocks 256 spot_nll [2.708, 2.819, 2.715, 2.717] unary_nll [3.936, 4.057, 4.043, 4.188]\n"}
+,{"stream_name":"stdout","time":1197.276816478,"data":"=== iecnn samples (4 completions) -\u003e /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_r2_s0.samples.json ===\n"}
+,{"stream_name":"stdout","time":1197.276843493,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.0 tokens=64 bytes=80\n"}
+,{"stream_name":"stdout","time":1197.27684723,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1197.276849716,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":1197.276852551,"data":"        \u003cusername\u003eAmerican poversion proved in secilled in secillic which has wa\n"}
+,{"stream_name":"stdout","time":1197.27685503,"data":"---\n"}
+,{"stream_name":"stdout","time":1197.276857166,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.7 tokens=64 bytes=80\n"}
+,{"stream_name":"stdout","time":1197.27685972,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1197.276861868,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":1197.276864175,"data":"        \u003cid\u003e/ivisp: Tolutics., guid [[Anit]], by pable]]\n"}
+,{"stream_name":"stdout","time":1197.276866463,"data":"* [[hight: King Himm]]\n"}
+,{"stream_name":"stdout","time":1197.276868985,"data":"\n"}
+,{"stream_name":"stdout","time":1197.276884942,"data":"---\n"}
+,{"stream_name":"stdout","time":1197.276888936,"data":"PROMPT 'The history of the ' temp=0.0 tokens=64 bytes=65\n"}
+,{"stream_name":"stdout","time":1197.27689302,"data":"The history of the seider which which which which which which which which which whic\n"}
+,{"stream_name":"stdout","time":1197.276896802,"data":"---\n"}
+,{"stream_name":"stdout","time":1197.276900195,"data":"PROMPT 'The history of the ' temp=0.7 tokens=64 bytes=80\n"}
+,{"stream_name":"stdout","time":1197.276904085,"data":"The history of the chopen readiveral han shous with Alloced in scived term me fromian ssitiventy in\n"}
+,{"stream_name":"stdout","time":1197.276907849,"data":"---\n"}
+,{"stream_name":"stdout","time":1197.277104067,"data":"saved /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_r2_s0.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_r2_s0.best.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_r2_s0.metrics.json (best bpb 2.9329)\n"}
+,{"stream_name":"stdout","time":1198.05516487,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":1198.061600383,"data":"variant m103_claim15_r1_s0: 64109 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":1198.061888387,"data":"\n"}
+,{"stream_name":"stdout","time":1198.061902111,"data":"+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/enwik8_gpu_hybrid4/configs/diag_m103_claim15_r1_s0.json --ubm /tmp/iecnn_work/enwik8_gpu_hybrid4/ubm.json --train /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_train.bin --val /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_val.bin --out /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_r1_s0.pt --device cuda --steps 5000 --batch-size 32 --seed 0 --max-seconds 450.0\n"}
+,{"stream_name":"stdout","time":1226.639068659,"data":"step 1/5000 loss 8.7719 (block 7.7047 claim 6.3549 conf 0.2348 bid 0.1352 cost 4.00) 0.7399s/step 1.4steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1230.1614636,"data":"step 200/5000 loss 4.5831 (block 3.8904 claim 4.1362 conf 0.0206 bid 0.1410 cost 4.00) 0.0213s/step 46.9steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1233.721084561,"data":"step 400/5000 loss 4.4700 (block 3.7623 claim 4.2341 conf 0.0234 bid 0.1400 cost 4.00) 0.0196s/step 51.1steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1235.664661987,"data":"eval step 500: bpb 3.7584 unary_bpb 4.5013 bits/token 5.0650 acc 0.068 settle 0.000 blocks 256 spot_nll [3.484, 3.551, 3.472, 3.535] unary_nll [4.11, 4.209, 4.175, 4.325]\n"}
+,{"stream_name":"stdout","time":1237.4517769,"data":"step 600/5000 loss 4.2276 (block 3.5080 claim 4.3165 conf 0.0247 bid 0.1362 cost 4.00) 0.0193s/step 51.9steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1240.989504757,"data":"step 800/5000 loss 3.7698 (block 3.0776 claim 4.1249 conf 0.0219 bid 0.1456 cost 4.00) 0.0189s/step 53.0steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1244.551034992,"data":"step 1000/5000 loss 3.7149 (block 3.0398 claim 4.0027 conf 0.0175 bid 0.1557 cost 4.00) 0.0187s/step 53.6steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1244.690727502,"data":"eval step 1000: bpb 3.5045 unary_bpb 4.4524 bits/token 4.7229 acc 0.080 settle 0.000 blocks 256 spot_nll [3.346, 3.245, 3.235, 3.269] unary_nll [4.085, 4.163, 4.127, 4.262]\n"}
+,{"stream_name":"stdout","time":1248.269221219,"data":"step 1200/5000 loss 3.8691 (block 3.1653 claim 4.2078 conf 0.0219 bid 0.1408 cost 4.00) 0.0186s/step 53.6steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1251.816256816,"data":"step 1400/5000 loss 3.9526 (block 3.2596 claim 4.1132 conf 0.0265 bid 0.1535 cost 4.00) 0.0185s/step 54.0steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1253.799996535,"data":"eval step 1500: bpb 3.3311 unary_bpb 4.4044 bits/token 4.4892 acc 0.086 settle 0.000 blocks 256 spot_nll [3.122, 3.152, 3.083, 3.089] unary_nll [4.027, 4.127, 4.086, 4.216]\n"}
+,{"stream_name":"stdout","time":1255.604803655,"data":"step 1600/5000 loss 3.7413 (block 3.0632 claim 4.0114 conf 0.0219 bid 0.1602 cost 4.00) 0.0186s/step 53.9steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1259.171155345,"data":"step 1800/5000 loss 3.8679 (block 3.1771 claim 4.1083 conf 0.0223 bid 0.1507 cost 4.00) 0.0185s/step 54.1steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1262.829200052,"data":"step 2000/5000 loss 4.0449 (block 3.3485 claim 4.1447 conf 0.0228 bid 0.1510 cost 4.00) 0.0185s/step 54.2steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1262.974447822,"data":"eval step 2000: bpb 3.2681 unary_bpb 4.3826 bits/token 4.4043 acc 0.096 settle 0.000 blocks 256 spot_nll [2.993, 3.089, 3.01, 3.119] unary_nll [3.958, 4.08, 4.071, 4.267]\n"}
+,{"stream_name":"stdout","time":1266.560947229,"data":"step 2200/5000 loss 3.6342 (block 2.9635 claim 3.9565 conf 0.0183 bid 0.1677 cost 4.00) 0.0185s/step 54.1steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1270.172501343,"data":"step 2400/5000 loss 3.6211 (block 2.9404 claim 4.0354 conf 0.0211 bid 0.1555 cost 4.00) 0.0184s/step 54.2steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1272.090681991,"data":"eval step 2500: bpb 3.1947 unary_bpb 4.3642 bits/token 4.3053 acc 0.087 settle 0.000 blocks 256 spot_nll [2.932, 3.031, 2.958, 3.015] unary_nll [3.974, 4.067, 4.06, 4.206]\n"}
+,{"stream_name":"stdout","time":1273.887585069,"data":"step 2600/5000 loss 3.4768 (block 2.7944 claim 4.0429 conf 0.0215 bid 0.1583 cost 4.00) 0.0185s/step 54.2steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1277.398157337,"data":"step 2800/5000 loss 3.6528 (block 2.9563 claim 4.1469 conf 0.0237 bid 0.1486 cost 4.00) 0.0184s/step 54.4steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1280.971657985,"data":"step 3000/5000 loss 3.3033 (block 2.6301 claim 3.9870 conf 0.0174 bid 0.1584 cost 4.00) 0.0184s/step 54.5steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1281.106703816,"data":"eval step 3000: bpb 3.1185 unary_bpb 4.3809 bits/token 4.2027 acc 0.100 settle 0.000 blocks 256 spot_nll [2.874, 3.048, 2.809, 2.921] unary_nll [3.968, 4.098, 4.076, 4.226]\n"}
+,{"stream_name":"stdout","time":1284.713769352,"data":"step 3200/5000 loss 3.5855 (block 2.9075 claim 4.0104 conf 0.0216 bid 0.1605 cost 4.00) 0.0184s/step 54.4steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1288.259689249,"data":"step 3400/5000 loss 3.8228 (block 3.1236 claim 4.1461 conf 0.0272 bid 0.1595 cost 4.00) 0.0183s/step 54.5steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1290.186983541,"data":"eval step 3500: bpb 3.0983 unary_bpb 4.3657 bits/token 4.1755 acc 0.101 settle 0.000 blocks 256 spot_nll [2.869, 2.96, 2.847, 2.901] unary_nll [3.984, 4.05, 4.07, 4.208]\n"}
+,{"stream_name":"stdout","time":1291.986927874,"data":"step 3600/5000 loss 3.6055 (block 2.9220 claim 4.0717 conf 0.0157 bid 0.1482 cost 4.00) 0.0184s/step 54.5steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1295.593368431,"data":"step 3800/5000 loss 3.0422 (block 2.3615 claim 4.0233 conf 0.0251 bid 0.1610 cost 4.00) 0.0183s/step 54.5steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1299.189904555,"data":"step 4000/5000 loss 3.2014 (block 2.5374 claim 3.9185 conf 0.0174 bid 0.1636 cost 4.00) 0.0183s/step 54.6steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1299.325980476,"data":"eval step 4000: bpb 3.0908 unary_bpb 4.3844 bits/token 4.1654 acc 0.108 settle 0.000 blocks 256 spot_nll [2.838, 2.922, 2.848, 2.942] unary_nll [3.971, 4.079, 4.1, 4.232]\n"}
+,{"stream_name":"stdout","time":1302.992005907,"data":"step 4200/5000 loss 3.6547 (block 2.9511 claim 4.1970 conf 0.0226 bid 0.1476 cost 4.00) 0.0184s/step 54.5steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1306.516665172,"data":"step 4400/5000 loss 3.3957 (block 2.7300 claim 3.9226 conf 0.0207 bid 0.1664 cost 4.00) 0.0183s/step 54.6steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1308.447034589,"data":"eval step 4500: bpb 3.0580 unary_bpb 4.3377 bits/token 4.1211 acc 0.120 settle 0.000 blocks 256 spot_nll [2.81, 2.91, 2.789, 2.917] unary_nll [3.935, 4.032, 4.043, 4.198]\n"}
+,{"stream_name":"stdout","time":1310.240593201,"data":"step 4600/5000 loss 3.1696 (block 2.4916 claim 4.0240 conf 0.0180 bid 0.1538 cost 4.00) 0.0183s/step 54.5steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1313.874887714,"data":"step 4800/5000 loss 3.5190 (block 2.8355 claim 4.0412 conf 0.0250 bid 0.1616 cost 4.00) 0.0183s/step 54.6steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1317.449925302,"data":"step 5000/5000 loss 3.3283 (block 2.6654 claim 3.8956 conf 0.0213 bid 0.1715 cost 4.00) 0.0183s/step 54.6steps/s device cuda params 64109\n"}
+,{"stream_name":"stdout","time":1317.583083871,"data":"eval step 5000: bpb 3.0173 unary_bpb 4.3345 bits/token 4.0663 acc 0.131 settle 0.000 blocks 256 spot_nll [2.759, 2.849, 2.808, 2.858] unary_nll [3.937, 4.038, 4.035, 4.185]\n"}
+,{"stream_name":"stdout","time":1318.461366821,"data":"=== iecnn samples (4 completions) -\u003e /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_r1_s0.samples.json ===\n"}
+,{"stream_name":"stdout","time":1318.461398482,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.0 tokens=64 bytes=111\n"}
+,{"stream_name":"stdout","time":1318.461404705,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1318.461409375,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":1318.461429301,"data":"            \u003cusername\u003e\n"}
+,{"stream_name":"stdout","time":1318.461432019,"data":"        \u003cid\u003e1999\u003c/id\u003e\n"}
+,{"stream_name":"stdout","time":1318.461434577,"data":"      \u003c/contributor\u003e\n"}
+,{"stream_name":"stdout","time":1318.461436951,"data":"      \u003cminor pach post post with proved in co\n"}
+,{"stream_name":"stdout","time":1318.461439342,"data":"---\n"}
+,{"stream_name":"stdout","time":1318.461441632,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.7 tokens=64 bytes=139\n"}
+,{"stream_name":"stdout","time":1318.461444344,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1318.461446615,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":1318.461448976,"data":"            \u003cid\u003e4. Zid\u003e259\u003c/id\u003e\n"}
+,{"stream_name":"stdout","time":1318.461451377,"data":"      \u003c/gga\u003c/\u003e\n"}
+,{"stream_name":"stdout","time":1318.461453809,"data":"        \u003cp\u003e507\u003c/id\u003e\n"}
+,{"stream_name":"stdout","time":1318.461456164,"data":"      \u003c/contributor\u003e\n"}
+,{"stream_name":"stdout","time":1318.461458507,"data":"      \u003cminor Daf\u003c/comment\u003e\n"}
+,{"stream_name":"stdout","time":1318.461460829,"data":"      \u003ctext\u003e\n"}
+,{"stream_name":"stdout","time":1318.461463166,"data":"    \u003c/revis\n"}
+,{"stream_name":"stdout","time":1318.46146547,"data":"---\n"}
+,{"stream_name":"stdout","time":1318.461467705,"data":"PROMPT 'The history of the ' temp=0.0 tokens=64 bytes=78\n"}
+,{"stream_name":"stdout","time":1318.461470065,"data":"The history of the selled in complical post promed in comperical post post post with proved in co\n"}
+,{"stream_name":"stdout","time":1318.461472524,"data":"---\n"}
+,{"stream_name":"stdout","time":1318.461474745,"data":"PROMPT 'The history of the ' temp=0.7 tokens=64 bytes=83\n"}
+,{"stream_name":"stdout","time":1318.461477106,"data":"The history of the chopention diverses and shour mearge laced in setracted in comperican sectivent a d\n"}
+,{"stream_name":"stdout","time":1318.461479539,"data":"---\n"}
+,{"stream_name":"stdout","time":1318.461899145,"data":"saved /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_r1_s0.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_r1_s0.best.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/m103_claim15_r1_s0.metrics.json (best bpb 3.0173)\n"}
+,{"stream_name":"stdout","time":1319.237962136,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":1319.239328425,"data":"equal_seconds target (mean hybrid train_elapsed_sec): 152.5 full_round_mean: 171.5\n"}
+,{"stream_name":"stdout","time":1319.246760873,"data":"\n"}
+,{"stream_name":"stdout","time":1319.246802579,"data":"+ /usr/bin/python3 scripts/train_baseline.py --config /tmp/iecnn_work/enwik8_gpu_hybrid4/configs/diag_baseline_s0.json --ubm /tmp/iecnn_work/enwik8_gpu_hybrid4/ubm.json --train /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_train.bin --val /tmp/iecnn_work/enwik8_gpu_hybrid4/diag_val.bin --out /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/baseline_eqclock_s0.pt --device cuda --steps 100000 --batch-size 32 --seed 0 --max-seconds 152.5\n"}
+,{"stream_name":"stderr","time":1347.156202575,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.\n"}
+,{"stream_name":"stderr","time":1347.156249321,"data":"  src_key_padding_mask = F._canonical_mask(\n"}
+,{"stream_name":"stdout","time":1348.613903547,"data":"step 1/100000 loss 25.1865 1.7215s/step 0.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1350.053493642,"data":"step 200/100000 loss 4.0877 0.0158s/step 63.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1351.494675194,"data":"step 400/100000 loss 3.9545 0.0115s/step 86.9steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1352.325223543,"data":"eval step 500: bpb 3.9597 bits/token 5.3363 acc 0.123 blocks 256 spot_nll [3.697, 3.76, 3.659, 3.68]\n"}
+,{"stream_name":"stdout","time":1353.084794226,"data":"step 600/100000 loss 3.7072 0.0103s/step 96.9steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1354.518816324,"data":"step 800/100000 loss 3.3004 0.0095s/step 104.9steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1355.931503094,"data":"step 1000/100000 loss 3.0596 0.0090s/step 110.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1355.950215827,"data":"eval step 1000: bpb 3.6183 bits/token 4.8762 acc 0.149 blocks 256 spot_nll [3.468, 3.335, 3.397, 3.321]\n"}
+,{"stream_name":"stdout","time":1357.372844276,"data":"step 1200/100000 loss 3.2873 0.0087s/step 114.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1358.808072995,"data":"step 1400/100000 loss 3.1914 0.0085s/step 117.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1359.541367143,"data":"eval step 1500: bpb 3.3875 bits/token 4.5652 acc 0.199 blocks 256 spot_nll [3.187, 3.173, 3.118, 3.179]\n"}
+,{"stream_name":"stdout","time":1360.275006657,"data":"step 1600/100000 loss 3.0851 0.0084s/step 119.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1361.716667244,"data":"step 1800/100000 loss 3.1855 0.0082s/step 121.4steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1363.256523798,"data":"step 2000/100000 loss 3.3187 0.0082s/step 122.2steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1363.275896178,"data":"eval step 2000: bpb 3.2691 bits/token 4.4057 acc 0.207 blocks 256 spot_nll [3.024, 3.095, 3.016, 3.08]\n"}
+,{"stream_name":"stdout","time":1364.852072827,"data":"step 2200/100000 loss 2.9761 0.0082s/step 122.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1366.271984033,"data":"step 2400/100000 loss 2.8984 0.0081s/step 123.8steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1367.012556602,"data":"eval step 2500: bpb 3.1899 bits/token 4.2989 acc 0.213 blocks 256 spot_nll [2.921, 3.02, 2.966, 3.013]\n"}
+,{"stream_name":"stdout","time":1367.751128397,"data":"step 2600/100000 loss 2.7692 0.0080s/step 124.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1369.193131455,"data":"step 2800/100000 loss 2.9474 0.0080s/step 125.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1370.629063773,"data":"step 3000/100000 loss 2.6360 0.0079s/step 126.4steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1370.647451113,"data":"eval step 3000: bpb 3.1121 bits/token 4.1940 acc 0.207 blocks 256 spot_nll [2.884, 3.017, 2.817, 2.911]\n"}
+,{"stream_name":"stdout","time":1372.070893866,"data":"step 3200/100000 loss 2.9857 0.0079s/step 127.1steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1373.539008126,"data":"step 3400/100000 loss 3.1261 0.0078s/step 127.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1374.278140808,"data":"eval step 3500: bpb 3.0833 bits/token 4.1552 acc 0.238 blocks 256 spot_nll [2.864, 2.945, 2.776, 2.936]\n"}
+,{"stream_name":"stdout","time":1374.997030775,"data":"step 3600/100000 loss 2.8002 0.0078s/step 128.1steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1376.412323784,"data":"step 3800/100000 loss 2.3693 0.0078s/step 128.7steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1377.831056886,"data":"step 4000/100000 loss 2.5254 0.0077s/step 129.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1377.851596676,"data":"eval step 4000: bpb 3.0091 bits/token 4.0553 acc 0.239 blocks 256 spot_nll [2.81, 2.884, 2.726, 2.824]\n"}
+,{"stream_name":"stdout","time":1379.335594091,"data":"step 4200/100000 loss 2.8843 0.0077s/step 129.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1380.765278757,"data":"step 4400/100000 loss 2.6188 0.0077s/step 129.9steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1381.497876065,"data":"eval step 4500: bpb 2.9733 bits/token 4.0070 acc 0.263 blocks 256 spot_nll [2.775, 2.809, 2.72, 2.806]\n"}
+,{"stream_name":"stdout","time":1382.263864482,"data":"step 4600/100000 loss 2.5881 0.0077s/step 130.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1383.754334264,"data":"step 4800/100000 loss 2.8563 0.0077s/step 130.2steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1385.186344935,"data":"step 5000/100000 loss 2.7803 0.0077s/step 130.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1385.206439435,"data":"eval step 5000: bpb 2.9718 bits/token 4.0049 acc 0.261 blocks 256 spot_nll [2.712, 2.875, 2.72, 2.797]\n"}
+,{"stream_name":"stdout","time":1386.618962526,"data":"step 5200/100000 loss 2.7395 0.0076s/step 130.9steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1388.048093948,"data":"step 5400/100000 loss 2.8774 0.0076s/step 131.2steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1388.774367718,"data":"eval step 5500: bpb 2.8493 bits/token 3.8398 acc 0.269 blocks 256 spot_nll [2.641, 2.721, 2.599, 2.685]\n"}
+,{"stream_name":"stdout","time":1389.50598702,"data":"step 5600/100000 loss 2.8755 0.0076s/step 131.4steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1390.954670029,"data":"step 5800/100000 loss 2.9940 0.0076s/step 131.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1392.391731476,"data":"step 6000/100000 loss 2.7985 0.0076s/step 131.9steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1392.410798484,"data":"eval step 6000: bpb 2.9080 bits/token 3.9190 acc 0.286 blocks 256 spot_nll [2.75, 2.799, 2.638, 2.679]\n"}
+,{"stream_name":"stdout","time":1393.818794254,"data":"step 6200/100000 loss 2.6931 0.0076s/step 132.1steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1395.228814812,"data":"step 6400/100000 loss 2.5544 0.0076s/step 132.4steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1395.954389883,"data":"eval step 6500: bpb 2.8855 bits/token 3.8886 acc 0.277 blocks 256 spot_nll [2.697, 2.757, 2.607, 2.721]\n"}
+,{"stream_name":"stdout","time":1396.672257869,"data":"step 6600/100000 loss 2.4301 0.0075s/step 132.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1398.122210478,"data":"step 6800/100000 loss 2.6181 0.0075s/step 132.7steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1399.550878355,"data":"step 7000/100000 loss 3.0287 0.0075s/step 132.9steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1399.570486947,"data":"eval step 7000: bpb 2.9174 bits/token 3.9317 acc 0.257 blocks 256 spot_nll [2.687, 2.817, 2.672, 2.724]\n"}
+,{"stream_name":"stdout","time":1401.025254374,"data":"step 7200/100000 loss 2.5590 0.0075s/step 133.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1402.477280451,"data":"step 7400/100000 loss 2.3899 0.0075s/step 133.1steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1403.21204218,"data":"eval step 7500: bpb 2.8651 bits/token 3.8612 acc 0.268 blocks 256 spot_nll [2.664, 2.801, 2.578, 2.661]\n"}
+,{"stream_name":"stdout","time":1403.986861596,"data":"step 7600/100000 loss 2.2573 0.0075s/step 133.1steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1405.409364253,"data":"step 7800/100000 loss 2.3845 0.0075s/step 133.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1406.822221643,"data":"step 8000/100000 loss 2.3610 0.0075s/step 133.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1406.841924942,"data":"eval step 8000: bpb 2.8730 bits/token 3.8718 acc 0.283 blocks 256 spot_nll [2.68, 2.765, 2.661, 2.629]\n"}
+,{"stream_name":"stdout","time":1408.294121295,"data":"step 8200/100000 loss 2.2315 0.0075s/step 133.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1409.725267027,"data":"step 8400/100000 loss 2.6072 0.0075s/step 133.7steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1410.470722947,"data":"eval step 8500: bpb 2.8039 bits/token 3.7787 acc 0.295 blocks 256 spot_nll [2.644, 2.662, 2.548, 2.623]\n"}
+,{"stream_name":"stdout","time":1411.199820197,"data":"step 8600/100000 loss 2.7012 0.0075s/step 133.7steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1412.647941673,"data":"step 8800/100000 loss 2.5330 0.0075s/step 133.8steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1414.053302718,"data":"step 9000/100000 loss 2.5414 0.0075s/step 134.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1414.071145786,"data":"eval step 9000: bpb 2.7730 bits/token 3.7371 acc 0.296 blocks 256 spot_nll [2.553, 2.667, 2.507, 2.634]\n"}
+,{"stream_name":"stdout","time":1415.49173991,"data":"step 9200/100000 loss 2.8227 0.0075s/step 134.1steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1416.900917873,"data":"step 9400/100000 loss 2.4643 0.0074s/step 134.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1417.634555107,"data":"eval step 9500: bpb 2.7891 bits/token 3.7588 acc 0.303 blocks 256 spot_nll [2.596, 2.686, 2.531, 2.608]\n"}
+,{"stream_name":"stdout","time":1418.357296466,"data":"step 9600/100000 loss 2.4493 0.0074s/step 134.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1419.781839288,"data":"step 9800/100000 loss 2.7426 0.0074s/step 134.4steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1421.217622801,"data":"step 10000/100000 loss 2.2100 0.0074s/step 134.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1421.238645019,"data":"eval step 10000: bpb 2.7777 bits/token 3.7434 acc 0.295 blocks 256 spot_nll [2.606, 2.683, 2.51, 2.58]\n"}
+,{"stream_name":"stdout","time":1422.702109031,"data":"step 10200/100000 loss 2.5817 0.0074s/step 134.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1424.110444592,"data":"step 10400/100000 loss 2.2192 0.0074s/step 134.7steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1424.846816639,"data":"eval step 10500: bpb 2.7136 bits/token 3.6569 acc 0.320 blocks 256 spot_nll [2.503, 2.565, 2.511, 2.56]\n"}
+,{"stream_name":"stdout","time":1425.570380879,"data":"step 10600/100000 loss 2.6468 0.0074s/step 134.7steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1427.010255484,"data":"step 10800/100000 loss 2.6979 0.0074s/step 134.8steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1428.452369637,"data":"step 11000/100000 loss 2.4158 0.0074s/step 134.9steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1428.470125952,"data":"eval step 11000: bpb 2.7388 bits/token 3.6909 acc 0.302 blocks 256 spot_nll [2.555, 2.61, 2.502, 2.566]\n"}
+,{"stream_name":"stdout","time":1429.897289572,"data":"step 11200/100000 loss 2.4318 0.0074s/step 134.9steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1431.332083364,"data":"step 11400/100000 loss 2.7339 0.0074s/step 135.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1432.057910037,"data":"eval step 11500: bpb 2.7115 bits/token 3.6541 acc 0.315 blocks 256 spot_nll [2.491, 2.658, 2.484, 2.498]\n"}
+,{"stream_name":"stdout","time":1432.822178233,"data":"step 11600/100000 loss 2.3542 0.0074s/step 135.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1434.285388556,"data":"step 11800/100000 loss 2.1373 0.0074s/step 135.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1435.715477277,"data":"step 12000/100000 loss 2.2737 0.0074s/step 135.1steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1435.734932927,"data":"eval step 12000: bpb 2.6854 bits/token 3.6190 acc 0.311 blocks 256 spot_nll [2.517, 2.58, 2.451, 2.486]\n"}
+,{"stream_name":"stdout","time":1437.159880417,"data":"step 12200/100000 loss 2.6965 0.0074s/step 135.2steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1438.598533106,"data":"step 12400/100000 loss 2.3737 0.0074s/step 135.2steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1439.332982685,"data":"eval step 12500: bpb 2.6712 bits/token 3.5999 acc 0.328 blocks 256 spot_nll [2.46, 2.598, 2.441, 2.482]\n"}
+,{"stream_name":"stdout","time":1440.069405786,"data":"step 12600/100000 loss 2.3448 0.0074s/step 135.2steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1441.510983985,"data":"step 12800/100000 loss 2.6483 0.0074s/step 135.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1442.971544877,"data":"step 13000/100000 loss 2.8514 0.0074s/step 135.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1442.99448976,"data":"eval step 13000: bpb 2.6722 bits/token 3.6013 acc 0.316 blocks 256 spot_nll [2.513, 2.565, 2.43, 2.476]\n"}
+,{"stream_name":"stdout","time":1444.477808164,"data":"step 13200/100000 loss 2.5668 0.0074s/step 135.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1445.904621668,"data":"step 13400/100000 loss 2.5907 0.0074s/step 135.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1446.636106934,"data":"eval step 13500: bpb 2.6799 bits/token 3.6116 acc 0.319 blocks 256 spot_nll [2.504, 2.612, 2.46, 2.437]\n"}
+,{"stream_name":"stdout","time":1447.345476448,"data":"step 13600/100000 loss 2.5023 0.0074s/step 135.4steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1448.761829761,"data":"step 13800/100000 loss 2.1828 0.0074s/step 135.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1450.194797893,"data":"step 14000/100000 loss 2.6207 0.0074s/step 135.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1450.212592769,"data":"eval step 14000: bpb 2.6640 bits/token 3.5902 acc 0.322 blocks 256 spot_nll [2.518, 2.574, 2.418, 2.443]\n"}
+,{"stream_name":"stdout","time":1451.648501302,"data":"step 14200/100000 loss 2.4284 0.0074s/step 135.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1453.100891726,"data":"step 14400/100000 loss 2.3964 0.0074s/step 135.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1453.836735552,"data":"eval step 14500: bpb 2.6687 bits/token 3.5964 acc 0.338 blocks 256 spot_nll [2.54, 2.573, 2.378, 2.481]\n"}
+,{"stream_name":"stdout","time":1454.557803424,"data":"step 14600/100000 loss 2.9164 0.0074s/step 135.6steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1455.970464169,"data":"step 14800/100000 loss 2.8598 0.0074s/step 135.7steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1457.371962622,"data":"step 15000/100000 loss 2.3347 0.0074s/step 135.8steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1457.391769373,"data":"eval step 15000: bpb 2.6441 bits/token 3.5633 acc 0.329 blocks 256 spot_nll [2.437, 2.584, 2.388, 2.47]\n"}
+,{"stream_name":"stdout","time":1458.828148088,"data":"step 15200/100000 loss 2.4587 0.0074s/step 135.8steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1460.284593889,"data":"step 15400/100000 loss 2.4771 0.0074s/step 135.8steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1461.016866528,"data":"eval step 15500: bpb 2.6860 bits/token 3.6197 acc 0.315 blocks 256 spot_nll [2.519, 2.624, 2.399, 2.495]\n"}
+,{"stream_name":"stdout","time":1461.741697851,"data":"step 15600/100000 loss 2.6094 0.0074s/step 135.8steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1463.221093562,"data":"step 15800/100000 loss 2.6121 0.0074s/step 135.8steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1464.644058753,"data":"step 16000/100000 loss 2.4569 0.0074s/step 135.9steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1464.663887743,"data":"eval step 16000: bpb 2.6096 bits/token 3.5168 acc 0.336 blocks 256 spot_nll [2.395, 2.556, 2.382, 2.417]\n"}
+,{"stream_name":"stdout","time":1466.092635548,"data":"step 16200/100000 loss 2.3766 0.0074s/step 135.9steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1467.523891541,"data":"step 16400/100000 loss 2.6904 0.0074s/step 136.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1468.258926581,"data":"eval step 16500: bpb 2.6516 bits/token 3.5734 acc 0.327 blocks 256 spot_nll [2.45, 2.573, 2.416, 2.469]\n"}
+,{"stream_name":"stdout","time":1468.972796402,"data":"step 16600/100000 loss 2.2637 0.0074s/step 136.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1470.410888952,"data":"step 16800/100000 loss 2.2980 0.0074s/step 136.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1471.828972202,"data":"step 17000/100000 loss 2.4251 0.0073s/step 136.1steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1471.849527356,"data":"eval step 17000: bpb 2.5990 bits/token 3.5026 acc 0.337 blocks 256 spot_nll [2.364, 2.557, 2.396, 2.395]\n"}
+,{"stream_name":"stdout","time":1473.36419509,"data":"step 17200/100000 loss 2.7194 0.0074s/step 136.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1474.857066551,"data":"step 17400/100000 loss 2.7028 0.0074s/step 136.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1475.58598224,"data":"eval step 17500: bpb 2.6262 bits/token 3.5392 acc 0.330 blocks 256 spot_nll [2.44, 2.548, 2.378, 2.447]\n"}
+,{"stream_name":"stdout","time":1476.296139177,"data":"step 17600/100000 loss 2.6769 0.0074s/step 136.0steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1477.720906397,"data":"step 17800/100000 loss 2.9998 0.0073s/step 136.1steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1479.148361916,"data":"step 18000/100000 loss 2.4372 0.0073s/step 136.1steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1479.165873118,"data":"eval step 18000: bpb 2.6247 bits/token 3.5372 acc 0.342 blocks 256 spot_nll [2.434, 2.544, 2.369, 2.46]\n"}
+,{"stream_name":"stdout","time":1480.57540347,"data":"step 18200/100000 loss 2.2009 0.0073s/step 136.1steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1482.023017958,"data":"step 18400/100000 loss 2.2761 0.0073s/step 136.2steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1482.791615469,"data":"eval step 18500: bpb 2.6396 bits/token 3.5573 acc 0.335 blocks 256 spot_nll [2.463, 2.566, 2.368, 2.465]\n"}
+,{"stream_name":"stdout","time":1483.501708831,"data":"step 18600/100000 loss 2.5677 0.0073s/step 136.2steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1484.896552277,"data":"step 18800/100000 loss 2.3346 0.0073s/step 136.2steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1486.30338842,"data":"step 19000/100000 loss 2.6280 0.0073s/step 136.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1486.321552872,"data":"eval step 19000: bpb 2.5935 bits/token 3.4952 acc 0.351 blocks 256 spot_nll [2.4, 2.5, 2.359, 2.431]\n"}
+,{"stream_name":"stdout","time":1487.762730079,"data":"step 19200/100000 loss 2.4730 0.0073s/step 136.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1489.186084065,"data":"step 19400/100000 loss 2.2920 0.0073s/step 136.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1489.916549031,"data":"eval step 19500: bpb 2.6418 bits/token 3.5602 acc 0.327 blocks 256 spot_nll [2.467, 2.551, 2.386, 2.467]\n"}
+,{"stream_name":"stdout","time":1490.641382423,"data":"step 19600/100000 loss 2.4982 0.0073s/step 136.3steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1492.077963031,"data":"step 19800/100000 loss 2.3363 0.0073s/step 136.4steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1493.537752551,"data":"step 20000/100000 loss 2.4316 0.0073s/step 136.4steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1493.557143662,"data":"eval step 20000: bpb 2.6329 bits/token 3.5483 acc 0.318 blocks 256 spot_nll [2.422, 2.548, 2.41, 2.458]\n"}
+,{"stream_name":"stdout","time":1494.967531726,"data":"step 20200/100000 loss 2.8081 0.0073s/step 136.4steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1496.409349473,"data":"step 20400/100000 loss 2.2195 0.0073s/step 136.4steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1497.140017146,"data":"eval step 20500: bpb 2.6253 bits/token 3.5380 acc 0.318 blocks 256 spot_nll [2.429, 2.531, 2.375, 2.475]\n"}
+,{"stream_name":"stdout","time":1497.858519712,"data":"step 20600/100000 loss 2.0169 0.0073s/step 136.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1499.299197557,"data":"step 20800/100000 loss 2.2867 0.0073s/step 136.5steps/s device cuda params 64316\n"}
+,{"stream_name":"stdout","time":1499.416980627,"data":"eval step 20814: bpb 2.5902 bits/token 3.4907 acc 0.349 blocks 256 spot_nll [2.409, 2.507, 2.375, 2.386]\n"}
+,{"stream_name":"stdout","time":1499.426428651,"data":"stopped at step 20814 due to max_seconds=152.5\n"}
+,{"stream_name":"stdout","time":1499.894998531,"data":"=== baseline samples (4 completions) -\u003e /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/baseline_eqclock_s0.samples.json ===\n"}
+,{"stream_name":"stdout","time":1499.895030771,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.0 tokens=64 bytes=113\n"}
+,{"stream_name":"stdout","time":1499.895035343,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1499.895037911,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":1499.895040515,"data":"        \u003cip\u003e\n"}
+,{"stream_name":"stdout","time":1499.895043055,"data":"        \u003cid\u003e1999\u003c/id\u003e\n"}
+,{"stream_name":"stdout","time":1499.895045636,"data":"      \u003c/contributor\u003e\n"}
+,{"stream_name":"stdout","time":1499.895049124,"data":"      \u003ccomment\u003eAllowelloped in Anglicational in Anglicati\n"}
+,{"stream_name":"stdout","time":1499.895064201,"data":"---\n"}
+,{"stream_name":"stdout","time":1499.895068253,"data":"PROMPT '\u003cpage\u003e\\n    \u003ctitle\u003eAnarchism\u003c/title\u003e\\n' temp=0.7 tokens=64 bytes=121\n"}
+,{"stream_name":"stdout","time":1499.895072787,"data":"\u003cpage\u003e\n"}
+,{"stream_name":"stdout","time":1499.895076552,"data":"    \u003ctitle\u003eAnarchism\u003c/title\u003e\n"}
+,{"stream_name":"stdout","time":1499.895080891,"data":"        \u003cip\u003e\n"}
+,{"stream_name":"stdout","time":1499.895098395,"data":"        \u003cid\u003e406-003T[19:11:66Z\u003c/timestamp\u003e\n"}
+,{"stream_name":"stdout","time":1499.895102276,"data":"      \u003ccontributor\u003e\n"}
+,{"stream_name":"stdout","time":1499.895105779,"data":"        \u003cip\u003e21593\u003c/id\u003e\n"}
+,{"stream_name":"stdout","time":1499.895121337,"data":"      \u003ctimestamp\u003e20000\n"}
+,{"stream_name":"stdout","time":1499.895128429,"data":"---\n"}
+,{"stream_name":"stdout","time":1499.895130725,"data":"PROMPT 'The history of the ' temp=0.0 tokens=64 bytes=79\n"}
+,{"stream_name":"stdout","time":1499.895133207,"data":"The history of the [[Category]], which have with have with have with have with have with have with\n"}
+,{"stream_name":"stdout","time":1499.895135635,"data":"---\n"}
+,{"stream_name":"stdout","time":1499.895137836,"data":"PROMPT 'The history of the ' temp=0.7 tokens=64 bytes=81\n"}
+,{"stream_name":"stdout","time":1499.895140622,"data":"The history of the [[Category of The Rictional Romany, meanous a human inflacted a maditions.\n"}
+,{"stream_name":"stdout","time":1499.895143184,"data":"\n"}
+,{"stream_name":"stdout","time":1499.895145405,"data":"===Fr\n"}
+,{"stream_name":"stdout","time":1499.895147775,"data":"---\n"}
+,{"stream_name":"stdout","time":1499.895283254,"data":"saved /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/baseline_eqclock_s0.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/baseline_eqclock_s0.best.pt, /tmp/iecnn_work/enwik8_gpu_hybrid4/runs/baseline_eqclock_s0.metrics.json (best bpb 2.5902)\n"}
+,{"stream_name":"stdout","time":1500.710642858,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":1500.714450712,"data":"{\n"}
+,{"stream_name":"stdout","time":1500.714463341,"data":"  \"dataset\": \"enwik8\",\n"}
+,{"stream_name":"stdout","time":1500.714466309,"data":"  \"accelerator\": \"cuda\",\n"}
+,{"stream_name":"stdout","time":1500.71446876,"data":"  \"device\": \"cuda\",\n"}
+,{"stream_name":"stdout","time":1500.714471029,"data":"  \"device_str\": \"cuda\",\n"}
+,{"stream_name":"stdout","time":1500.714473391,"data":"  \"device_name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":1500.714475814,"data":"  \"torch\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":1500.714478069,"data":"  \"steps_requested\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.714480331,"data":"  \"batch_size\": 32,\n"}
+,{"stream_name":"stdout","time":1500.714482486,"data":"  \"eval_blocks\": 256,\n"}
+,{"stream_name":"stdout","time":1500.71448472,"data":"  \"variant_cap_seconds\": 450.0,\n"}
+,{"stream_name":"stdout","time":1500.714486993,"data":"  \"pilot_train_bytes\": 10000000,\n"}
+,{"stream_name":"stdout","time":1500.714489244,"data":"  \"pilot_val_bytes\": 500000,\n"}
+,{"stream_name":"stdout","time":1500.714491564,"data":"  \"ubm_trained_on_bytes\": 200000,\n"}
+,{"stream_name":"stdout","time":1500.714493776,"data":"  \"ubm_vocab\": 543,\n"}
+,{"stream_name":"stdout","time":1500.71449597,"data":"  \"ubm_fingerprint\": \"20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229\",\n"}
+,{"stream_name":"stdout","time":1500.714498383,"data":"  \"iecnn_params\": 64328,\n"}
+,{"stream_name":"stdout","time":1500.714500583,"data":"  \"baseline_params\": 64316,\n"}
+,{"stream_name":"stdout","time":1500.714502735,"data":"  \"baseline_config\": {\n"}
+,{"stream_name":"stdout","time":1500.714504912,"data":"    \"embed_dim\": 38,\n"}
+,{"stream_name":"stdout","time":1500.714507103,"data":"    \"num_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.714509302,"data":"    \"num_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.714511491,"data":"    \"dim_feedforward\": 200\n"}
+,{"stream_name":"stdout","time":1500.714520557,"data":"  },\n"}
+,{"stream_name":"stdout","time":1500.714522767,"data":"  \"equal_clock\": {\n"}
+,{"stream_name":"stdout","time":1500.714525257,"data":"    \"target_seconds\": 152.5,\n"}
+,{"stream_name":"stdout","time":1500.714527467,"data":"    \"budget_seconds\": 152.5,\n"}
+,{"stream_name":"stdout","time":1500.714529657,"data":"    \"baseline_label\": \"baseline_eqclock_s0\",\n"}
+,{"stream_name":"stdout","time":1500.714531917,"data":"    \"hybrid_elapsed_values\": [\n"}
+,{"stream_name":"stdout","time":1500.714534123,"data":"      170.17169713974,\n"}
+,{"stream_name":"stdout","time":1500.714536297,"data":"      174.44683051109314,\n"}
+,{"stream_name":"stdout","time":1500.714538431,"data":"      171.80127835273743,\n"}
+,{"stream_name":"stdout","time":1500.714540544,"data":"      170.4867558479309,\n"}
+,{"stream_name":"stdout","time":1500.714542669,"data":"      170.35979652404785,\n"}
+,{"stream_name":"stdout","time":1500.714544789,"data":"      118.7489845752716,\n"}
+,{"stream_name":"stdout","time":1500.714546927,"data":"      91.69378519058228\n"}
+,{"stream_name":"stdout","time":1500.714549042,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1500.714551156,"data":"    \"full_round_mean_seconds\": 171.45327167510987\n"}
+,{"stream_name":"stdout","time":1500.714553406,"data":"  },\n"}
+,{"stream_name":"stdout","time":1500.714555478,"data":"  \"parity_reference_bpb\": {\n"}
+,{"stream_name":"stdout","time":1500.714557751,"data":"    \"m103_claim0_s0\": 2.9256,\n"}
+,{"stream_name":"stdout","time":1500.714559928,"data":"    \"m103_base_s0\": 2.9778,\n"}
+,{"stream_name":"stdout","time":1500.714562096,"data":"    \"m103_claim15_s0\": 2.9324\n"}
+,{"stream_name":"stdout","time":1500.71456429,"data":"  },\n"}
+,{"stream_name":"stdout","time":1500.714566444,"data":"  \"variants\": {\n"}
+,{"stream_name":"stdout","time":1500.714568752,"data":"    \"m103_claim0_s0\": {\n"}
+,{"stream_name":"stdout","time":1500.71457094,"data":"      \"best_bpb\": 2.925588901808245,\n"}
+,{"stream_name":"stdout","time":1500.714573169,"data":"      \"best_step\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.714575447,"data":"      \"params\": 64217,\n"}
+,{"stream_name":"stdout","time":1500.714577661,"data":"      \"elapsed_sec\": 171.3879632949829,\n"}
+,{"stream_name":"stdout","time":1500.71457991,"data":"      \"train_elapsed_sec\": 170.17169713974,\n"}
+,{"stream_name":"stdout","time":1500.714582124,"data":"      \"steps_completed\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.714584399,"data":"      \"stop_reason\": \"steps\",\n"}
+,{"stream_name":"stdout","time":1500.714586631,"data":"      \"wall_sec\": 206.73509192466736,\n"}
+,{"stream_name":"stdout","time":1500.714588877,"data":"      \"steps_per_sec\": 29.38208929005478,\n"}
+,{"stream_name":"stdout","time":1500.714591056,"data":"      \"train_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.714593198,"data":"      \"model_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.714595365,"data":"      \"settle_rate\": 0.04296875,\n"}
+,{"stream_name":"stdout","time":1500.714597637,"data":"      \"mean_rounds\": 4.0,\n"}
+,{"stream_name":"stdout","time":1500.714599782,"data":"      \"accuracy\": 0.134765625,\n"}
+,{"stream_name":"stdout","time":1500.714601999,"data":"      \"unary_bpb\": 4.883187134081171,\n"}
+,{"stream_name":"stdout","time":1500.714604221,"data":"      \"bits_per_token\": 3.9426881684525172,\n"}
+,{"stream_name":"stdout","time":1500.714606457,"data":"      \"unary_bits_per_token\": 6.580857661164079,\n"}
+,{"stream_name":"stdout","time":1500.714608654,"data":"      \"per_spot_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.714613141,"data":"        2.8612364874264347,\n"}
+,{"stream_name":"stdout","time":1500.714615407,"data":"        2.9726777186228164,\n"}
+,{"stream_name":"stdout","time":1500.714617509,"data":"        2.8684689930776748,\n"}
+,{"stream_name":"stdout","time":1500.714619625,"data":"        3.002607308613597\n"}
+,{"stream_name":"stdout","time":1500.714621732,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.71462386,"data":"      \"per_spot_unary_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.714626039,"data":"        4.7607556735063365,\n"}
+,{"stream_name":"stdout","time":1500.714628152,"data":"        4.774138325318339,\n"}
+,{"stream_name":"stdout","time":1500.714630262,"data":"        4.8471176129280025,\n"}
+,{"stream_name":"stdout","time":1500.714632407,"data":"        5.164249111960743\n"}
+,{"stream_name":"stdout","time":1500.714634532,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.714637465,"data":"      \"mean_belief_entropy\": 5.247293949127197,\n"}
+,{"stream_name":"stdout","time":1500.714639809,"data":"      \"claims_per_block_per_dot\": [\n"}
+,{"stream_name":"stdout","time":1500.714642,"data":"        16.0\n"}
+,{"stream_name":"stdout","time":1500.714644102,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.714646191,"data":"      \"dot_spot_claim_accuracy\": [\n"}
+,{"stream_name":"stdout","time":1500.714648367,"data":"        [\n"}
+,{"stream_name":"stdout","time":1500.714650427,"data":"          0.072265625,\n"}
+,{"stream_name":"stdout","time":1500.714652549,"data":"          0.033203125,\n"}
+,{"stream_name":"stdout","time":1500.714654665,"data":"          0.0537109375,\n"}
+,{"stream_name":"stdout","time":1500.71465679,"data":"          0.0361328125\n"}
+,{"stream_name":"stdout","time":1500.714658942,"data":"        ]\n"}
+,{"stream_name":"stdout","time":1500.714661133,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.714663195,"data":"      \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.714665339,"data":"        \"claim\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.714667526,"data":"        \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.714669794,"data":"        \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.714671934,"data":"        \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.714674169,"data":"        \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.71467633,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.714678395,"data":"      \"lr\": 0.003,\n"}
+,{"stream_name":"stdout","time":1500.714680545,"data":"      \"model_config\": {\n"}
+,{"stream_name":"stdout","time":1500.714682906,"data":"        \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.714685062,"data":"        \"block_size\": 4,\n"}
+,{"stream_name":"stdout","time":1500.714687249,"data":"        \"prefix_window\": 12,\n"}
+,{"stream_name":"stdout","time":1500.714689425,"data":"        \"max_rounds\": 4,\n"}
+,{"stream_name":"stdout","time":1500.714691622,"data":"        \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.714693793,"data":"        \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.714695937,"data":"        \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.714698106,"data":"        \"support_threshold\": 0.4,\n"}
+,{"stream_name":"stdout","time":1500.714700994,"data":"        \"conflict_threshold\": 0.35,\n"}
+,{"stream_name":"stdout","time":1500.714716992,"data":"        \"change_threshold\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.714721671,"data":"        \"stable_rounds\": 2,\n"}
+,{"stream_name":"stdout","time":1500.714733117,"data":"        \"prefix_mode\": \"tagged\",\n"}
+,{"stream_name":"stdout","time":1500.714741006,"data":"        \"extra_write_threshold\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.714743346,"data":"        \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.714745496,"data":"        \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.714747681,"data":"        \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.714749906,"data":"        \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.71475225,"data":"        \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.714754402,"data":"        \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.714756596,"data":"        \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.714758824,"data":"        \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.714760997,"data":"        \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.71476316,"data":"        \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.71476534,"data":"        \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.714767759,"data":"        \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.714769938,"data":"        \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.714798389,"data":"        \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.714802588,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.714805805,"data":"      \"meta\": {\n"}
+,{"stream_name":"stdout","time":1500.714808968,"data":"        \"kind\": \"iecnn\",\n"}
+,{"stream_name":"stdout","time":1500.714812292,"data":"        \"name\": \"m103_claim0\",\n"}
+,{"stream_name":"stdout","time":1500.714815674,"data":"        \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.714822231,"data":"        \"params\": 64217,\n"}
+,{"stream_name":"stdout","time":1500.714824957,"data":"        \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.714827199,"data":"          \"claim\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.714829361,"data":"          \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.714831501,"data":"          \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.71483362,"data":"          \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.714835852,"data":"          \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.714838021,"data":"        },\n"}
+,{"stream_name":"stdout","time":1500.714840099,"data":"        \"model_overrides\": {\n"}
+,{"stream_name":"stdout","time":1500.714842289,"data":"          \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.71484456,"data":"          \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.714846723,"data":"          \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.714848915,"data":"          \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.714851074,"data":"          \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.714853289,"data":"          \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.714855442,"data":"          \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.714857641,"data":"          \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.714859827,"data":"          \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.714862001,"data":"          \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.714864186,"data":"          \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.714869569,"data":"          \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.714871796,"data":"          \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.714873955,"data":"          \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.714876645,"data":"          \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.714879051,"data":"          \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.714881352,"data":"          \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.714883505,"data":"        }\n"}
+,{"stream_name":"stdout","time":1500.714885584,"data":"      }\n"}
+,{"stream_name":"stdout","time":1500.714887679,"data":"    },\n"}
+,{"stream_name":"stdout","time":1500.714889761,"data":"    \"m103_base_s0\": {\n"}
+,{"stream_name":"stdout","time":1500.714891916,"data":"      \"best_bpb\": 2.9778454025595336,\n"}
+,{"stream_name":"stdout","time":1500.714894107,"data":"      \"best_step\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.714896251,"data":"      \"params\": 64217,\n"}
+,{"stream_name":"stdout","time":1500.714898436,"data":"      \"elapsed_sec\": 175.639244556427,\n"}
+,{"stream_name":"stdout","time":1500.714900641,"data":"      \"train_elapsed_sec\": 174.44683051109314,\n"}
+,{"stream_name":"stdout","time":1500.714902844,"data":"      \"steps_completed\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.714904997,"data":"      \"stop_reason\": \"steps\",\n"}
+,{"stream_name":"stdout","time":1500.714907218,"data":"      \"wall_sec\": 204.15271711349487,\n"}
+,{"stream_name":"stdout","time":1500.714909401,"data":"      \"steps_per_sec\": 28.662028340389067,\n"}
+,{"stream_name":"stdout","time":1500.714911601,"data":"      \"train_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.714913752,"data":"      \"model_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.714915896,"data":"      \"settle_rate\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.714918067,"data":"      \"mean_rounds\": 3.69921875,\n"}
+,{"stream_name":"stdout","time":1500.714920271,"data":"      \"accuracy\": 0.1181640625,\n"}
+,{"stream_name":"stdout","time":1500.714922466,"data":"      \"unary_bpb\": 4.2883684363075,\n"}
+,{"stream_name":"stdout","time":1500.714924666,"data":"      \"bits_per_token\": 4.013111968293122,\n"}
+,{"stream_name":"stdout","time":1500.714926861,"data":"      \"unary_bits_per_token\": 5.779246525492528,\n"}
+,{"stream_name":"stdout","time":1500.714929058,"data":"      \"per_spot_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.714931206,"data":"        2.950577108457152,\n"}
+,{"stream_name":"stdout","time":1500.714933341,"data":"        2.978549143784127,\n"}
+,{"stream_name":"stdout","time":1500.714935557,"data":"        2.955603349006772,\n"}
+,{"stream_name":"stdout","time":1500.714937681,"data":"        3.028790616718836\n"}
+,{"stream_name":"stdout","time":1500.714939797,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.714941867,"data":"      \"per_spot_unary_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.714944113,"data":"        4.034020138652978,\n"}
+,{"stream_name":"stdout","time":1500.714946214,"data":"        4.208193577723741,\n"}
+,{"stream_name":"stdout","time":1500.714948328,"data":"        4.2891220057602055,\n"}
+,{"stream_name":"stdout","time":1500.714950437,"data":"        4.638903291883842\n"}
+,{"stream_name":"stdout","time":1500.714952614,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.714954706,"data":"      \"mean_belief_entropy\": 4.0260467529296875,\n"}
+,{"stream_name":"stdout","time":1500.714956922,"data":"      \"claims_per_block_per_dot\": [\n"}
+,{"stream_name":"stdout","time":1500.714961349,"data":"        13.7421875\n"}
+,{"stream_name":"stdout","time":1500.71496361,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.714965682,"data":"      \"dot_spot_claim_accuracy\": [\n"}
+,{"stream_name":"stdout","time":1500.714967871,"data":"        [\n"}
+,{"stream_name":"stdout","time":1500.714970019,"data":"          0.12640801001251564,\n"}
+,{"stream_name":"stdout","time":1500.714972328,"data":"          0.05687203791469194,\n"}
+,{"stream_name":"stdout","time":1500.714974472,"data":"          0.0894396551724138,\n"}
+,{"stream_name":"stdout","time":1500.714976602,"data":"          0.04118268215417107\n"}
+,{"stream_name":"stdout","time":1500.714978731,"data":"        ]\n"}
+,{"stream_name":"stdout","time":1500.714980803,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.714982862,"data":"      \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.714985038,"data":"        \"claim\": 0.25,\n"}
+,{"stream_name":"stdout","time":1500.714987195,"data":"        \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.714989323,"data":"        \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.714991471,"data":"        \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.714993633,"data":"        \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.714995796,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.714997848,"data":"      \"lr\": 0.003,\n"}
+,{"stream_name":"stdout","time":1500.714999991,"data":"      \"model_config\": {\n"}
+,{"stream_name":"stdout","time":1500.715002142,"data":"        \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.715004302,"data":"        \"block_size\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715006436,"data":"        \"prefix_window\": 12,\n"}
+,{"stream_name":"stdout","time":1500.715008571,"data":"        \"max_rounds\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715010716,"data":"        \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715012864,"data":"        \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.715017011,"data":"        \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.715019259,"data":"        \"support_threshold\": 0.4,\n"}
+,{"stream_name":"stdout","time":1500.715021457,"data":"        \"conflict_threshold\": 0.35,\n"}
+,{"stream_name":"stdout","time":1500.715024486,"data":"        \"change_threshold\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.715026667,"data":"        \"stable_rounds\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715028837,"data":"        \"prefix_mode\": \"tagged\",\n"}
+,{"stream_name":"stdout","time":1500.715031075,"data":"        \"extra_write_threshold\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.715033239,"data":"        \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715035447,"data":"        \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.715037727,"data":"        \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715039904,"data":"        \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715042062,"data":"        \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.715044251,"data":"        \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715046406,"data":"        \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715049103,"data":"        \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.715051354,"data":"        \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.715053539,"data":"        \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.715057869,"data":"        \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.715060107,"data":"        \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715062427,"data":"        \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.715064578,"data":"        \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.715067312,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.715069526,"data":"      \"meta\": {\n"}
+,{"stream_name":"stdout","time":1500.715071754,"data":"        \"kind\": \"iecnn\",\n"}
+,{"stream_name":"stdout","time":1500.71507392,"data":"        \"name\": \"m103_base\",\n"}
+,{"stream_name":"stdout","time":1500.715076185,"data":"        \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715078377,"data":"        \"params\": 64217,\n"}
+,{"stream_name":"stdout","time":1500.715080811,"data":"        \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.715083076,"data":"          \"claim\": 0.25,\n"}
+,{"stream_name":"stdout","time":1500.715085338,"data":"          \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715087467,"data":"          \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715089592,"data":"          \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.715092306,"data":"          \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.71509456,"data":"        },\n"}
+,{"stream_name":"stdout","time":1500.715096729,"data":"        \"model_overrides\": {\n"}
+,{"stream_name":"stdout","time":1500.715099007,"data":"          \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.715101267,"data":"          \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.71510343,"data":"          \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715105671,"data":"          \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.715107845,"data":"          \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715110134,"data":"          \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715112297,"data":"          \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.715114494,"data":"          \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.715116657,"data":"          \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.715118824,"data":"          \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.715121096,"data":"          \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715124117,"data":"          \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.715126287,"data":"          \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.715128414,"data":"          \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715130581,"data":"          \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.715132796,"data":"          \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.715134943,"data":"          \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.715137083,"data":"        }\n"}
+,{"stream_name":"stdout","time":1500.71513914,"data":"      }\n"}
+,{"stream_name":"stdout","time":1500.715141304,"data":"    },\n"}
+,{"stream_name":"stdout","time":1500.715143364,"data":"    \"m103_claim15_s0\": {\n"}
+,{"stream_name":"stdout","time":1500.715145546,"data":"      \"best_bpb\": 2.9323653173525015,\n"}
+,{"stream_name":"stdout","time":1500.715147713,"data":"      \"best_step\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.715149934,"data":"      \"params\": 64217,\n"}
+,{"stream_name":"stdout","time":1500.715154307,"data":"      \"elapsed_sec\": 173.00982356071472,\n"}
+,{"stream_name":"stdout","time":1500.715156692,"data":"      \"train_elapsed_sec\": 171.80127835273743,\n"}
+,{"stream_name":"stdout","time":1500.715158893,"data":"      \"steps_completed\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.715161116,"data":"      \"stop_reason\": \"steps\",\n"}
+,{"stream_name":"stdout","time":1500.715163312,"data":"      \"wall_sec\": 201.44836235046387,\n"}
+,{"stream_name":"stdout","time":1500.715165479,"data":"      \"steps_per_sec\": 29.10339229102908,\n"}
+,{"stream_name":"stdout","time":1500.715167638,"data":"      \"train_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715169775,"data":"      \"model_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715171898,"data":"      \"settle_rate\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.71517403,"data":"      \"mean_rounds\": 3.8359375,\n"}
+,{"stream_name":"stdout","time":1500.715176195,"data":"      \"accuracy\": 0.12109375,\n"}
+,{"stream_name":"stdout","time":1500.715178362,"data":"      \"unary_bpb\": 4.335304110887371,\n"}
+,{"stream_name":"stdout","time":1500.715180557,"data":"      \"bits_per_token\": 3.9518204472133323,\n"}
+,{"stream_name":"stdout","time":1500.715182749,"data":"      \"unary_bits_per_token\": 5.842499680688059,\n"}
+,{"stream_name":"stdout","time":1500.715184947,"data":"      \"per_spot_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.715187087,"data":"        2.8664456162246394,\n"}
+,{"stream_name":"stdout","time":1500.715189218,"data":"        2.969603294216847,\n"}
+,{"stream_name":"stdout","time":1500.715191346,"data":"        2.8930623292330924,\n"}
+,{"stream_name":"stdout","time":1500.715193477,"data":"        3.0029272686492208\n"}
+,{"stream_name":"stdout","time":1500.715195575,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715197636,"data":"      \"per_spot_unary_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.715199764,"data":"        4.143140613469613,\n"}
+,{"stream_name":"stdout","time":1500.715201857,"data":"        4.238083787208823,\n"}
+,{"stream_name":"stdout","time":1500.715203954,"data":"        4.316996285763833,\n"}
+,{"stream_name":"stdout","time":1500.715206054,"data":"        4.658491192378739\n"}
+,{"stream_name":"stdout","time":1500.715208154,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715210258,"data":"      \"mean_belief_entropy\": 4.099579334259033,\n"}
+,{"stream_name":"stdout","time":1500.71521272,"data":"      \"claims_per_block_per_dot\": [\n"}
+,{"stream_name":"stdout","time":1500.715214991,"data":"        15.07421875\n"}
+,{"stream_name":"stdout","time":1500.715217108,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715219177,"data":"      \"dot_spot_claim_accuracy\": [\n"}
+,{"stream_name":"stdout","time":1500.71522137,"data":"        [\n"}
+,{"stream_name":"stdout","time":1500.715223417,"data":"          0.11123110151187905,\n"}
+,{"stream_name":"stdout","time":1500.715225533,"data":"          0.057318321392016376,\n"}
+,{"stream_name":"stdout","time":1500.715227657,"data":"          0.08997955010224949,\n"}
+,{"stream_name":"stdout","time":1500.715229787,"data":"          0.04294478527607362\n"}
+,{"stream_name":"stdout","time":1500.715231891,"data":"        ]\n"}
+,{"stream_name":"stdout","time":1500.715233982,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715236522,"data":"      \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.715239728,"data":"        \"claim\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.715243331,"data":"        \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715247724,"data":"        \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715249947,"data":"        \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.715252267,"data":"        \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.715254388,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.715256443,"data":"      \"lr\": 0.003,\n"}
+,{"stream_name":"stdout","time":1500.715258574,"data":"      \"model_config\": {\n"}
+,{"stream_name":"stdout","time":1500.715260714,"data":"        \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.715262846,"data":"        \"block_size\": 4,\n"}
+,{"stream_name":"stdout","time":1500.71526498,"data":"        \"prefix_window\": 12,\n"}
+,{"stream_name":"stdout","time":1500.715267122,"data":"        \"max_rounds\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715269265,"data":"        \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715271395,"data":"        \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.715273522,"data":"        \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.715275708,"data":"        \"support_threshold\": 0.4,\n"}
+,{"stream_name":"stdout","time":1500.715277899,"data":"        \"conflict_threshold\": 0.35,\n"}
+,{"stream_name":"stdout","time":1500.715280086,"data":"        \"change_threshold\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.715282276,"data":"        \"stable_rounds\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715284535,"data":"        \"prefix_mode\": \"tagged\",\n"}
+,{"stream_name":"stdout","time":1500.715286772,"data":"        \"extra_write_threshold\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.715288945,"data":"        \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715291071,"data":"        \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.715293255,"data":"        \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715295399,"data":"        \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715297574,"data":"        \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.715299712,"data":"        \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715301865,"data":"        \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715304015,"data":"        \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.71530619,"data":"        \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.715308369,"data":"        \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.715310534,"data":"        \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.715312689,"data":"        \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715314852,"data":"        \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.715317019,"data":"        \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.715319151,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.715321216,"data":"      \"meta\": {\n"}
+,{"stream_name":"stdout","time":1500.715323342,"data":"        \"kind\": \"iecnn\",\n"}
+,{"stream_name":"stdout","time":1500.715325518,"data":"        \"name\": \"m103_claim15\",\n"}
+,{"stream_name":"stdout","time":1500.715327724,"data":"        \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715329844,"data":"        \"params\": 64217,\n"}
+,{"stream_name":"stdout","time":1500.715331979,"data":"        \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.71533416,"data":"          \"claim\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.71533652,"data":"          \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715340528,"data":"          \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715342809,"data":"          \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.715344932,"data":"          \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.715347201,"data":"        },\n"}
+,{"stream_name":"stdout","time":1500.715349277,"data":"        \"model_overrides\": {\n"}
+,{"stream_name":"stdout","time":1500.715351508,"data":"          \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.715353682,"data":"          \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715355834,"data":"          \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715357984,"data":"          \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.715360189,"data":"          \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715362346,"data":"          \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715364497,"data":"          \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.715366664,"data":"          \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.715368904,"data":"          \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.71537104,"data":"          \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.715373203,"data":"          \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715375372,"data":"          \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.71537753,"data":"          \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.715379647,"data":"          \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715381807,"data":"          \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.715384171,"data":"          \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.715386344,"data":"          \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.715388475,"data":"        }\n"}
+,{"stream_name":"stdout","time":1500.715390535,"data":"      }\n"}
+,{"stream_name":"stdout","time":1500.715392596,"data":"    },\n"}
+,{"stream_name":"stdout","time":1500.715394644,"data":"    \"m103_claim15_s1\": {\n"}
+,{"stream_name":"stdout","time":1500.7153968,"data":"      \"best_bpb\": 2.9848303428307084,\n"}
+,{"stream_name":"stdout","time":1500.715398949,"data":"      \"best_step\": 4500,\n"}
+,{"stream_name":"stdout","time":1500.715401069,"data":"      \"params\": 64217,\n"}
+,{"stream_name":"stdout","time":1500.715403187,"data":"      \"elapsed_sec\": 171.66717910766602,\n"}
+,{"stream_name":"stdout","time":1500.715405349,"data":"      \"train_elapsed_sec\": 170.4867558479309,\n"}
+,{"stream_name":"stdout","time":1500.715407554,"data":"      \"steps_completed\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.715409706,"data":"      \"stop_reason\": \"steps\",\n"}
+,{"stream_name":"stdout","time":1500.715411894,"data":"      \"wall_sec\": 200.10466051101685,\n"}
+,{"stream_name":"stdout","time":1500.715414076,"data":"      \"steps_per_sec\": 29.327791329784294,\n"}
+,{"stream_name":"stdout","time":1500.715416244,"data":"      \"train_seed\": 1,\n"}
+,{"stream_name":"stdout","time":1500.715418374,"data":"      \"model_seed\": 1,\n"}
+,{"stream_name":"stdout","time":1500.715420516,"data":"      \"settle_rate\": 0.998046875,\n"}
+,{"stream_name":"stdout","time":1500.715422707,"data":"      \"mean_rounds\": 3.82421875,\n"}
+,{"stream_name":"stdout","time":1500.715424865,"data":"      \"accuracy\": 0.1318359375,\n"}
+,{"stream_name":"stdout","time":1500.715428837,"data":"      \"unary_bpb\": 4.362346475472875,\n"}
+,{"stream_name":"stdout","time":1500.715431114,"data":"      \"bits_per_token\": 4.022525266705447,\n"}
+,{"stream_name":"stdout","time":1500.715433309,"data":"      \"unary_bits_per_token\": 5.878943492336491,\n"}
+,{"stream_name":"stdout","time":1500.715435499,"data":"      \"per_spot_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.715437651,"data":"        2.932329514634013,\n"}
+,{"stream_name":"stdout","time":1500.715439952,"data":"        3.005414459866688,\n"}
+,{"stream_name":"stdout","time":1500.715442079,"data":"        2.9176856957464135,\n"}
+,{"stream_name":"stdout","time":1500.715444181,"data":"        3.087861850039417\n"}
+,{"stream_name":"stdout","time":1500.71544628,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715448321,"data":"      \"per_spot_unary_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.715450423,"data":"        4.164673495778726,\n"}
+,{"stream_name":"stdout","time":1500.715452511,"data":"        4.2566384012885266,\n"}
+,{"stream_name":"stdout","time":1500.715454598,"data":"        4.336114934976751,\n"}
+,{"stream_name":"stdout","time":1500.715456706,"data":"        4.708513374146376\n"}
+,{"stream_name":"stdout","time":1500.715458815,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715460881,"data":"      \"mean_belief_entropy\": 4.002046585083008,\n"}
+,{"stream_name":"stdout","time":1500.715463081,"data":"      \"claims_per_block_per_dot\": [\n"}
+,{"stream_name":"stdout","time":1500.715465253,"data":"        14.34375\n"}
+,{"stream_name":"stdout","time":1500.715467357,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715469415,"data":"      \"dot_spot_claim_accuracy\": [\n"}
+,{"stream_name":"stdout","time":1500.715471553,"data":"        [\n"}
+,{"stream_name":"stdout","time":1500.715473593,"data":"          0.10861865407319952,\n"}
+,{"stream_name":"stdout","time":1500.715475753,"data":"          0.06637649619151251,\n"}
+,{"stream_name":"stdout","time":1500.71547787,"data":"          0.0894396551724138,\n"}
+,{"stream_name":"stdout","time":1500.715479976,"data":"          0.0408997955010225\n"}
+,{"stream_name":"stdout","time":1500.71548208,"data":"        ]\n"}
+,{"stream_name":"stdout","time":1500.715484143,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715486193,"data":"      \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.715488309,"data":"        \"claim\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.71549044,"data":"        \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715492576,"data":"        \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715494693,"data":"        \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.715496823,"data":"        \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.715498956,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.715501019,"data":"      \"lr\": 0.003,\n"}
+,{"stream_name":"stdout","time":1500.715503141,"data":"      \"model_config\": {\n"}
+,{"stream_name":"stdout","time":1500.715505273,"data":"        \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.715507406,"data":"        \"block_size\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715509527,"data":"        \"prefix_window\": 12,\n"}
+,{"stream_name":"stdout","time":1500.715511669,"data":"        \"max_rounds\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715513783,"data":"        \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715515907,"data":"        \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.715518017,"data":"        \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.715522717,"data":"        \"support_threshold\": 0.4,\n"}
+,{"stream_name":"stdout","time":1500.715525,"data":"        \"conflict_threshold\": 0.35,\n"}
+,{"stream_name":"stdout","time":1500.715527202,"data":"        \"change_threshold\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.715541705,"data":"        \"stable_rounds\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715545681,"data":"        \"prefix_mode\": \"tagged\",\n"}
+,{"stream_name":"stdout","time":1500.715549561,"data":"        \"extra_write_threshold\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.71555262,"data":"        \"seed\": 1,\n"}
+,{"stream_name":"stdout","time":1500.715556056,"data":"        \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.715559986,"data":"        \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715564003,"data":"        \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715567328,"data":"        \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.715574835,"data":"        \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715577368,"data":"        \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715579855,"data":"        \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.715582106,"data":"        \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.715584285,"data":"        \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.715586441,"data":"        \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.715588638,"data":"        \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.71559084,"data":"        \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.715592998,"data":"        \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.71559514,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.715597204,"data":"      \"meta\": {\n"}
+,{"stream_name":"stdout","time":1500.71559931,"data":"        \"kind\": \"iecnn\",\n"}
+,{"stream_name":"stdout","time":1500.715601466,"data":"        \"name\": \"m103_claim15\",\n"}
+,{"stream_name":"stdout","time":1500.715603658,"data":"        \"seed\": 1,\n"}
+,{"stream_name":"stdout","time":1500.715605775,"data":"        \"params\": 64217,\n"}
+,{"stream_name":"stdout","time":1500.71560792,"data":"        \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.715610058,"data":"          \"claim\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.715612181,"data":"          \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715614316,"data":"          \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715616435,"data":"          \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.715618566,"data":"          \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.715620704,"data":"        },\n"}
+,{"stream_name":"stdout","time":1500.715622805,"data":"        \"model_overrides\": {\n"}
+,{"stream_name":"stdout","time":1500.715624981,"data":"          \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.715627596,"data":"          \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715641063,"data":"          \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715644876,"data":"          \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.715649876,"data":"          \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715653155,"data":"          \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715657008,"data":"          \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.715664593,"data":"          \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.715668005,"data":"          \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.715671303,"data":"          \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.715678641,"data":"          \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715681187,"data":"          \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.715683397,"data":"          \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.71568561,"data":"          \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715687737,"data":"          \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.715689875,"data":"          \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.715692092,"data":"          \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.715694254,"data":"        }\n"}
+,{"stream_name":"stdout","time":1500.71569639,"data":"      }\n"}
+,{"stream_name":"stdout","time":1500.71569853,"data":"    },\n"}
+,{"stream_name":"stdout","time":1500.715700748,"data":"    \"m103_claim15_s2\": {\n"}
+,{"stream_name":"stdout","time":1500.715702911,"data":"      \"best_bpb\": 2.965724679479262,\n"}
+,{"stream_name":"stdout","time":1500.715705071,"data":"      \"best_step\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.715707218,"data":"      \"params\": 64217,\n"}
+,{"stream_name":"stdout","time":1500.71570935,"data":"      \"elapsed_sec\": 171.56825971603394,\n"}
+,{"stream_name":"stdout","time":1500.715711543,"data":"      \"train_elapsed_sec\": 170.35979652404785,\n"}
+,{"stream_name":"stdout","time":1500.715713714,"data":"      \"steps_completed\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.715715859,"data":"      \"stop_reason\": \"steps\",\n"}
+,{"stream_name":"stdout","time":1500.715718043,"data":"      \"wall_sec\": 199.94704222679138,\n"}
+,{"stream_name":"stdout","time":1500.7157202,"data":"      \"steps_per_sec\": 29.34964763998297,\n"}
+,{"stream_name":"stdout","time":1500.715722369,"data":"      \"train_seed\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715725003,"data":"      \"model_seed\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715744514,"data":"      \"settle_rate\": 0.994140625,\n"}
+,{"stream_name":"stdout","time":1500.715748671,"data":"      \"mean_rounds\": 3.88671875,\n"}
+,{"stream_name":"stdout","time":1500.715752563,"data":"      \"accuracy\": 0.1240234375,\n"}
+,{"stream_name":"stdout","time":1500.715755836,"data":"      \"unary_bpb\": 4.325322999539962,\n"}
+,{"stream_name":"stdout","time":1500.715759067,"data":"      \"bits_per_token\": 3.9967774000794742,\n"}
+,{"stream_name":"stdout","time":1500.715762318,"data":"      \"unary_bits_per_token\": 5.829048573598777,\n"}
+,{"stream_name":"stdout","time":1500.715765684,"data":"      \"per_spot_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.715768881,"data":"        2.903352821081393,\n"}
+,{"stream_name":"stdout","time":1500.71578963,"data":"        2.973133503917176,\n"}
+,{"stream_name":"stdout","time":1500.71579369,"data":"        2.9103094254627857,\n"}
+,{"stream_name":"stdout","time":1500.715797309,"data":"        3.080840181621286\n"}
+,{"stream_name":"stdout","time":1500.715800954,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715804592,"data":"      \"per_spot_unary_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.715808435,"data":"        4.123084483599513,\n"}
+,{"stream_name":"stdout","time":1500.715812389,"data":"        4.232833000530118,\n"}
+,{"stream_name":"stdout","time":1500.715819679,"data":"        4.307108663176906,\n"}
+,{"stream_name":"stdout","time":1500.715823022,"data":"        4.653971029693662\n"}
+,{"stream_name":"stdout","time":1500.715826221,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715829468,"data":"      \"mean_belief_entropy\": 4.1014084815979,\n"}
+,{"stream_name":"stdout","time":1500.715833914,"data":"      \"claims_per_block_per_dot\": [\n"}
+,{"stream_name":"stdout","time":1500.715837465,"data":"        15.31640625\n"}
+,{"stream_name":"stdout","time":1500.715845353,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715847841,"data":"      \"dot_spot_claim_accuracy\": [\n"}
+,{"stream_name":"stdout","time":1500.715850138,"data":"        [\n"}
+,{"stream_name":"stdout","time":1500.715852318,"data":"          0.11006289308176101,\n"}
+,{"stream_name":"stdout","time":1500.71585446,"data":"          0.0671414038657172,\n"}
+,{"stream_name":"stdout","time":1500.715856664,"data":"          0.08897876643073811,\n"}
+,{"stream_name":"stdout","time":1500.715858796,"data":"          0.04623115577889447\n"}
+,{"stream_name":"stdout","time":1500.715860925,"data":"        ]\n"}
+,{"stream_name":"stdout","time":1500.715863081,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.715865147,"data":"      \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.71586728,"data":"        \"claim\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.715869506,"data":"        \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715871651,"data":"        \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.715873869,"data":"        \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.715876541,"data":"        \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.715888919,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.715892502,"data":"      \"lr\": 0.003,\n"}
+,{"stream_name":"stdout","time":1500.715896294,"data":"      \"model_config\": {\n"}
+,{"stream_name":"stdout","time":1500.715900173,"data":"        \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.715904027,"data":"        \"block_size\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715907866,"data":"        \"prefix_window\": 12,\n"}
+,{"stream_name":"stdout","time":1500.715911191,"data":"        \"max_rounds\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715914403,"data":"        \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.715917657,"data":"        \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.715920898,"data":"        \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.715924251,"data":"        \"support_threshold\": 0.4,\n"}
+,{"stream_name":"stdout","time":1500.715927573,"data":"        \"conflict_threshold\": 0.35,\n"}
+,{"stream_name":"stdout","time":1500.715930897,"data":"        \"change_threshold\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.715934082,"data":"        \"stable_rounds\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715937379,"data":"        \"prefix_mode\": \"tagged\",\n"}
+,{"stream_name":"stdout","time":1500.71594078,"data":"        \"extra_write_threshold\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.715944018,"data":"        \"seed\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715947192,"data":"        \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.715950523,"data":"        \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.715958028,"data":"        \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715960447,"data":"        \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.715962635,"data":"        \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715967701,"data":"        \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.715969985,"data":"        \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.7159726,"data":"        \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.715985479,"data":"        \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.715989758,"data":"        \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.715993609,"data":"        \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.715997655,"data":"        \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.716001408,"data":"        \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.716005036,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.716008091,"data":"      \"meta\": {\n"}
+,{"stream_name":"stdout","time":1500.716011244,"data":"        \"kind\": \"iecnn\",\n"}
+,{"stream_name":"stdout","time":1500.716014469,"data":"        \"name\": \"m103_claim15\",\n"}
+,{"stream_name":"stdout","time":1500.716017681,"data":"        \"seed\": 2,\n"}
+,{"stream_name":"stdout","time":1500.716020879,"data":"        \"params\": 64217,\n"}
+,{"stream_name":"stdout","time":1500.716024121,"data":"        \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.716027332,"data":"          \"claim\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.716030633,"data":"          \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.716033855,"data":"          \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.716037071,"data":"          \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.716040272,"data":"          \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.716043485,"data":"        },\n"}
+,{"stream_name":"stdout","time":1500.716046543,"data":"        \"model_overrides\": {\n"}
+,{"stream_name":"stdout","time":1500.716049741,"data":"          \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.716053001,"data":"          \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.716056247,"data":"          \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.716063776,"data":"          \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.716066838,"data":"          \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.71607807,"data":"          \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.716082255,"data":"          \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.716085991,"data":"          \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.71609008,"data":"          \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.716093921,"data":"          \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.716097253,"data":"          \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.716100592,"data":"          \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.716103881,"data":"          \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.716107115,"data":"          \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.716110311,"data":"          \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.716114095,"data":"          \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.716117407,"data":"          \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.71612061,"data":"        }\n"}
+,{"stream_name":"stdout","time":1500.716127496,"data":"      }\n"}
+,{"stream_name":"stdout","time":1500.716130719,"data":"    },\n"}
+,{"stream_name":"stdout","time":1500.716133848,"data":"    \"m103_claim15_r2_s0\": {\n"}
+,{"stream_name":"stdout","time":1500.716137077,"data":"      \"best_bpb\": 2.932912280008296,\n"}
+,{"stream_name":"stdout","time":1500.716140321,"data":"      \"best_step\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.716144535,"data":"      \"params\": 64145,\n"}
+,{"stream_name":"stdout","time":1500.716147881,"data":"      \"elapsed_sec\": 119.70191764831543,\n"}
+,{"stream_name":"stdout","time":1500.71615485,"data":"      \"train_elapsed_sec\": 118.7489845752716,\n"}
+,{"stream_name":"stdout","time":1500.716157305,"data":"      \"steps_completed\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.716159833,"data":"      \"stop_reason\": \"steps\",\n"}
+,{"stream_name":"stdout","time":1500.716175285,"data":"      \"wall_sec\": 148.33697819709778,\n"}
+,{"stream_name":"stdout","time":1500.716179305,"data":"      \"steps_per_sec\": 42.10562320076634,\n"}
+,{"stream_name":"stdout","time":1500.716183261,"data":"      \"train_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.716186838,"data":"      \"model_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.716190753,"data":"      \"settle_rate\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.716194118,"data":"      \"mean_rounds\": 2.0,\n"}
+,{"stream_name":"stdout","time":1500.716197271,"data":"      \"accuracy\": 0.1201171875,\n"}
+,{"stream_name":"stdout","time":1500.716200474,"data":"      \"unary_bpb\": 4.3421770042122585,\n"}
+,{"stream_name":"stdout","time":1500.716203439,"data":"      \"bits_per_token\": 3.9525575648549305,\n"}
+,{"stream_name":"stdout","time":1500.71620664,"data":"      \"unary_bits_per_token\": 5.851761978332926,\n"}
+,{"stream_name":"stdout","time":1500.716209861,"data":"      \"per_spot_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.71621304,"data":"        2.8652375706620217,\n"}
+,{"stream_name":"stdout","time":1500.71621623,"data":"        2.9577919009904643,\n"}
+,{"stream_name":"stdout","time":1500.716219432,"data":"        2.897940735425021,\n"}
+,{"stream_name":"stdout","time":1500.716222654,"data":"        3.013875983752509\n"}
+,{"stream_name":"stdout","time":1500.716225744,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.716228757,"data":"      \"per_spot_unary_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.716231931,"data":"        4.165499296348159,\n"}
+,{"stream_name":"stdout","time":1500.716235248,"data":"        4.256881553487274,\n"}
+,{"stream_name":"stdout","time":1500.71624069,"data":"        4.315849533283222,\n"}
+,{"stream_name":"stdout","time":1500.716243758,"data":"        4.644859308282502\n"}
+,{"stream_name":"stdout","time":1500.716246803,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.71625367,"data":"      \"mean_belief_entropy\": 3.9965922832489014,\n"}
+,{"stream_name":"stdout","time":1500.716256163,"data":"      \"claims_per_block_per_dot\": [\n"}
+,{"stream_name":"stdout","time":1500.716259226,"data":"        8.0\n"}
+,{"stream_name":"stdout","time":1500.716271792,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.716275388,"data":"      \"dot_spot_claim_accuracy\": [\n"}
+,{"stream_name":"stdout","time":1500.716279457,"data":"        [\n"}
+,{"stream_name":"stdout","time":1500.716283154,"data":"          0.11328125,\n"}
+,{"stream_name":"stdout","time":1500.716286822,"data":"          0.064453125,\n"}
+,{"stream_name":"stdout","time":1500.716290036,"data":"          0.087890625,\n"}
+,{"stream_name":"stdout","time":1500.716293265,"data":"          0.046875\n"}
+,{"stream_name":"stdout","time":1500.716311376,"data":"        ]\n"}
+,{"stream_name":"stdout","time":1500.716314559,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.716317663,"data":"      \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.716320889,"data":"        \"claim\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.716324156,"data":"        \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.716327377,"data":"        \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.716330513,"data":"        \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.716333865,"data":"        \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.716337067,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.716340317,"data":"      \"lr\": 0.003,\n"}
+,{"stream_name":"stdout","time":1500.716347251,"data":"      \"model_config\": {\n"}
+,{"stream_name":"stdout","time":1500.716349743,"data":"        \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.716352239,"data":"        \"block_size\": 4,\n"}
+,{"stream_name":"stdout","time":1500.716363758,"data":"        \"prefix_window\": 12,\n"}
+,{"stream_name":"stdout","time":1500.716367508,"data":"        \"max_rounds\": 2,\n"}
+,{"stream_name":"stdout","time":1500.716371335,"data":"        \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.716374779,"data":"        \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.716378637,"data":"        \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.716382255,"data":"        \"support_threshold\": 0.4,\n"}
+,{"stream_name":"stdout","time":1500.716385591,"data":"        \"conflict_threshold\": 0.35,\n"}
+,{"stream_name":"stdout","time":1500.716388841,"data":"        \"change_threshold\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.716392067,"data":"        \"stable_rounds\": 2,\n"}
+,{"stream_name":"stdout","time":1500.716395301,"data":"        \"prefix_mode\": \"tagged\",\n"}
+,{"stream_name":"stdout","time":1500.716398586,"data":"        \"extra_write_threshold\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.716401802,"data":"        \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.716404956,"data":"        \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.716408255,"data":"        \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.716411466,"data":"        \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.716414688,"data":"        \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.716417871,"data":"        \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.716421011,"data":"        \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.716424233,"data":"        \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.716427545,"data":"        \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.716431155,"data":"        \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.71643474,"data":"        \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.716441806,"data":"        \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.716444083,"data":"        \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.716447009,"data":"        \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.716459308,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.716463008,"data":"      \"meta\": {\n"}
+,{"stream_name":"stdout","time":1500.716466886,"data":"        \"kind\": \"iecnn\",\n"}
+,{"stream_name":"stdout","time":1500.716470826,"data":"        \"name\": \"m103_claim15_r2\",\n"}
+,{"stream_name":"stdout","time":1500.716478181,"data":"        \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.71648157,"data":"        \"params\": 64145,\n"}
+,{"stream_name":"stdout","time":1500.716484768,"data":"        \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.716487965,"data":"          \"claim\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.716491173,"data":"          \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.716494409,"data":"          \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.71649761,"data":"          \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.716500826,"data":"          \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.716504033,"data":"        },\n"}
+,{"stream_name":"stdout","time":1500.716507115,"data":"        \"model_overrides\": {\n"}
+,{"stream_name":"stdout","time":1500.716511289,"data":"          \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.716514584,"data":"          \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.716517815,"data":"          \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.716521146,"data":"          \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.716524543,"data":"          \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.716527815,"data":"          \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.716535005,"data":"          \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.716537486,"data":"          \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.716540495,"data":"          \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.7165525999999,"data":"          \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.716556491,"data":"          \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.716560438,"data":"          \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.716564236,"data":"          \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.716568004,"data":"          \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.716571236,"data":"          \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.716574408,"data":"          \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.716577585,"data":"          \"focus_dim\": 0,\n"}
+,{"stream_name":"stdout","time":1500.716580843,"data":"          \"max_rounds\": 2\n"}
+,{"stream_name":"stdout","time":1500.71658409,"data":"        }\n"}
+,{"stream_name":"stdout","time":1500.716587196,"data":"      }\n"}
+,{"stream_name":"stdout","time":1500.716590343,"data":"    },\n"}
+,{"stream_name":"stdout","time":1500.716593386,"data":"    \"m103_claim15_r1_s0\": {\n"}
+,{"stream_name":"stdout","time":1500.716596572,"data":"      \"best_bpb\": 3.0173469281541867,\n"}
+,{"stream_name":"stdout","time":1500.716599788,"data":"      \"best_step\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.716602948,"data":"      \"params\": 64109,\n"}
+,{"stream_name":"stdout","time":1500.716606186,"data":"      \"elapsed_sec\": 92.56255197525024,\n"}
+,{"stream_name":"stdout","time":1500.716609446,"data":"      \"train_elapsed_sec\": 91.69378519058228,\n"}
+,{"stream_name":"stdout","time":1500.716612695,"data":"      \"steps_completed\": 5000,\n"}
+,{"stream_name":"stdout","time":1500.716615883,"data":"      \"stop_reason\": \"steps\",\n"}
+,{"stream_name":"stdout","time":1500.716619393,"data":"      \"wall_sec\": 121.17618918418884,\n"}
+,{"stream_name":"stdout","time":1500.716622672,"data":"      \"steps_per_sec\": 54.52932267555187,\n"}
+,{"stream_name":"stdout","time":1500.716632002,"data":"      \"train_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.716647695,"data":"      \"model_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.71665154,"data":"      \"settle_rate\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.716655173,"data":"      \"mean_rounds\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.716659059,"data":"      \"accuracy\": 0.130859375,\n"}
+,{"stream_name":"stdout","time":1500.716662981,"data":"      \"unary_bpb\": 4.334535351429017,\n"}
+,{"stream_name":"stdout","time":1500.71666674,"data":"      \"bits_per_token\": 4.066346446145291,\n"}
+,{"stream_name":"stdout","time":1500.716670056,"data":"      \"unary_bits_per_token\": 5.841463657199261,\n"}
+,{"stream_name":"stdout","time":1500.7166733,"data":"      \"per_spot_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.716676561,"data":"        2.9194265384284437,\n"}
+,{"stream_name":"stdout","time":1500.716679703,"data":"        2.98922257471411,\n"}
+,{"stream_name":"stdout","time":1500.7166828,"data":"        2.9975954601487507,\n"}
+,{"stream_name":"stdout","time":1500.716685909,"data":"        3.1702243229448968\n"}
+,{"stream_name":"stdout","time":1500.716689041,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.716692091,"data":"      \"per_spot_unary_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.716695285,"data":"        4.166857716838789,\n"}
+,{"stream_name":"stdout","time":1500.716698446,"data":"        4.236997107011953,\n"}
+,{"stream_name":"stdout","time":1500.716701629,"data":"        4.3073483970510145,\n"}
+,{"stream_name":"stdout","time":1500.716704723,"data":"        4.641620572318606\n"}
+,{"stream_name":"stdout","time":1500.71670787,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.716710967,"data":"      \"mean_belief_entropy\": 4.033657550811768,\n"}
+,{"stream_name":"stdout","time":1500.716714266,"data":"      \"claims_per_block_per_dot\": [\n"}
+,{"stream_name":"stdout","time":1500.716717893,"data":"        4.0\n"}
+,{"stream_name":"stdout","time":1500.71672504,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.716727426,"data":"      \"dot_spot_claim_accuracy\": [\n"}
+,{"stream_name":"stdout","time":1500.716729579,"data":"        [\n"}
+,{"stream_name":"stdout","time":1500.716732345,"data":"          0.1015625,\n"}
+,{"stream_name":"stdout","time":1500.71674977,"data":"          0.0625,\n"}
+,{"stream_name":"stdout","time":1500.716753461,"data":"          0.0859375,\n"}
+,{"stream_name":"stdout","time":1500.716757036,"data":"          0.04296875\n"}
+,{"stream_name":"stdout","time":1500.716760131,"data":"        ]\n"}
+,{"stream_name":"stdout","time":1500.716780557,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.716786657,"data":"      \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.716804032,"data":"        \"claim\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.716807672,"data":"        \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.716811174,"data":"        \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.71681457,"data":"        \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.716817963,"data":"        \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.716821389,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.716824649,"data":"      \"lr\": 0.003,\n"}
+,{"stream_name":"stdout","time":1500.716828024,"data":"      \"model_config\": {\n"}
+,{"stream_name":"stdout","time":1500.716831485,"data":"        \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.716834884,"data":"        \"block_size\": 4,\n"}
+,{"stream_name":"stdout","time":1500.716842164,"data":"        \"prefix_window\": 12,\n"}
+,{"stream_name":"stdout","time":1500.716845635,"data":"        \"max_rounds\": 1,\n"}
+,{"stream_name":"stdout","time":1500.716849086,"data":"        \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.716852548,"data":"        \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.716855944,"data":"        \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.716859401,"data":"        \"support_threshold\": 0.4,\n"}
+,{"stream_name":"stdout","time":1500.716866645,"data":"        \"conflict_threshold\": 0.35,\n"}
+,{"stream_name":"stdout","time":1500.716869051,"data":"        \"change_threshold\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.716872121,"data":"        \"stable_rounds\": 2,\n"}
+,{"stream_name":"stdout","time":1500.716885299,"data":"        \"prefix_mode\": \"tagged\",\n"}
+,{"stream_name":"stdout","time":1500.716889519,"data":"        \"extra_write_threshold\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.716893572,"data":"        \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.716897673,"data":"        \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.716901811,"data":"        \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.716905317,"data":"        \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.716908718,"data":"        \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.716912175,"data":"        \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.716915638,"data":"        \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.716919056,"data":"        \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.716922526,"data":"        \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.716926063,"data":"        \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.716929626,"data":"        \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.716933091,"data":"        \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.716936561,"data":"        \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.716940052,"data":"        \"focus_dim\": 0\n"}
+,{"stream_name":"stdout","time":1500.716943478,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.71694686,"data":"      \"meta\": {\n"}
+,{"stream_name":"stdout","time":1500.716950279,"data":"        \"kind\": \"iecnn\",\n"}
+,{"stream_name":"stdout","time":1500.716953765,"data":"        \"name\": \"m103_claim15_r1\",\n"}
+,{"stream_name":"stdout","time":1500.716957459,"data":"        \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.716964267,"data":"        \"params\": 64109,\n"}
+,{"stream_name":"stdout","time":1500.716967111,"data":"        \"loss_config\": {\n"}
+,{"stream_name":"stdout","time":1500.716979613,"data":"          \"claim\": 0.15,\n"}
+,{"stream_name":"stdout","time":1500.716983986,"data":"          \"conf\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.716987915,"data":"          \"bid\": 0.2,\n"}
+,{"stream_name":"stdout","time":1500.716991472,"data":"          \"cost\": 0.01,\n"}
+,{"stream_name":"stdout","time":1500.716995872,"data":"          \"bid_tau\": 0.25\n"}
+,{"stream_name":"stdout","time":1500.716999451,"data":"        },\n"}
+,{"stream_name":"stdout","time":1500.717002751,"data":"        \"model_overrides\": {\n"}
+,{"stream_name":"stdout","time":1500.717006209,"data":"          \"joint_mode\": \"chain\",\n"}
+,{"stream_name":"stdout","time":1500.717009703,"data":"          \"chain_lags\": 0,\n"}
+,{"stream_name":"stdout","time":1500.717016929,"data":"          \"chain_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.717020634,"data":"          \"chain_attn\": true,\n"}
+,{"stream_name":"stdout","time":1500.717024033,"data":"          \"chain_attn_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.717027473,"data":"          \"chain_attn_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.717030886,"data":"          \"chain_attn_ff\": 103,\n"}
+,{"stream_name":"stdout","time":1500.717034328,"data":"          \"chain_attn_bias\": true,\n"}
+,{"stream_name":"stdout","time":1500.717037792,"data":"          \"chain_attn_gate_init\": 1.0,\n"}
+,{"stream_name":"stdout","time":1500.717041337,"data":"          \"chain_attn_per_dot\": false,\n"}
+,{"stream_name":"stdout","time":1500.717044751,"data":"          \"prefix_recurrent\": false,\n"}
+,{"stream_name":"stdout","time":1500.717048216,"data":"          \"prefix_attn\": false,\n"}
+,{"stream_name":"stdout","time":1500.717051951,"data":"          \"num_dots\": 1,\n"}
+,{"stream_name":"stdout","time":1500.717058464,"data":"          \"writes_per_dot\": 4,\n"}
+,{"stream_name":"stdout","time":1500.717060783,"data":"          \"embed_dim\": 36,\n"}
+,{"stream_name":"stdout","time":1500.717064009,"data":"          \"hidden_dim\": 40,\n"}
+,{"stream_name":"stdout","time":1500.717076387,"data":"          \"focus_dim\": 0,\n"}
+,{"stream_name":"stdout","time":1500.71708064,"data":"          \"max_rounds\": 1\n"}
+,{"stream_name":"stdout","time":1500.717085547,"data":"        }\n"}
+,{"stream_name":"stdout","time":1500.717089601,"data":"      }\n"}
+,{"stream_name":"stdout","time":1500.717093527,"data":"    },\n"}
+,{"stream_name":"stdout","time":1500.717096805,"data":"    \"baseline_eqclock_s0\": {\n"}
+,{"stream_name":"stdout","time":1500.717100329,"data":"      \"best_bpb\": 2.590220395655718,\n"}
+,{"stream_name":"stdout","time":1500.717103749,"data":"      \"best_step\": 20814,\n"}
+,{"stream_name":"stdout","time":1500.717107165,"data":"      \"params\": 64316,\n"}
+,{"stream_name":"stdout","time":1500.717110606,"data":"      \"elapsed_sec\": 153.00301361083984,\n"}
+,{"stream_name":"stdout","time":1500.717114079,"data":"      \"train_elapsed_sec\": 152.53441309928894,\n"}
+,{"stream_name":"stdout","time":1500.717117514,"data":"      \"steps_completed\": 20814,\n"}
+,{"stream_name":"stdout","time":1500.717121002,"data":"      \"stop_reason\": \"time_limit\",\n"}
+,{"stream_name":"stdout","time":1500.717124581,"data":"      \"wall_sec\": 181.46393823623657,\n"}
+,{"stream_name":"stdout","time":1500.71712804,"data":"      \"steps_per_sec\": 136.45445363500747,\n"}
+,{"stream_name":"stdout","time":1500.717131495,"data":"      \"train_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.717135063,"data":"      \"model_seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.717138449,"data":"      \"settle_rate\": null,\n"}
+,{"stream_name":"stdout","time":1500.717141923,"data":"      \"mean_rounds\": null,\n"}
+,{"stream_name":"stdout","time":1500.717145361,"data":"      \"accuracy\": 0.3486328125,\n"}
+,{"stream_name":"stdout","time":1500.717152679,"data":"      \"unary_bpb\": null,\n"}
+,{"stream_name":"stdout","time":1500.717155573,"data":"      \"bits_per_token\": 3.490726705082901,\n"}
+,{"stream_name":"stdout","time":1500.717158859,"data":"      \"unary_bits_per_token\": null,\n"}
+,{"stream_name":"stdout","time":1500.717171692,"data":"      \"per_spot_bpb\": [\n"}
+,{"stream_name":"stdout","time":1500.717175877,"data":"        2.549656104289199,\n"}
+,{"stream_name":"stdout","time":1500.717179719,"data":"        2.6308732694617856,\n"}
+,{"stream_name":"stdout","time":1500.717187924,"data":"        2.535603089779293,\n"}
+,{"stream_name":"stdout","time":1500.717191408,"data":"        2.6465116211985835\n"}
+,{"stream_name":"stdout","time":1500.717194821,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1500.717198051,"data":"      \"per_spot_unary_bpb\": null,\n"}
+,{"stream_name":"stdout","time":1500.717201512,"data":"      \"mean_belief_entropy\": null,\n"}
+,{"stream_name":"stdout","time":1500.717205007,"data":"      \"claims_per_block_per_dot\": null,\n"}
+,{"stream_name":"stdout","time":1500.717208473,"data":"      \"dot_spot_claim_accuracy\": null,\n"}
+,{"stream_name":"stdout","time":1500.717211864,"data":"      \"loss_config\": null,\n"}
+,{"stream_name":"stdout","time":1500.717215261,"data":"      \"lr\": 0.003,\n"}
+,{"stream_name":"stdout","time":1500.717218706,"data":"      \"model_config\": {\n"}
+,{"stream_name":"stdout","time":1500.717222154,"data":"        \"embed_dim\": 38,\n"}
+,{"stream_name":"stdout","time":1500.717225602,"data":"        \"num_heads\": 2,\n"}
+,{"stream_name":"stdout","time":1500.717228928,"data":"        \"num_layers\": 2,\n"}
+,{"stream_name":"stdout","time":1500.717232116,"data":"        \"dim_feedforward\": 200,\n"}
+,{"stream_name":"stdout","time":1500.717235673,"data":"        \"context_length\": 15,\n"}
+,{"stream_name":"stdout","time":1500.717239095,"data":"        \"dropout\": 0.0,\n"}
+,{"stream_name":"stdout","time":1500.717242629,"data":"        \"tie_embeddings\": true,\n"}
+,{"stream_name":"stdout","time":1500.717250182,"data":"        \"seed\": 0\n"}
+,{"stream_name":"stdout","time":1500.717253073,"data":"      },\n"}
+,{"stream_name":"stdout","time":1500.717269573,"data":"      \"meta\": {\n"}
+,{"stream_name":"stdout","time":1500.717273463,"data":"        \"kind\": \"baseline\",\n"}
+,{"stream_name":"stdout","time":1500.717277533,"data":"        \"seed\": 0,\n"}
+,{"stream_name":"stdout","time":1500.717281319,"data":"        \"params\": 64316,\n"}
+,{"stream_name":"stdout","time":1500.717285514,"data":"        \"equal_clock_target_sec\": 152.5,\n"}
+,{"stream_name":"stdout","time":1500.717289427,"data":"        \"equal_clock_budget_sec\": 152.5\n"}
+,{"stream_name":"stdout","time":1500.717292907,"data":"      }\n"}
+,{"stream_name":"stdout","time":1500.717296182,"data":"    }\n"}
+,{"stream_name":"stdout","time":1500.717299451,"data":"  },\n"}
+,{"stream_name":"stdout","time":1500.717302717,"data":"  \"total_kernel_sec\": 1491.1177098751068\n"}
+,{"stream_name":"stdout","time":1500.717306175,"data":"}\n"}
+,{"stream_name":"stdout","time":1500.717309539,"data":"GPU4_DIAG_DONE\n"}
+,{"stream_name":"stderr","time":1503.734601703,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1503.734627977,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1504.036455088,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1504.036481211,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1504.971723206,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1506.127395779,"data":"[NbConvertApp] Writing 557869 bytes to __results__.html\n"}
+]

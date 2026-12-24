@@ -1,0 +1,882 @@
+{
+  "dataset": "enwik8",
+  "accelerator": "cuda",
+  "device": "cuda",
+  "device_str": "cuda",
+  "device_name": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "steps_requested": 5000,
+  "batch_size": 32,
+  "eval_blocks": 256,
+  "variant_cap_seconds": 450.0,
+  "pilot_train_bytes": 10000000,
+  "pilot_val_bytes": 500000,
+  "ubm_trained_on_bytes": 200000,
+  "ubm_vocab": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "iecnn_params": 64328,
+  "baseline_params": 64316,
+  "baseline_config": {
+    "embed_dim": 38,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dim_feedforward": 200
+  },
+  "equal_clock": {
+    "target_seconds": 152.5,
+    "budget_seconds": 152.5,
+    "baseline_label": "baseline_eqclock_s0",
+    "hybrid_elapsed_values": [
+      170.17169713974,
+      174.44683051109314,
+      171.80127835273743,
+      170.4867558479309,
+      170.35979652404785,
+      118.7489845752716,
+      91.69378519058228
+    ],
+    "full_round_mean_seconds": 171.45327167510987
+  },
+  "parity_reference_bpb": {
+    "m103_claim0_s0": 2.9256,
+    "m103_base_s0": 2.9778,
+    "m103_claim15_s0": 2.9324
+  },
+  "variants": {
+    "m103_claim0_s0": {
+      "best_bpb": 2.925588901808245,
+      "best_step": 5000,
+      "params": 64217,
+      "elapsed_sec": 171.3879632949829,
+      "train_elapsed_sec": 170.17169713974,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 206.73509192466736,
+      "steps_per_sec": 29.38208929005478,
+      "train_seed": 0,
+      "model_seed": 0,
+      "settle_rate": 0.04296875,
+      "mean_rounds": 4.0,
+      "accuracy": 0.134765625,
+      "unary_bpb": 4.883187134081171,
+      "bits_per_token": 3.9426881684525172,
+      "unary_bits_per_token": 6.580857661164079,
+      "per_spot_bpb": [
+        2.8612364874264347,
+        2.9726777186228164,
+        2.8684689930776748,
+        3.002607308613597
+      ],
+      "per_spot_unary_bpb": [
+        4.7607556735063365,
+        4.774138325318339,
+        4.8471176129280025,
+        5.164249111960743
+      ],
+      "mean_belief_entropy": 5.247293949127197,
+      "claims_per_block_per_dot": [
+        16.0
+      ],
+      "dot_spot_claim_accuracy": [
+        [
+          0.072265625,
+          0.033203125,
+          0.0537109375,
+          0.0361328125
+        ]
+      ],
+      "loss_config": {
+        "claim": 0.0,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 40,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 0,
+        "chain_recurrent": false,
+        "chain_attn": true,
+        "chain_attn_layers": 2,
+        "chain_attn_heads": 2,
+        "chain_attn_ff": 103,
+        "chain_attn_bias": true,
+        "chain_attn_gate_init": 1.0,
+        "chain_attn_per_dot": false,
+        "prefix_recurrent": false,
+        "prefix_attn": false,
+        "focus_dim": 0
+      },
+      "meta": {
+        "kind": "iecnn",
+        "name": "m103_claim0",
+        "seed": 0,
+        "params": 64217,
+        "loss_config": {
+          "claim": 0.0,
+          "conf": 0.2,
+          "bid": 0.2,
+          "cost": 0.01,
+          "bid_tau": 0.25
+        },
+        "model_overrides": {
+          "joint_mode": "chain",
+          "chain_lags": 0,
+          "chain_recurrent": false,
+          "chain_attn": true,
+          "chain_attn_layers": 2,
+          "chain_attn_heads": 2,
+          "chain_attn_ff": 103,
+          "chain_attn_bias": true,
+          "chain_attn_gate_init": 1.0,
+          "chain_attn_per_dot": false,
+          "prefix_recurrent": false,
+          "prefix_attn": false,
+          "num_dots": 1,
+          "writes_per_dot": 4,
+          "embed_dim": 36,
+          "hidden_dim": 40,
+          "focus_dim": 0
+        }
+      }
+    },
+    "m103_base_s0": {
+      "best_bpb": 2.9778454025595336,
+      "best_step": 5000,
+      "params": 64217,
+      "elapsed_sec": 175.639244556427,
+      "train_elapsed_sec": 174.44683051109314,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 204.15271711349487,
+      "steps_per_sec": 28.662028340389067,
+      "train_seed": 0,
+      "model_seed": 0,
+      "settle_rate": 1.0,
+      "mean_rounds": 3.69921875,
+      "accuracy": 0.1181640625,
+      "unary_bpb": 4.2883684363075,
+      "bits_per_token": 4.013111968293122,
+      "unary_bits_per_token": 5.779246525492528,
+      "per_spot_bpb": [
+        2.950577108457152,
+        2.978549143784127,
+        2.955603349006772,
+        3.028790616718836
+      ],
+      "per_spot_unary_bpb": [
+        4.034020138652978,
+        4.208193577723741,
+        4.2891220057602055,
+        4.638903291883842
+      ],
+      "mean_belief_entropy": 4.0260467529296875,
+      "claims_per_block_per_dot": [
+        13.7421875
+      ],
+      "dot_spot_claim_accuracy": [
+        [
+          0.12640801001251564,
+          0.05687203791469194,
+          0.0894396551724138,
+          0.04118268215417107
+        ]
+      ],
+      "loss_config": {
+        "claim": 0.25,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 40,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 0,
+        "chain_recurrent": false,
+        "chain_attn": true,
+        "chain_attn_layers": 2,
+        "chain_attn_heads": 2,
+        "chain_attn_ff": 103,
+        "chain_attn_bias": true,
+        "chain_attn_gate_init": 1.0,
+        "chain_attn_per_dot": false,
+        "prefix_recurrent": false,
+        "prefix_attn": false,
+        "focus_dim": 0
+      },
+      "meta": {
+        "kind": "iecnn",
+        "name": "m103_base",
+        "seed": 0,
+        "params": 64217,
+        "loss_config": {
+          "claim": 0.25,
+          "conf": 0.2,
+          "bid": 0.2,
+          "cost": 0.01,
+          "bid_tau": 0.25
+        },
+        "model_overrides": {
+          "joint_mode": "chain",
+          "chain_lags": 0,
+          "chain_recurrent": false,
+          "chain_attn": true,
+          "chain_attn_layers": 2,
+          "chain_attn_heads": 2,
+          "chain_attn_ff": 103,
+          "chain_attn_bias": true,
+          "chain_attn_gate_init": 1.0,
+          "chain_attn_per_dot": false,
+          "prefix_recurrent": false,
+          "prefix_attn": false,
+          "num_dots": 1,
+          "writes_per_dot": 4,
+          "embed_dim": 36,
+          "hidden_dim": 40,
+          "focus_dim": 0
+        }
+      }
+    },
+    "m103_claim15_s0": {
+      "best_bpb": 2.9323653173525015,
+      "best_step": 5000,
+      "params": 64217,
+      "elapsed_sec": 173.00982356071472,
+      "train_elapsed_sec": 171.80127835273743,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 201.44836235046387,
+      "steps_per_sec": 29.10339229102908,
+      "train_seed": 0,
+      "model_seed": 0,
+      "settle_rate": 1.0,
+      "mean_rounds": 3.8359375,
+      "accuracy": 0.12109375,
+      "unary_bpb": 4.335304110887371,
+      "bits_per_token": 3.9518204472133323,
+      "unary_bits_per_token": 5.842499680688059,
+      "per_spot_bpb": [
+        2.8664456162246394,
+        2.969603294216847,
+        2.8930623292330924,
+        3.0029272686492208
+      ],
+      "per_spot_unary_bpb": [
+        4.143140613469613,
+        4.238083787208823,
+        4.316996285763833,
+        4.658491192378739
+      ],
+      "mean_belief_entropy": 4.099579334259033,
+      "claims_per_block_per_dot": [
+        15.07421875
+      ],
+      "dot_spot_claim_accuracy": [
+        [
+          0.11123110151187905,
+          0.057318321392016376,
+          0.08997955010224949,
+          0.04294478527607362
+        ]
+      ],
+      "loss_config": {
+        "claim": 0.15,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 40,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 0,
+        "chain_recurrent": false,
+        "chain_attn": true,
+        "chain_attn_layers": 2,
+        "chain_attn_heads": 2,
+        "chain_attn_ff": 103,
+        "chain_attn_bias": true,
+        "chain_attn_gate_init": 1.0,
+        "chain_attn_per_dot": false,
+        "prefix_recurrent": false,
+        "prefix_attn": false,
+        "focus_dim": 0
+      },
+      "meta": {
+        "kind": "iecnn",
+        "name": "m103_claim15",
+        "seed": 0,
+        "params": 64217,
+        "loss_config": {
+          "claim": 0.15,
+          "conf": 0.2,
+          "bid": 0.2,
+          "cost": 0.01,
+          "bid_tau": 0.25
+        },
+        "model_overrides": {
+          "joint_mode": "chain",
+          "chain_lags": 0,
+          "chain_recurrent": false,
+          "chain_attn": true,
+          "chain_attn_layers": 2,
+          "chain_attn_heads": 2,
+          "chain_attn_ff": 103,
+          "chain_attn_bias": true,
+          "chain_attn_gate_init": 1.0,
+          "chain_attn_per_dot": false,
+          "prefix_recurrent": false,
+          "prefix_attn": false,
+          "num_dots": 1,
+          "writes_per_dot": 4,
+          "embed_dim": 36,
+          "hidden_dim": 40,
+          "focus_dim": 0
+        }
+      }
+    },
+    "m103_claim15_s1": {
+      "best_bpb": 2.9848303428307084,
+      "best_step": 4500,
+      "params": 64217,
+      "elapsed_sec": 171.66717910766602,
+      "train_elapsed_sec": 170.4867558479309,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 200.10466051101685,
+      "steps_per_sec": 29.327791329784294,
+      "train_seed": 1,
+      "model_seed": 1,
+      "settle_rate": 0.998046875,
+      "mean_rounds": 3.82421875,
+      "accuracy": 0.1318359375,
+      "unary_bpb": 4.362346475472875,
+      "bits_per_token": 4.022525266705447,
+      "unary_bits_per_token": 5.878943492336491,
+      "per_spot_bpb": [
+        2.932329514634013,
+        3.005414459866688,
+        2.9176856957464135,
+        3.087861850039417
+      ],
+      "per_spot_unary_bpb": [
+        4.164673495778726,
+        4.2566384012885266,
+        4.336114934976751,
+        4.708513374146376
+      ],
+      "mean_belief_entropy": 4.002046585083008,
+      "claims_per_block_per_dot": [
+        14.34375
+      ],
+      "dot_spot_claim_accuracy": [
+        [
+          0.10861865407319952,
+          0.06637649619151251,
+          0.0894396551724138,
+          0.0408997955010225
+        ]
+      ],
+      "loss_config": {
+        "claim": 0.15,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 40,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 1,
+        "joint_mode": "chain",
+        "chain_lags": 0,
+        "chain_recurrent": false,
+        "chain_attn": true,
+        "chain_attn_layers": 2,
+        "chain_attn_heads": 2,
+        "chain_attn_ff": 103,
+        "chain_attn_bias": true,
+        "chain_attn_gate_init": 1.0,
+        "chain_attn_per_dot": false,
+        "prefix_recurrent": false,
+        "prefix_attn": false,
+        "focus_dim": 0
+      },
+      "meta": {
+        "kind": "iecnn",
+        "name": "m103_claim15",
+        "seed": 1,
+        "params": 64217,
+        "loss_config": {
+          "claim": 0.15,
+          "conf": 0.2,
+          "bid": 0.2,
+          "cost": 0.01,
+          "bid_tau": 0.25
+        },
+        "model_overrides": {
+          "joint_mode": "chain",
+          "chain_lags": 0,
+          "chain_recurrent": false,
+          "chain_attn": true,
+          "chain_attn_layers": 2,
+          "chain_attn_heads": 2,
+          "chain_attn_ff": 103,
+          "chain_attn_bias": true,
+          "chain_attn_gate_init": 1.0,
+          "chain_attn_per_dot": false,
+          "prefix_recurrent": false,
+          "prefix_attn": false,
+          "num_dots": 1,
+          "writes_per_dot": 4,
+          "embed_dim": 36,
+          "hidden_dim": 40,
+          "focus_dim": 0
+        }
+      }
+    },
+    "m103_claim15_s2": {
+      "best_bpb": 2.965724679479262,
+      "best_step": 5000,
+      "params": 64217,
+      "elapsed_sec": 171.56825971603394,
+      "train_elapsed_sec": 170.35979652404785,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 199.94704222679138,
+      "steps_per_sec": 29.34964763998297,
+      "train_seed": 2,
+      "model_seed": 2,
+      "settle_rate": 0.994140625,
+      "mean_rounds": 3.88671875,
+      "accuracy": 0.1240234375,
+      "unary_bpb": 4.325322999539962,
+      "bits_per_token": 3.9967774000794742,
+      "unary_bits_per_token": 5.829048573598777,
+      "per_spot_bpb": [
+        2.903352821081393,
+        2.973133503917176,
+        2.9103094254627857,
+        3.080840181621286
+      ],
+      "per_spot_unary_bpb": [
+        4.123084483599513,
+        4.232833000530118,
+        4.307108663176906,
+        4.653971029693662
+      ],
+      "mean_belief_entropy": 4.1014084815979,
+      "claims_per_block_per_dot": [
+        15.31640625
+      ],
+      "dot_spot_claim_accuracy": [
+        [
+          0.11006289308176101,
+          0.0671414038657172,
+          0.08897876643073811,
+          0.04623115577889447
+        ]
+      ],
+      "loss_config": {
+        "claim": 0.15,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 4,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 40,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 2,
+        "joint_mode": "chain",
+        "chain_lags": 0,
+        "chain_recurrent": false,
+        "chain_attn": true,
+        "chain_attn_layers": 2,
+        "chain_attn_heads": 2,
+        "chain_attn_ff": 103,
+        "chain_attn_bias": true,
+        "chain_attn_gate_init": 1.0,
+        "chain_attn_per_dot": false,
+        "prefix_recurrent": false,
+        "prefix_attn": false,
+        "focus_dim": 0
+      },
+      "meta": {
+        "kind": "iecnn",
+        "name": "m103_claim15",
+        "seed": 2,
+        "params": 64217,
+        "loss_config": {
+          "claim": 0.15,
+          "conf": 0.2,
+          "bid": 0.2,
+          "cost": 0.01,
+          "bid_tau": 0.25
+        },
+        "model_overrides": {
+          "joint_mode": "chain",
+          "chain_lags": 0,
+          "chain_recurrent": false,
+          "chain_attn": true,
+          "chain_attn_layers": 2,
+          "chain_attn_heads": 2,
+          "chain_attn_ff": 103,
+          "chain_attn_bias": true,
+          "chain_attn_gate_init": 1.0,
+          "chain_attn_per_dot": false,
+          "prefix_recurrent": false,
+          "prefix_attn": false,
+          "num_dots": 1,
+          "writes_per_dot": 4,
+          "embed_dim": 36,
+          "hidden_dim": 40,
+          "focus_dim": 0
+        }
+      }
+    },
+    "m103_claim15_r2_s0": {
+      "best_bpb": 2.932912280008296,
+      "best_step": 5000,
+      "params": 64145,
+      "elapsed_sec": 119.70191764831543,
+      "train_elapsed_sec": 118.7489845752716,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 148.33697819709778,
+      "steps_per_sec": 42.10562320076634,
+      "train_seed": 0,
+      "model_seed": 0,
+      "settle_rate": 0.0,
+      "mean_rounds": 2.0,
+      "accuracy": 0.1201171875,
+      "unary_bpb": 4.3421770042122585,
+      "bits_per_token": 3.9525575648549305,
+      "unary_bits_per_token": 5.851761978332926,
+      "per_spot_bpb": [
+        2.8652375706620217,
+        2.9577919009904643,
+        2.897940735425021,
+        3.013875983752509
+      ],
+      "per_spot_unary_bpb": [
+        4.165499296348159,
+        4.256881553487274,
+        4.315849533283222,
+        4.644859308282502
+      ],
+      "mean_belief_entropy": 3.9965922832489014,
+      "claims_per_block_per_dot": [
+        8.0
+      ],
+      "dot_spot_claim_accuracy": [
+        [
+          0.11328125,
+          0.064453125,
+          0.087890625,
+          0.046875
+        ]
+      ],
+      "loss_config": {
+        "claim": 0.15,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 2,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 40,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 0,
+        "chain_recurrent": false,
+        "chain_attn": true,
+        "chain_attn_layers": 2,
+        "chain_attn_heads": 2,
+        "chain_attn_ff": 103,
+        "chain_attn_bias": true,
+        "chain_attn_gate_init": 1.0,
+        "chain_attn_per_dot": false,
+        "prefix_recurrent": false,
+        "prefix_attn": false,
+        "focus_dim": 0
+      },
+      "meta": {
+        "kind": "iecnn",
+        "name": "m103_claim15_r2",
+        "seed": 0,
+        "params": 64145,
+        "loss_config": {
+          "claim": 0.15,
+          "conf": 0.2,
+          "bid": 0.2,
+          "cost": 0.01,
+          "bid_tau": 0.25
+        },
+        "model_overrides": {
+          "joint_mode": "chain",
+          "chain_lags": 0,
+          "chain_recurrent": false,
+          "chain_attn": true,
+          "chain_attn_layers": 2,
+          "chain_attn_heads": 2,
+          "chain_attn_ff": 103,
+          "chain_attn_bias": true,
+          "chain_attn_gate_init": 1.0,
+          "chain_attn_per_dot": false,
+          "prefix_recurrent": false,
+          "prefix_attn": false,
+          "num_dots": 1,
+          "writes_per_dot": 4,
+          "embed_dim": 36,
+          "hidden_dim": 40,
+          "focus_dim": 0,
+          "max_rounds": 2
+        }
+      }
+    },
+    "m103_claim15_r1_s0": {
+      "best_bpb": 3.0173469281541867,
+      "best_step": 5000,
+      "params": 64109,
+      "elapsed_sec": 92.56255197525024,
+      "train_elapsed_sec": 91.69378519058228,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 121.17618918418884,
+      "steps_per_sec": 54.52932267555187,
+      "train_seed": 0,
+      "model_seed": 0,
+      "settle_rate": 0.0,
+      "mean_rounds": 1.0,
+      "accuracy": 0.130859375,
+      "unary_bpb": 4.334535351429017,
+      "bits_per_token": 4.066346446145291,
+      "unary_bits_per_token": 5.841463657199261,
+      "per_spot_bpb": [
+        2.9194265384284437,
+        2.98922257471411,
+        2.9975954601487507,
+        3.1702243229448968
+      ],
+      "per_spot_unary_bpb": [
+        4.166857716838789,
+        4.236997107011953,
+        4.3073483970510145,
+        4.641620572318606
+      ],
+      "mean_belief_entropy": 4.033657550811768,
+      "claims_per_block_per_dot": [
+        4.0
+      ],
+      "dot_spot_claim_accuracy": [
+        [
+          0.1015625,
+          0.0625,
+          0.0859375,
+          0.04296875
+        ]
+      ],
+      "loss_config": {
+        "claim": 0.15,
+        "conf": 0.2,
+        "bid": 0.2,
+        "cost": 0.01,
+        "bid_tau": 0.25
+      },
+      "lr": 0.003,
+      "model_config": {
+        "num_dots": 1,
+        "block_size": 4,
+        "prefix_window": 12,
+        "max_rounds": 1,
+        "writes_per_dot": 4,
+        "embed_dim": 36,
+        "hidden_dim": 40,
+        "support_threshold": 0.4,
+        "conflict_threshold": 0.35,
+        "change_threshold": 0.15,
+        "stable_rounds": 2,
+        "prefix_mode": "tagged",
+        "extra_write_threshold": 0.0,
+        "seed": 0,
+        "joint_mode": "chain",
+        "chain_lags": 0,
+        "chain_recurrent": false,
+        "chain_attn": true,
+        "chain_attn_layers": 2,
+        "chain_attn_heads": 2,
+        "chain_attn_ff": 103,
+        "chain_attn_bias": true,
+        "chain_attn_gate_init": 1.0,
+        "chain_attn_per_dot": false,
+        "prefix_recurrent": false,
+        "prefix_attn": false,
+        "focus_dim": 0
+      },
+      "meta": {
+        "kind": "iecnn",
+        "name": "m103_claim15_r1",
+        "seed": 0,
+        "params": 64109,
+        "loss_config": {
+          "claim": 0.15,
+          "conf": 0.2,
+          "bid": 0.2,
+          "cost": 0.01,
+          "bid_tau": 0.25
+        },
+        "model_overrides": {
+          "joint_mode": "chain",
+          "chain_lags": 0,
+          "chain_recurrent": false,
+          "chain_attn": true,
+          "chain_attn_layers": 2,
+          "chain_attn_heads": 2,
+          "chain_attn_ff": 103,
+          "chain_attn_bias": true,
+          "chain_attn_gate_init": 1.0,
+          "chain_attn_per_dot": false,
+          "prefix_recurrent": false,
+          "prefix_attn": false,
+          "num_dots": 1,
+          "writes_per_dot": 4,
+          "embed_dim": 36,
+          "hidden_dim": 40,
+          "focus_dim": 0,
+          "max_rounds": 1
+        }
+      }
+    },
+    "baseline_eqclock_s0": {
+      "best_bpb": 2.590220395655718,
+      "best_step": 20814,
+      "params": 64316,
+      "elapsed_sec": 153.00301361083984,
+      "train_elapsed_sec": 152.53441309928894,
+      "steps_completed": 20814,
+      "stop_reason": "time_limit",
+      "wall_sec": 181.46393823623657,
+      "steps_per_sec": 136.45445363500747,
+      "train_seed": 0,
+      "model_seed": 0,
+      "settle_rate": null,
+      "mean_rounds": null,
+      "accuracy": 0.3486328125,
+      "unary_bpb": null,
+      "bits_per_token": 3.490726705082901,
+      "unary_bits_per_token": null,
+      "per_spot_bpb": [
+        2.549656104289199,
+        2.6308732694617856,
+        2.535603089779293,
+        2.6465116211985835
+      ],
+      "per_spot_unary_bpb": null,
+      "mean_belief_entropy": null,
+      "claims_per_block_per_dot": null,
+      "dot_spot_claim_accuracy": null,
+      "loss_config": null,
+      "lr": 0.003,
+      "model_config": {
+        "embed_dim": 38,
+        "num_heads": 2,
+        "num_layers": 2,
+        "dim_feedforward": 200,
+        "context_length": 15,
+        "dropout": 0.0,
+        "tie_embeddings": true,
+        "seed": 0
+      },
+      "meta": {
+        "kind": "baseline",
+        "seed": 0,
+        "params": 64316,
+        "equal_clock_target_sec": 152.5,
+        "equal_clock_budget_sec": 152.5
+      }
+    }
+  },
+  "total_kernel_sec": 1491.1177098751068
+}

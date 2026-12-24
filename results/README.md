@@ -132,6 +132,26 @@ are never strict-G4 evidence and never modify `main`.
   seed 0 using mean GPU4 hybrid `train_elapsed_sec`. Results pending;
   pull to `results/hybrid_gpu4/`. Unconstrained evidence only.
 
+
+- GPU diagnostic `voidmaster000/iecnn-v0-hybrid-gpu4` completed (T4, 5,000
+  steps, batch 32, 256 eval blocks, same UBM/slices/fingerprint, test never
+  read; `results/hybrid_gpu4/`, total kernel **1,491.1 s**; manifest hashes
+  match GPU1–GPU3). Optimised forward **exactly replicated** seed-0 records:
+  `m103_claim0` 2.92559 vs 2.9256, `m103_base` 2.97785 vs 2.9778,
+  `m103_claim15` 2.93237 vs 2.9324 (Δ<5e-5), with **1.46–1.58× faster**
+  training (full-round 170.2–174.4 s, ~29.1–29.4 steps/s vs prior ~251–268 s
+  / ~18–19 steps/s). Claim-0.15 seeds 0/1/2 = `[2.9324, 2.9848, 2.9657]`,
+  mean **2.9610 ± 0.0266** vs baseline 2.9878 (paired Δ -0.0268, 2/3 wins),
+  keeping settlement 0.994–1.000, unary 4.325–4.362. Round probes seed 0:
+  `m103_claim15_r2` (64,145) 2.9329 in 118.7 s, settle 0.000, claims/dot 8.0;
+  `m103_claim15_r1` (64,109) 3.0173 in 91.7 s, settle 0.000, claims/dot 4.0.
+  **Equal-compute failure persists:** re-timed equal-clock baseline (budget
+  152.5 s) 20,814 steps = **2.5902** (136.45 steps/s); seed-0 best
+  `m103_claim0` 2.9256 in 170.2 s (+0.3354), claim15 2.9324 (+0.3421),
+  base 2.9778 (+0.3876), r2 +0.3427 vs mean-clock baseline, r1 +0.4271.
+  Settlement/freezing still unproven (r2 nearly equal bpb with zero settling);
+  unconstrained evidence only, G4 not passed.
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,
