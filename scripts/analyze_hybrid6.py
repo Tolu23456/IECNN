@@ -48,6 +48,20 @@ def main():
         raise SystemExit(f"missing {spath}")
     s = json.load(open(spath))
     v = s.get("variants", {})
+    # summary.json omits compile fields; load per-run metrics for exact records.
+    for name, rec in v.items():
+        mpath = os.path.join(
+            root, "results",
+            f"gpu_hybrid6_{name}.metrics.json",
+        )
+        if os.path.exists(mpath):
+            m = json.load(open(mpath))
+            tc = m.get("train_config") or {}
+            rec["_compile"] = tc.get("compile")
+            rec["_compile_mode"] = tc.get("compile_mode")
+            rec["_warmup"] = m.get("compile_warmup_sec") or tc.get(
+                "compile_warmup_sec", 0.0
+            )
     print("== protocol ==")
     for k in ("accelerator", "device_name", "torch", "steps_requested",
               "batch_size", "eval_blocks", "ubm_vocab", "ubm_fingerprint",
@@ -61,12 +75,12 @@ def main():
         mc = r.get("model_config") or {}
         print(
             f"{name:30s} bpb {_bpb(r):.5f} params {r.get('params')} "
-            f"steps {tc.get('steps_completed')} stop={tc.get('stop_reason')} "
+            f"steps {r.get('steps_completed') or tc.get('steps_completed')} stop={r.get('stop_reason') or tc.get('stop_reason')} "
             f"train_s {r.get('train_elapsed_sec', 0):7.2f} "
             f"wall_s {r.get('wall_sec', 0):7.2f} "
             f"sps {r.get('steps_per_sec', 0):6.1f} "
-            f"compile={tc.get('compile')} mode={tc.get('compile_mode')} "
-            f"warm {tc.get('compile_warmup_sec', 0):.2f}s "
+            f"compile={r.get('_compile')} mode={r.get('_compile_mode')} "
+            f"warm {r.get('_warmup', 0):.2f}s "
             f"settle {bm.get('settle_rate')} rounds {bm.get('mean_rounds')} "
             f"rounds_cfg {mc.get('max_rounds')} sr {mc.get('stable_rounds')}"
         )
@@ -79,7 +93,7 @@ def main():
         if a and b:
             av = [_bpb(x) for x in a]
             bv = [_bpb(x) for x in b]
-            d = [x - y for x, y in zip(av, bv)]
+            d = [y - x for x, y in zip(av, bv)]
             print(
                 f"{off} -> {on}: off {[round(x, 5) for x in av]} "
                 f"mean {_mean(av):.4f} sd {_sd(av):.4f}; "

@@ -193,12 +193,16 @@ are never strict-G4 evidence and never modify `main`.
   full step 34.653 ms; equal-clock eager baseline (166.63 s / 23,542 steps)
   2.55811 with compiled hybrid at 46.06 s +0.0243 vs baseline@time and full
   round eager +0.3541 -> equal-compute still unpassed.
-  **Iteration 012 (12:30 UTC)**: GPU6
-  `voidmaster000/iecnn-v0-hybrid-gpu6-dotctx-compile` running (`kaggle/
-  gpu_hybrid6_body.py`, `scripts/analyze_hybrid6.py`): matched-budget paired
-  `dc_off_ff102` / `dc_on_ff102` dot-context ablation (64,071 / 64,252 params,
-  3 seeds), compiled 2-round speed/parity, `reduce-overhead` mode, compiled
-  baseline and equal-clock baseline including compile warmup. Unconstrained
+  **Iteration 012 (12:30 UTC, complete)**: GPU6
+  `voidmaster000/iecnn-v0-hybrid-gpu6-dotctx-compile` (`results/hybrid_gpu6/`,
+  1,273.5 s) rejected `chain_attn_dot_ctx`: paired ff102 off 2.9693 vs on
+  2.9951 (+0.02578 worse, 2/3 seeds). Compiled `r2_ff103` exact parity 2.932914
+  at 131.3 sps; `baseline_compile` exact parity 2.971779 at 191.2 sps;
+  `reduce-overhead` **255.7 sps** (2.43x default compile; 1.34x faster step
+  rate than compiled baseline; warmup 27.43 s; bpb 2.96016). Equal-clock eager
+  baseline (120.42 s) 2.59903 still wins (best hybrid wall-time gap +0.22139).
+  **Iteration 013 / `pass.md` Session 001:** OC ⇄ KILO shared-file co-design
+  for parallel fast-weight/delta-rule dot equations. Unconstrained
   experiment-branch evidence only; G4 not passed; `main` frozen.
 
 ## Synthetic gates (G3)
