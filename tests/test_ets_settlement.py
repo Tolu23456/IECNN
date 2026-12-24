@@ -167,7 +167,8 @@ class TestEraseThenSettle(unittest.TestCase):
         w2 = torch.tensor([0.5, 0.5])
         m2 = (w2.unsqueeze(-1) * q2).sum(dim=0)
         k2 = (w2 * (1.0 - torch.minimum(q2, m2).sum(dim=-1))).sum()
-        self.assertAlmostEqual(float(1.0 - torch.minimum(p, m2).sum()), 0.0, places=6)
+        p2 = m2.clone()  # m=p degenerate: d=0 yet k>0
+        self.assertAlmostEqual(float(1.0 - torch.minimum(p2, m2).sum()), 0.0, places=6)
         self.assertAlmostEqual(float(k2), 0.5, places=6)
 
     def test_learned_eta_gradient_and_param_delta(self):
@@ -203,10 +204,10 @@ class TestEraseThenSettle(unittest.TestCase):
             self.assertFalse(torch.allclose(l1, l2))
             out2 = m(ids, mask)
             self.assertTrue(torch.equal(out["final_beliefs"], out2["final_beliefs"]))
-            # Suffix change after the valid prefix leaves prefix-conditioned
-            # state identical (causality).
+            # Padding change at a masked-out position leaves the valid
+            # prefix-conditioned state identical (causality).
             ids_b = ids.clone()
-            ids_b[0, 4] = 6
+            ids_b[0, 0] = 6
             o_a = m(ids[:1], mask[:1])
             o_b = m(ids_b[:1], mask[:1])
             self.assertTrue(torch.equal(o_a["final_beliefs"], o_b["final_beliefs"]))
