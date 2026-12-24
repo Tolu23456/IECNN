@@ -1,0 +1,19 @@
+[{"stream_name":"stderr","time":0.792120987,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":0.792179976,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":7.52474669,"data":"torch 2.11.0+cu130 cuda True Tesla T4\n"}
+,{"stream_name":"stdout","time":7.529139396,"data":"device: Tesla T4 torch 2.11.0+cu130\n"}
+,{"stream_name":"stdout","time":7.719369866,"data":"raw enwik8: /kaggle/input/datasets/nightfury1103/enwik8/enwik8 100000000\n"}
+,{"stream_name":"stdout","time":7.719401251,"data":"\n"}
+,{"stream_name":"stdout","time":7.719407496,"data":"+ /usr/bin/python3 scripts/prepare_enwik8.py --input /kaggle/input/datasets/nightfury1103/enwik8/enwik8 --out-dir /tmp/iecnn_work/enwik8_gpu_hybrid8 --ubm-train-bytes 200000 --max-compounds 32 --max-len 6 --min-occ 3 --mu 2.0\n"}
+,{"stream_name":"stdout","time":9.071962393,"data":"training UBM on 200000 training bytes ...\n"}
+,{"stream_name":"stdout","time":33.439832016,"data":"wrote splits + manifest to /tmp/iecnn_work/enwik8_gpu_hybrid8\n"}
+,{"stream_name":"stdout","time":33.480502563,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":33.590926363,"data":"vocab 543; IECNN params 64328; matched baseline d=38 h=2 L=2 ff=200 params 64316\n"}
+,{"stream_name":"stderr","time":33.646500535,"data":"variant ctrl115 seed 0 has 65897 params \u003e budget 64316\n"}
+,{"stream_name":"stderr","time":38.243589399,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":38.243638578,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":38.499161244,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":38.499189124,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":39.30096224,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":40.404872204,"data":"[NbConvertApp] Writing 584179 bytes to __results__.html\n"}
+]

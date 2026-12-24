@@ -147,6 +147,14 @@ class IECNNConfig:
     dfm_fast: bool = False
     dfm_rank: int = 8
     dfm_lambda_init: float = 0.0
+    # Unconstrained experiment only: erase-then-settle (ETS) disagreement-gated
+    # inertia. "none" is the documented settlement law; "scalar" applies
+    # r_eff=r(1-eta*(1-O(p,m))); "vector" (C2) applies the per-token targeted
+    # erase r_v=r(1-eta*(1-min(p,m)/max(p,m))) with P=sum_v r_v p_v in both
+    # p' and u'. Fixed eta=0 reduces bit-identically to the documented law.
+    ets_mode: str = "none"
+    ets_eta_init: float = 0.0
+    ets_learn_eta: bool = False
 
     @property
     def prefix_dim(self) -> int:
@@ -257,6 +265,10 @@ class IECNNConfig:
             raise ValueError("dfm_rank must be >= 1")
         if not math.isfinite(float(self.dfm_lambda_init)):
             raise ValueError("dfm_lambda_init must be finite")
+        if self.ets_mode not in ("none", "scalar", "vector"):
+            raise ValueError("ets_mode must be one of none, scalar, vector")
+        if not math.isfinite(float(self.ets_eta_init)):
+            raise ValueError("ets_eta_init must be finite")
 
 
 class IECNN(nn.Module):
@@ -337,6 +349,12 @@ class IECNN(nn.Module):
             self.dfm_W_k = None
             self.dfm_W_v = None
             self.dfm_lambda = None
+        # Optional ETS/C2 disagreement gate (0 params for fixed eta, +1 for
+        # a learned global eta; eta=0 fixed path is bit-identical to base).
+        if cfg.ets_mode != "none" and cfg.ets_learn_eta:
+            self.ets_eta = nn.Parameter(torch.tensor(float(cfg.ets_eta_init)))
+        else:
+            self.ets_eta = None
         # Optional causal recurrent state carried across the K-1 target-token
         # steps of the chain conditional law. It conditions each spot's
         # residual logits on the prefix context and earlier tokens; forward
@@ -630,14 +648,45 @@ class IECNN(nn.Module):
                 resistance = torch.where(blank_prev, torch.zeros_like(u_prev), u_prev * (1.0 - c_prev))
                 prior = torch.where(blank_prev.unsqueeze(-1), torch.zeros_like(p_prev),
                                     resistance.unsqueeze(-1) * p_prev)
-                p_candidate = (prior + num) / (resistance + Wtot).clamp(min=eps).unsqueeze(-1)
+                eta = self.ets_eta if self.ets_eta is not None else float(cfg.ets_eta_init)
+                ets_on = cfg.ets_mode != "none" and (
+                    self.ets_eta is not None or cfg.ets_eta_init != 0.0
+                )
+                if ets_on:
+                    if cfg.ets_mode == "scalar":
+                        # ETS: scalar disagreement d = TV(p,m) = 1 - O(p,m).
+                        d_ets = (1.0 - torch.minimum(p_prev, collective).sum(dim=-1)).clamp(0.0, 1.0)
+                        r_eff = resistance * (1.0 - eta * d_ets)
+                        total_ets = r_eff + Wtot
+                        p_candidate = (
+                            r_eff.unsqueeze(-1) * p_prev + num
+                        ) / total_ets.clamp(min=eps).unsqueeze(-1)
+                        sat_total = total_ets / (total_ets + 1.0)
+                    else:
+                        # C2: component-targeted erase with relative
+                        # disagreement g_v = 1 - min/max (0/0 -> 0).
+                        lo = torch.minimum(p_prev, collective)
+                        hi = torch.maximum(p_prev, collective)
+                        g_v = torch.where(
+                            hi > 0,
+                            1.0 - lo / hi.clamp(min=eps),
+                            torch.zeros_like(lo),
+                        ).clamp(0.0, 1.0)
+                        d_ets = (1.0 - lo.sum(dim=-1)).clamp(0.0, 1.0)
+                        r_v = resistance.unsqueeze(-1) * (1.0 - eta * g_v)
+                        p_mass = (r_v * p_prev).sum(dim=-1)
+                        total_ets = p_mass + Wtot
+                        p_candidate = (r_v * p_prev + num) / total_ets.clamp(min=eps).unsqueeze(-1)
+                        sat_total = total_ets / (total_ets + 1.0)
+                else:
+                    p_candidate = (prior + num) / (resistance + Wtot).clamp(min=eps).unsqueeze(-1)
+                    sat_total = (resistance + Wtot) / (resistance + Wtot + 1.0)
                 p_candidate = p_candidate / p_candidate.sum(dim=-1, keepdim=True).clamp(min=eps)
                 delta_candidate = torch.where(
                     blank_prev,
                     torch.ones_like(Wtot),
                     (1.0 - torch.minimum(p_prev, p_candidate).sum(dim=-1)).clamp(0.0, 1.0),
                 )
-                sat_total = (resistance + Wtot) / (resistance + Wtot + 1.0)
                 u_candidate = (sat_total * (1.0 - k_new)).clamp(0.0, 1.0)
                 c_candidate = k_new
             else:
@@ -688,12 +737,17 @@ class IECNN(nn.Module):
             else:
                 h_new = None
 
-            histories.append({
+            hist_entry = {
                 "q": q, "conf": conf, "bid": bid,
                 "write_mask": write_mask,
                 "write_mask_st": write_mask_st,
                 "unresolved": unresolved,
-            })
+            }
+            if cfg.merge_mode == "settlement":
+                hist_entry["resistance"] = resistance
+                if ets_on:
+                    hist_entry["ets_d"] = d_ets
+            histories.append(hist_entry)
             p, u, c, streak, settled, filled, h = (
                 p_new, u_new, c_new, streak_new, settled_new, filled_new, h_new
             )
