@@ -412,7 +412,7 @@ def train(args: argparse.Namespace) -> None:
                 f"step {step}/{steps} loss {parts_f['total']:.4f} "
                 f"(block {parts_f['block']:.4f} claim {parts_f['claim']:.4f} "
                 f"conf {parts_f['conf']:.4f} bid {parts_f['bid']:.4f} "
-                f"cost {parts_f['cost']:.2f}) "
+                f"cost {parts_f['cost']:.2f} aux {parts_f.get('aux', 0.0):.4f}) "
                 f"{dt / step:.4f}s/step {step / max(dt, 1e-9):.1f}steps/s "
                 f"device {device} params {params}",
                 flush=True,

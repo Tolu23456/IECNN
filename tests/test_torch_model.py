@@ -1288,5 +1288,77 @@ class TestTorchModel(unittest.TestCase):
             self.assertIn("mean_spot_purity", spec)
 
 
+    def test_dense_prefix_auxiliary_loss_causality_and_parity(self) -> None:
+        from iecnn.attn_blocks import chain_attn_teacher_and_prefix_logits
+        from iecnn.losses import LossWeights, iecnn_loss
+        from iecnn.torch_model import IECNN, IECNNConfig
+
+        V, K, W = 7, 3, 5
+        base = dict(
+            vocab_size=V, num_dots=1, block_size=K, prefix_window=W,
+            writes_per_dot=K, embed_dim=4, hidden_dim=6, focus_dim=0,
+            joint_mode="chain", chain_lags=0, chain_attn=True,
+            chain_attn_layers=1, chain_attn_heads=1, chain_attn_ff=8,
+            seed=3,
+        )
+        model = IECNN(IECNNConfig(**base))
+        ids = torch.tensor([[0, 0, 1, 2, 3], [0, 1, 2, 3, 4]], dtype=torch.long)
+        mask = torch.tensor(
+            [[0.0, 0.0, 1.0, 1.0, 1.0], [0.0, 1.0, 1.0, 1.0, 1.0]]
+        )
+        tgt = torch.tensor([[2, 3, 4], [4, 5, 6]], dtype=torch.long)
+        out = model(ids, mask)
+        # Zero aux weight reproduces the documented loss exactly (single pass).
+        w0, w1 = LossWeights(), LossWeights(aux_prefix=0.35)
+        loss0, parts0 = iecnn_loss(out, tgt, w0)
+        loss0_shared, parts0_shared = iecnn_loss(out, tgt, LossWeights(aux_prefix=0.0))
+        loss1, parts1 = iecnn_loss(out, tgt, w1)
+        self.assertTrue(torch.allclose(loss0, loss0_shared, atol=1e-7, rtol=0.0))
+        self.assertGreater(float(parts1["aux"]), 0.0)
+        self.assertGreater(float(loss1), float(loss0))
+
+        # Target logits and aux logits share one hidden pass; aux positions see
+        # no target tokens and target residuals match the standalone helper.
+        tl, al, at, av = chain_attn_teacher_and_prefix_logits(out["joint"], tgt)
+        self.assertEqual(tl.shape, (2, K, V))
+        self.assertEqual(al.shape, (2, W - 1, V))
+        self.assertTrue(torch.equal(at, ids[:, 1:W]))
+        self.assertTrue(torch.equal(av, mask[:, 1:W].bool()))
+        standalone = out["joint"]["attn_module"].teacher_logits(
+            out["joint"], tgt, W, K
+        )
+        self.assertTrue(torch.allclose(tl, standalone, atol=1e-5, rtol=1e-5))
+        # Changing future target tokens never changes aux logits.
+        tgt_changed = torch.tensor([[5, 6, 1], [3, 2, 1]], dtype=torch.long)
+        _, al2, _, _ = chain_attn_teacher_and_prefix_logits(out["joint"], tgt_changed)
+        self.assertTrue(torch.allclose(al, al2, atol=1e-6, rtol=0.0))
+
+        # Aux gradient reaches the tied embedding and attention blocks; forward
+        # outputs are unchanged by the loss weight.
+        model.zero_grad(set_to_none=True)
+        loss1.backward()
+        self.assertIsNotNone(model.E.grad)
+        self.assertGreater(float(model.E.grad.abs().sum()), 0.0)
+        self.assertGreater(
+            float(model.chain_attn_module.blocks[0].qkv.weight.grad.abs().sum()), 0.0
+        )
+        with torch.no_grad():
+            out2 = model(ids, mask)
+        self.assertTrue(torch.allclose(
+            out["final_beliefs"], out2["final_beliefs"], atol=1e-7, rtol=0.0
+        ))
+        # Per-dot attention stream also supports the shared-pass aux projection.
+        pd = IECNN(IECNNConfig(**{**base, "num_dots": 2, "writes_per_dot": 2,
+                                  "chain_attn_per_dot": True}))
+        pd_out = pd(ids, mask)
+        pdl, pal, pat, pav = chain_attn_teacher_and_prefix_logits(pd_out["joint"], tgt)
+        self.assertEqual(pdl.shape, (2, K, V))
+        self.assertEqual(pal.shape, (2, W - 1, V))
+        self.assertTrue(torch.isfinite(pal).all())
+        pd_loss, pd_parts = iecnn_loss(pd_out, tgt, LossWeights(aux_prefix=0.2))
+        self.assertTrue(torch.isfinite(pd_loss))
+        self.assertGreater(float(pd_parts["aux"]), 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

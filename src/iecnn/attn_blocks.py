@@ -203,22 +203,14 @@ class CausalChainAttention(nn.Module):
             raise ValueError("spot_context shape does not match token sequence")
         return torch.cat([x[:, :-k], x[:, -k:] + spot_context], dim=1)
 
-    def forward(
+    def _hidden(
         self,
         token_ids: torch.Tensor,
         valid_mask: torch.Tensor,
         token_emb: torch.Tensor,
-        out_slice: Optional[slice] = None,
         spot_context: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
-        """Return causal logits [B,L_out,V] for token sequence ``token_ids``.
-
-        ``out_slice`` optionally restricts the final output projection (and
-        returned positions) to a contiguous slice of the sequence; all
-        earlier attention/FFN computation still sees the full causal prefix.
-        ``spot_context`` optionally adds a target-free [B,k,dim] dot-workspace
-        context to the last k query positions before the first block.
-        """
+        """Return normalized causal hidden states [B,L,dim] for ``token_ids``."""
         if token_ids.dim() != 2:
             raise ValueError("token_ids must have shape [B,L]")
         B, L = token_ids.shape
@@ -236,26 +228,37 @@ class CausalChainAttention(nn.Module):
         allowed = causal.unsqueeze(0) & (valid.unsqueeze(1) | eye.unsqueeze(0))
         for block in self.blocks:
             x = block(x, allowed)
-        x = self.final_norm(x)
+        return self.final_norm(x)
+
+    def forward(
+        self,
+        token_ids: torch.Tensor,
+        valid_mask: torch.Tensor,
+        token_emb: torch.Tensor,
+        out_slice: Optional[slice] = None,
+        spot_context: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        """Return causal logits [B,L_out,V] for token sequence ``token_ids``.
+
+        ``out_slice`` optionally restricts the final output projection (and
+        returned positions) to a contiguous slice of the sequence; all
+        earlier attention/FFN computation still sees the full causal prefix.
+        ``spot_context`` optionally adds a target-free [B,k,dim] dot-workspace
+        context to the last k query positions before the first block.
+        """
+        x = self._hidden(token_ids, valid_mask, token_emb, spot_context)
         if out_slice is not None:
             x = x[:, out_slice, :]
         return torch.matmul(x, token_emb.transpose(0, 1))
 
-    def forward_per_dot(
+    def _hidden_per_dot(
         self,
         token_ids: torch.Tensor,
         valid_mask: torch.Tensor,
         token_embs: torch.Tensor,
-        out_slice: Optional[slice] = None,
         spot_context: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
-        """Return causal logits [N,B,L_out,V], one stream per dot's token table.
-
-        All dots share the same causal Transformer block parameters but embed
-        sequence tokens through their own private ``E_d`` and tie their output
-        heads to those same tables.  This costs no extra parameters and lets a
-        multi-dot hybrid's dots specialise through their private embeddings.
-        """
+        """Return normalized causal hidden states [N,B,L,dim] per dot table."""
         if token_ids.dim() != 2:
             raise ValueError("token_ids must have shape [B,L]")
         if token_embs.dim() != 3:
@@ -284,19 +287,42 @@ class CausalChainAttention(nn.Module):
         allowed = allowed.unsqueeze(0).expand(N, B, L, L).reshape(N * B, L, L)
         for block in self.blocks:
             x = block(x, allowed)
-        x = self.final_norm(x).reshape(N, B, L, e)
+        return self.final_norm(x).reshape(N, B, L, e)
+
+    def forward_per_dot(
+        self,
+        token_ids: torch.Tensor,
+        valid_mask: torch.Tensor,
+        token_embs: torch.Tensor,
+        out_slice: Optional[slice] = None,
+        spot_context: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        """Return causal logits [N,B,L_out,V], one stream per dot's token table.
+
+        All dots share the same causal Transformer block parameters but embed
+        sequence tokens through their own private ``E_d`` and tie their output
+        heads to those same tables.  This costs no extra parameters and lets a
+        multi-dot hybrid's dots specialise through their private embeddings.
+        """
+        x = self._hidden_per_dot(
+            token_ids, valid_mask, token_embs, spot_context
+        )
         if out_slice is not None:
             x = x[:, :, out_slice, :]
         return torch.einsum("nble,nve->nblv", x, token_embs)
 
-    def teacher_logits(
+    def _teacher_hidden(
         self,
         joint: dict,
         targets: torch.Tensor,
         prefix_len: int,
         block_size: int,
-    ) -> torch.Tensor:
-        """Residual logits [B,K,V] at the K scored next-token positions."""
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Return (hidden [B,L,dim], seq [B,L], valid [B,L]) for teacher forcing.
+
+        Computed once so target logits and optional dense prefix-auxiliary
+        logits share the exact same causal transformer pass.
+        """
         prefix = joint["attn_prefix_ids"]
         mask = joint["attn_prefix_mask"].bool()
         if block_size > 1:
@@ -306,20 +332,73 @@ class CausalChainAttention(nn.Module):
             )
         else:
             seq, valid = prefix, mask
-        start = prefix_len - 1
-        out_slice = slice(start, start + block_size)
         ctx = self._dot_spot_context(joint, block_size)
         if joint.get("attn_per_dot", False):
-            logits = self.forward_per_dot(
-                seq, valid, joint["attn_token_embs"], out_slice=out_slice,
-                spot_context=ctx,
-            ).mean(dim=0)
+            hidden = self._hidden_per_dot(
+                seq, valid, joint["attn_token_embs"], spot_context=ctx
+            )  # [N,B,L,dim]
         else:
-            logits = self.forward(
-                seq, valid, joint["attn_token_emb"], out_slice=out_slice,
-                spot_context=ctx,
-            )
-        return logits
+            hidden = self._hidden(
+                seq, valid, joint["attn_token_emb"], spot_context=ctx
+            )  # [B,L,dim]
+        return hidden, seq, valid
+
+    @staticmethod
+    def _project_slices(
+        joint: dict,
+        hidden: torch.Tensor,
+        slices: list[slice],
+    ) -> list[torch.Tensor]:
+        if joint.get("attn_per_dot", False):
+            embs = joint["attn_token_embs"]  # [N,V,e]
+            return [
+                torch.einsum(
+                    "nbld,nvd->nblv", hidden[:, :, sl, :], embs
+                ).mean(dim=0)
+                for sl in slices
+            ]
+        emb = joint["attn_token_emb"]  # [V,e]
+        return [torch.matmul(hidden[:, sl, :], emb.transpose(0, 1)) for sl in slices]
+
+    def teacher_logits(
+        self,
+        joint: dict,
+        targets: torch.Tensor,
+        prefix_len: int,
+        block_size: int,
+    ) -> torch.Tensor:
+        """Residual logits [B,K,V] at the K scored next-token positions."""
+        hidden, _, _ = self._teacher_hidden(
+            joint, targets, prefix_len, block_size
+        )
+        start = prefix_len - 1
+        return self._project_slices(
+            joint, hidden, [slice(start, start + block_size)]
+        )[0]
+
+    def teacher_and_prefix_logits(
+        self,
+        joint: dict,
+        targets: torch.Tensor,
+        prefix_len: int,
+        block_size: int,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Return (target_logits, aux_logits, aux_targets, aux_valid).
+
+        ``aux_logits [B,W-1,V]`` predict ``seq[:,1:W]`` (shifted prefix tokens)
+        from strictly earlier causal hidden states. No target token enters any
+        auxiliary position, and both projections share one transformer pass.
+        """
+        hidden, seq, valid = self._teacher_hidden(
+            joint, targets, prefix_len, block_size
+        )
+        start = prefix_len - 1
+        target_logits, aux_logits = self._project_slices(
+            joint, hidden, [slice(start, start + block_size), slice(0, prefix_len - 1)]
+        )
+        aux_targets = seq[:, 1:prefix_len]
+        aux_valid = valid[:, 1:prefix_len]
+        return target_logits, aux_logits, aux_targets, aux_valid
 
     def next_logits(
         self,
@@ -359,6 +438,14 @@ class CausalChainAttention(nn.Module):
 
 def chain_attn_teacher_logits(joint: dict, targets: torch.Tensor) -> torch.Tensor:
     return joint["attn_module"].teacher_logits(
+        joint, targets, int(joint["attn_prefix_ids"].shape[1]), int(targets.shape[1])
+    )
+
+
+def chain_attn_teacher_and_prefix_logits(
+    joint: dict, targets: torch.Tensor
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    return joint["attn_module"].teacher_and_prefix_logits(
         joint, targets, int(joint["attn_prefix_ids"].shape[1]), int(targets.shape[1])
     )
 

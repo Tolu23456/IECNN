@@ -1,0 +1,31 @@
+[{"stream_name":"stderr","time":1.268453459,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.268529573,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":7.072331848,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":7.072372647,"data":"\n"}
+,{"stream_name":"stdout","time":7.072377841,"data":"+ /usr/bin/python3 -m pytest -q\n"}
+,{"stream_name":"stdout","time":21.61728138,"data":"........................................................................ [ 97%]\n"}
+,{"stream_name":"stdout","time":21.633638625,"data":"..                                                                       [100%]\n"}
+,{"stream_name":"stdout","time":21.633748927,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":21.633758627,"data":"tests/test_torch_model.py::TestTorchModel::test_chain_recurrent_joint_readout_and_decode\n"}
+,{"stream_name":"stdout","time":21.633775616,"data":"  /tmp/iecnn_work/iecnn/tests/test_torch_model.py:257: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stdout","time":21.633781018,"data":"  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stdout","time":21.633814472,"data":"    self.assertAlmostEqual(float(torch.logsumexp(logp_all, dim=0)), 0.0, places=4)\n"}
+,{"stream_name":"stdout","time":21.633820407,"data":"\n"}
+,{"stream_name":"stdout","time":21.633824716,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":21.634098382,"data":"74 passed, 1 warning in 12.05s\n"}
+,{"stream_name":"stdout","time":23.53225492,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":23.5322829,"data":"PYTEST_RC 0\n"}
+,{"stream_name":"stdout","time":23.53243943,"data":"\n"}
+,{"stream_name":"stdout","time":23.532469102,"data":"+ /usr/bin/python3 scripts/aux_smoke.py\n"}
+,{"stream_name":"stdout","time":70.018356075,"data":"AUX_SMOKE eager 6.301275253295898 compiled 6.301275253295898 parity True\n"}
+,{"stream_name":"stdout","time":92.031052302,"data":"AUX_SMOKE grad_parity True\n"}
+,{"stream_name":"stdout","time":93.684990771,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":93.685033145,"data":"AUX_SMOKE_RC 0\n"}
+,{"stream_name":"stdout","time":93.685039743,"data":"CPU19_DONE\n"}
+,{"stream_name":"stderr","time":97.0136031,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":97.013651374,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":97.368427386,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":97.368462569,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":98.404896627,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":99.777043764,"data":"[NbConvertApp] Writing 485542 bytes to __results__.html\n"}
+]

@@ -1,0 +1,133 @@
+[{"stream_name":"stderr","time":1.211145974,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.211259172,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":6.4249028599999995,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":6.424966237,"data":"\n"}
+,{"stream_name":"stdout","time":6.424971463,"data":"+ /usr/bin/python3 -m pytest -q\n"}
+,{"stream_name":"stdout","time":21.108528196,"data":"..........................................F............................. [ 97%]\n"}
+,{"stream_name":"stdout","time":21.126080565,"data":"..                                                                       [100%]\n"}
+,{"stream_name":"stdout","time":21.126127837,"data":"=================================== FAILURES ===================================\n"}
+,{"stream_name":"stdout","time":21.126264267,"data":"___ TestTorchModel.test_chain_attention_dot_context_injection_and_causality ____\n"}
+,{"stream_name":"stdout","time":21.126367988,"data":"\n"}
+,{"stream_name":"stdout","time":21.126479685,"data":"self = \u003ctest_torch_model.TestTorchModel testMethod=test_chain_attention_dot_context_injection_and_causality\u003e\n"}
+,{"stream_name":"stdout","time":21.12648983,"data":"\n"}
+,{"stream_name":"stdout","time":21.126771833,"data":"    def test_chain_attention_dot_context_injection_and_causality(self) -\u003e None:\n"}
+,{"stream_name":"stdout","time":21.126788277,"data":"        from iecnn.torch_model import IECNN, IECNNConfig\n"}
+,{"stream_name":"stdout","time":21.12679311,"data":"        from iecnn.losses import block_logprob\n"}
+,{"stream_name":"stdout","time":21.126797295,"data":"        V, K, W = 7, 3, 5\n"}
+,{"stream_name":"stdout","time":21.126801385,"data":"        base = dict(\n"}
+,{"stream_name":"stdout","time":21.126805289,"data":"            vocab_size=V, num_dots=1, block_size=K, prefix_window=W,\n"}
+,{"stream_name":"stdout","time":21.126809612,"data":"            max_rounds=2, writes_per_dot=K, embed_dim=4, hidden_dim=4,\n"}
+,{"stream_name":"stdout","time":21.126814493,"data":"            joint_mode=\"chain\", chain_lags=0, chain_attn=True,\n"}
+,{"stream_name":"stdout","time":21.126819608,"data":"            chain_attn_layers=1, chain_attn_heads=1, chain_attn_ff=8, seed=5,\n"}
+,{"stream_name":"stdout","time":21.126824434,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.126828977,"data":"        off = IECNN(IECNNConfig(**base))\n"}
+,{"stream_name":"stdout","time":21.126833554,"data":"        on = IECNN(IECNNConfig(**base, chain_attn_dot_ctx=True))\n"}
+,{"stream_name":"stdout","time":21.126850049,"data":"        # Target-free dot context adds exactly the scalar gate + 5xD stats basis.\n"}
+,{"stream_name":"stdout","time":21.126854771,"data":"        self.assertEqual(\n"}
+,{"stream_name":"stdout","time":21.12685857,"data":"            sum(p.numel() for p in on.parameters())\n"}
+,{"stream_name":"stdout","time":21.12688193,"data":"            - sum(p.numel() for p in off.parameters()),\n"}
+,{"stream_name":"stdout","time":21.126886193,"data":"            1 + 5 * 4,\n"}
+,{"stream_name":"stdout","time":21.126890069,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.126894016,"data":"        ids = torch.tensor([[0, 0, 1, 2, 3], [0, 1, 2, 3, 4]], dtype=torch.long)\n"}
+,{"stream_name":"stdout","time":21.12691453,"data":"        mask = torch.tensor(\n"}
+,{"stream_name":"stdout","time":21.126920023,"data":"            [[0.0, 0.0, 1.0, 1.0, 1.0], [0.0, 1.0, 1.0, 1.0, 1.0]]\n"}
+,{"stream_name":"stdout","time":21.126924214,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.126952754,"data":"        tgt = torch.tensor([[1, 2, 3], [4, 5, 6]], dtype=torch.long)\n"}
+,{"stream_name":"stdout","time":21.126957504,"data":"        out_off = off(ids, mask)\n"}
+,{"stream_name":"stdout","time":21.126961534,"data":"        out_on = on(ids, mask)\n"}
+,{"stream_name":"stdout","time":21.126981864,"data":"        self.assertFalse(out_off[\"joint\"][\"attn_dot_ctx\"])\n"}
+,{"stream_name":"stdout","time":21.126997491,"data":"        self.assertTrue(out_on[\"joint\"][\"attn_dot_ctx\"])\n"}
+,{"stream_name":"stdout","time":21.127002574,"data":"        self.assertEqual(tuple(out_on[\"joint\"][\"attn_dot_spot_read\"].shape), (2, K, 4))\n"}
+,{"stream_name":"stdout","time":21.127007975,"data":"        self.assertEqual(\n"}
+,{"stream_name":"stdout","time":21.127012832,"data":"            tuple(out_on[\"joint\"][\"attn_dot_spot_stats\"].shape), (2, K, 5)\n"}
+,{"stream_name":"stdout","time":21.127017986,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.127035614,"data":"        # Forward remains prefix-only and the zero-init gate/basis make the\n"}
+,{"stream_name":"stdout","time":21.1270402,"data":"        # initial chain log-prob equal to the no-dot-context model.\n"}
+,{"stream_name":"stdout","time":21.127044217,"data":"        self.assertTrue(torch.allclose(\n"}
+,{"stream_name":"stdout","time":21.127048107,"data":"            out_off[\"final_beliefs\"], out_on[\"final_beliefs\"], atol=1e-6\n"}
+,{"stream_name":"stdout","time":21.127052352,"data":"        ))\n"}
+,{"stream_name":"stdout","time":21.127064567,"data":"        self.assertTrue(torch.allclose(\n"}
+,{"stream_name":"stdout","time":21.127082073,"data":"            block_logprob(out_off, tgt), block_logprob(out_on, tgt), atol=1e-6\n"}
+,{"stream_name":"stdout","time":21.127086753,"data":"        ))\n"}
+,{"stream_name":"stdout","time":21.127092233,"data":"        # With nonzero context parameters, teacher-forced logits match\n"}
+,{"stream_name":"stdout","time":21.127107194,"data":"        # stepwise next_logits at every spot (teacher vs decode parity).\n"}
+,{"stream_name":"stdout","time":21.127111688,"data":"        with torch.no_grad():\n"}
+,{"stream_name":"stdout","time":21.127126997,"data":"            on.chain_attn_module.dot_ctx_gate.fill_(0.7)\n"}
+,{"stream_name":"stdout","time":21.127132487,"data":"            on.chain_attn_module.dot_ctx_stat_basis.normal_(std=0.2)\n"}
+,{"stream_name":"stdout","time":21.127149658,"data":"        module = on.chain_attn_module\n"}
+,{"stream_name":"stdout","time":21.127154084,"data":"        teacher = module.teacher_logits(out_on[\"joint\"], tgt, W, K)\n"}
+,{"stream_name":"stdout","time":21.127170443,"data":"        for s in range(K):\n"}
+,{"stream_name":"stdout","time":21.127174449,"data":"            prev = tgt[:, :s] if s \u003e 0 else None\n"}
+,{"stream_name":"stdout","time":21.12719237,"data":"            step = module.next_logits(out_on[\"joint\"], prev)\n"}
+,{"stream_name":"stdout","time":21.127196518,"data":"            self.assertTrue(torch.allclose(\n"}
+,{"stream_name":"stdout","time":21.127239574,"data":"                teacher[:, s, :], step, atol=1e-4, rtol=1e-4\n"}
+,{"stream_name":"stdout","time":21.127252025,"data":"            ))\n"}
+,{"stream_name":"stdout","time":21.127267426,"data":"        # Spot s teacher logits depend only on targets[:, :s] and the prefix.\n"}
+,{"stream_name":"stdout","time":21.127271954,"data":"        alt = tgt.clone()\n"}
+,{"stream_name":"stdout","time":21.12727585,"data":"        alt[:, 1:] = (alt[:, 1:] + 1) % V\n"}
+,{"stream_name":"stdout","time":21.127294155,"data":"        teacher_alt = module.teacher_logits(out_on[\"joint\"], alt, W, K)\n"}
+,{"stream_name":"stdout","time":21.127304966,"data":"        self.assertTrue(torch.allclose(\n"}
+,{"stream_name":"stdout","time":21.127320552,"data":"            teacher_alt[:, :2], teacher[:, :2], atol=1e-5, rtol=1e-5\n"}
+,{"stream_name":"stdout","time":21.127325344,"data":"        ))\n"}
+,{"stream_name":"stdout","time":21.127329686,"data":"        # Chain loss sends gradients through the context gate and workspace read\n"}
+,{"stream_name":"stdout","time":21.127350671,"data":"        # to the dots' embedding (and through stats to support/conflict).\n"}
+,{"stream_name":"stdout","time":21.127356032,"data":"        grad_model = IECNN(IECNNConfig(**base, chain_attn_dot_ctx=True))\n"}
+,{"stream_name":"stdout","time":21.127375175,"data":"        with torch.no_grad():\n"}
+,{"stream_name":"stdout","time":21.127379297,"data":"            grad_model.chain_attn_module.dot_ctx_gate.fill_(0.5)\n"}
+,{"stream_name":"stdout","time":21.127383465,"data":"            grad_model.chain_attn_module.dot_ctx_stat_basis.normal_(std=0.2)\n"}
+,{"stream_name":"stdout","time":21.127396459,"data":"        out_grad = grad_model(ids, mask)\n"}
+,{"stream_name":"stdout","time":21.12740071,"data":"        spot_read = out_grad[\"joint\"][\"attn_dot_spot_read\"]\n"}
+,{"stream_name":"stdout","time":21.127413328,"data":"        spot_read.retain_grad()\n"}
+,{"stream_name":"stdout","time":21.127432661,"data":"        block_logprob(out_grad, tgt).sum().backward()\n"}
+,{"stream_name":"stdout","time":21.127437904,"data":"        self.assertIsNotNone(grad_model.chain_attn_module.dot_ctx_gate.grad)\n"}
+,{"stream_name":"stdout","time":21.127459136,"data":"        self.assertGreater(\n"}
+,{"stream_name":"stdout","time":21.127464053,"data":"            float(grad_model.chain_attn_module.dot_ctx_gate.grad.abs().sum()), 0.0\n"}
+,{"stream_name":"stdout","time":21.127477262,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.127481139,"data":"        self.assertIsNotNone(spot_read.grad)\n"}
+,{"stream_name":"stdout","time":21.127493717,"data":"        self.assertGreater(float(spot_read.grad.abs().sum()), 0.0)\n"}
+,{"stream_name":"stdout","time":21.127508741,"data":"        self.assertGreater(float(grad_model.E.grad.abs().sum()), 0.0)\n"}
+,{"stream_name":"stdout","time":21.12751285,"data":"        # Per-dot attention tables also accept the shared dot context.\n"}
+,{"stream_name":"stdout","time":21.127531311,"data":"        pd_cfg = IECNNConfig(\n"}
+,{"stream_name":"stdout","time":21.127537737,"data":"            **{**base, \"num_dots\": 2, \"writes_per_dot\": 2,\n"}
+,{"stream_name":"stdout","time":21.127554906,"data":"               \"chain_attn_per_dot\": True, \"chain_attn_dot_ctx\": True}\n"}
+,{"stream_name":"stdout","time":21.127560781,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.127652985,"data":"        pd_model = IECNN(pd_cfg)\n"}
+,{"stream_name":"stdout","time":21.127663158,"data":"        with torch.no_grad():\n"}
+,{"stream_name":"stdout","time":21.127668674,"data":"            pd_model.chain_attn_module.dot_ctx_gate.fill_(0.3)\n"}
+,{"stream_name":"stdout","time":21.127673762,"data":"            pd_model.chain_attn_module.dot_ctx_stat_basis.normal_(std=0.1)\n"}
+,{"stream_name":"stdout","time":21.127678349,"data":"        pd_out = pd_model(ids, mask)\n"}
+,{"stream_name":"stdout","time":21.127683055,"data":"        pd_module = pd_model.chain_attn_module\n"}
+,{"stream_name":"stdout","time":21.127688431,"data":"        pd_teacher = pd_module.teacher_logits(pd_out[\"joint\"], tgt, W, K)\n"}
+,{"stream_name":"stdout","time":21.127694298,"data":"        pd_next = pd_module.next_logits(pd_out[\"joint\"], tgt[:, : K - 1])\n"}
+,{"stream_name":"stdout","time":21.12770997,"data":"\u003e       self.assertTrue(torch.allclose(\n"}
+,{"stream_name":"stdout","time":21.127715751,"data":"            pd_teacher[:, K - 1, :], pd_next, atol=1e-4, rtol=1e-4\n"}
+,{"stream_name":"stdout","time":21.127721342,"data":"        ))\n"}
+,{"stream_name":"stdout","time":21.127823243,"data":"E       AssertionError: False is not true\n"}
+,{"stream_name":"stdout","time":21.127844646,"data":"\n"}
+,{"stream_name":"stdout","time":21.12784907,"data":"tests/test_torch_model.py:1062: AssertionError\n"}
+,{"stream_name":"stdout","time":21.128117052,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":21.128127466,"data":"tests/test_torch_model.py::TestTorchModel::test_chain_recurrent_joint_readout_and_decode\n"}
+,{"stream_name":"stdout","time":21.128131995,"data":"  /tmp/iecnn_work/iecnn/tests/test_torch_model.py:257: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stdout","time":21.128136798,"data":"  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stdout","time":21.128141101,"data":"    self.assertAlmostEqual(float(torch.logsumexp(logp_all, dim=0)), 0.0, places=4)\n"}
+,{"stream_name":"stdout","time":21.128145425,"data":"\n"}
+,{"stream_name":"stdout","time":21.128149087,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":21.128525244,"data":"=========================== short test summary info ============================\n"}
+,{"stream_name":"stdout","time":21.128545401,"data":"FAILED tests/test_torch_model.py::TestTorchModel::test_chain_attention_dot_context_injection_and_causality\n"}
+,{"stream_name":"stdout","time":21.128640143,"data":"1 failed, 73 passed, 1 warning in 12.39s\n"}
+,{"stream_name":"stdout","time":23.282708344,"data":"[exit 1]\n"}
+,{"stream_name":"stdout","time":23.282759009,"data":"PYTEST_RC 1\n"}
+,{"stream_name":"stdout","time":23.282970712,"data":"\n"}
+,{"stream_name":"stdout","time":23.282986997,"data":"+ /usr/bin/python3 scripts/aux_smoke.py\n"}
+,{"stream_name":"stdout","time":69.898649469,"data":"AUX_SMOKE eager 6.301275253295898 compiled 6.301275253295898 parity True\n"}
+,{"stream_name":"stdout","time":92.449413461,"data":"AUX_SMOKE grad_parity True\n"}
+,{"stream_name":"stdout","time":94.002703524,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":94.002752468,"data":"AUX_SMOKE_RC 0\n"}
+,{"stream_name":"stdout","time":94.002778692,"data":"CPU19_DONE\n"}
+,{"stream_name":"stderr","time":97.346234332,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":97.346274558,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":97.674312657,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":97.674407814,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":98.653367632,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":99.891877709,"data":"[NbConvertApp] Writing 485526 bytes to __results__.html\n"}
+]

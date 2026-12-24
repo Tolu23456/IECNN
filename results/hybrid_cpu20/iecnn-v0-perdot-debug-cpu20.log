@@ -1,0 +1,26 @@
+[{"stream_name":"stderr","time":1.404010389,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.40405475,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":7.986746933,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":7.987006271,"data":"\n"}
+,{"stream_name":"stdout","time":7.987021978,"data":"+ /usr/bin/python3 scripts/debug_per_dot.py\n"}
+,{"stream_name":"stderr","time":10.269702947,"data":"/tmp/iecnn_work/iecnn/scripts/debug_per_dot.py:27: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stderr","time":10.269739424,"data":"Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stderr","time":10.269744246,"data":"  print(\"MAXDIFF\", float(d.max()), \"MEANDIFF\", float(d.mean()), flush=True)\n"}
+,{"stream_name":"stdout","time":10.269835532,"data":"MAXDIFF 0.11242678761482239 MEANDIFF 0.03099462203681469\n"}
+,{"stream_name":"stdout","time":10.282938992,"data":"CTX tensor([[[ 0.0559,  0.3092,  0.0161, -0.0203],\n"}
+,{"stream_name":"stdout","time":10.282963947,"data":"         [ 0.0435,  0.3228,  0.0240, -0.0184],\n"}
+,{"stream_name":"stdout","time":10.28296788,"data":"         [ 0.0559,  0.3104,  0.0182, -0.0197]],\n"}
+,{"stream_name":"stdout","time":10.282971686,"data":"\n"}
+,{"stream_name":"stdout","time":10.282975155,"data":"        [[ 0.0555,  0.3094,  0.0152, -0.0205],\n"}
+,{"stream_name":"stdout","time":10.282978813,"data":"         [ 0.0437,  0.3203,  0.0224, -0.0206],\n"}
+,{"stream_name":"stdout","time":10.282982397,"data":"         [ 0.0573,  0.3082,  0.0156, -0.0213]]], grad_fn=\u003cAddBackward0\u003e)\n"}
+,{"stream_name":"stdout","time":10.284772848,"data":"TEACHER_VS_MANUAL 0.5126776695251465\n"}
+,{"stream_name":"stdout","time":10.806796625,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":10.80683169,"data":"DEBUG_RC 0\n"}
+,{"stream_name":"stderr","time":14.262633509,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":14.262698601,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":14.664865327,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":14.66489544,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":15.723753359,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":17.167831759,"data":"[NbConvertApp] Writing 484688 bytes to __results__.html\n"}
+]

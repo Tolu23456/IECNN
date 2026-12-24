@@ -6,8 +6,13 @@ import math
 from typing import Any
 
 import torch
+import torch.nn.functional as F
 
-from .attn_blocks import chain_attn_next_logits, chain_attn_teacher_logits
+from .attn_blocks import (
+    chain_attn_next_logits,
+    chain_attn_teacher_and_prefix_logits,
+    chain_attn_teacher_logits,
+)
 
 
 def skill_quality(ce: torch.Tensor, vocab_size: int) -> torch.Tensor:
@@ -104,7 +109,11 @@ def block_argmax(outputs: dict[str, Any]) -> torch.Tensor:
     return torch.stack(preds, dim=1)
 
 
-def _chain_spot_logprob(joint: dict[str, Any], tgt: torch.Tensor) -> torch.Tensor:
+def _chain_spot_logprob(
+    joint: dict[str, Any],
+    tgt: torch.Tensor,
+    attn_res: torch.Tensor | None = None,
+) -> torch.Tensor:
     """Per-spot causal chain log probabilities [B,K] (sum = chain block logp)."""
     U = joint["unary_logp"]  # [B,K,V]
     _, K, _ = U.shape
@@ -114,7 +123,8 @@ def _chain_spot_logprob(joint: dict[str, Any], tgt: torch.Tensor) -> torch.Tenso
     rec_state = chain_recurrence_init(joint)
     prefix_step = bool(joint.get("chain_prefix_step", False))
     attn_on = bool(joint.get("attn_chain", False))
-    attn_res = chain_attn_teacher_logits(joint, tgt) if attn_on else None
+    if attn_res is None and attn_on:
+        attn_res = chain_attn_teacher_logits(joint, tgt)
     attn_gate = joint.get("attn_gate")
     if attn_res is not None and attn_gate is not None:
         attn_res = attn_res * attn_gate
@@ -151,7 +161,11 @@ def _chain_spot_logprob(joint: dict[str, Any], tgt: torch.Tensor) -> torch.Tenso
     return torch.stack(logps, dim=1)
 
 
-def block_logprob(outputs: dict[str, Any], targets: torch.Tensor) -> torch.Tensor:
+def block_logprob(
+    outputs: dict[str, Any],
+    targets: torch.Tensor,
+    attn_res: torch.Tensor | None = None,
+) -> torch.Tensor:
     """Log probability of each target block [B] under the model's block law.
 
     Targets are used only to evaluate already-computed factors; they never
@@ -166,7 +180,7 @@ def block_logprob(outputs: dict[str, Any], targets: torch.Tensor) -> torch.Tenso
     tgt = targets.long()
     joint = outputs.get("joint")
     if joint is not None and joint.get("mode") == "chain":
-        return _chain_spot_logprob(joint, tgt).sum(dim=-1)
+        return _chain_spot_logprob(joint, tgt, attn_res=attn_res).sum(dim=-1)
     p_true = final_beliefs.gather(-1, tgt.unsqueeze(-1)).squeeze(-1).clamp_min(1e-12)
     return torch.log(p_true).sum(dim=-1)
 
@@ -195,6 +209,10 @@ class LossWeights:
     bid: float = 0.2
     cost: float = 0.01
     bid_tau: float = 0.25
+    # Unconstrained experiment only: dense causal LM auxiliary weight on the
+    # shared chain-attention stream over shifted known prefix tokens.
+    # Zero keeps the documented loss exactly; forward never sees this.
+    aux_prefix: float = 0.0
 
 
 def iecnn_loss(
@@ -216,18 +234,44 @@ def iecnn_loss(
     tgt = targets.long()
     eps = 1e-12
 
+    # Dense causal LM auxiliary loss on the shared chain-attention stream.
+    # Uses only the known shifted prefix tokens as supervision and shares one
+    # transformer pass with the target residuals; zero weight leaves the
+    # documented loss and all existing runs bit-identical.
+    joint = outputs.get("joint")
+    aux_prefix = float(w.aux_prefix)
+    aux_loss = None
+    attn_res = None
+    if aux_prefix > 0.0 and joint is not None and joint.get("attn_chain", False):
+        attn_res, aux_logits, aux_tgt, aux_valid = (
+            chain_attn_teacher_and_prefix_logits(joint, tgt)
+        )
+        gate = joint.get("attn_gate")
+        if gate is not None:
+            attn_res = attn_res * gate
+        aux_ce = F.cross_entropy(
+            aux_logits.reshape(-1, aux_logits.shape[-1]),
+            aux_tgt.reshape(-1),
+            reduction="none",
+        ).reshape(aux_tgt.shape)
+        aux_mask = aux_valid.to(aux_ce.dtype)
+        aux_loss = (aux_ce * aux_mask).sum() / aux_mask.sum().clamp(min=1.0)
+
     # Final block negative log-likelihood per spot (nats): mean over batch and
     # K spots of the joint block log probability (product in factorized mode,
     # normalized causal chain in chain mode).
-    log_prob = block_logprob(outputs, targets)
+    log_prob = block_logprob(outputs, targets, attn_res=attn_res)
     L_block = (-log_prob / float(K)).mean()
 
     R = len(histories)
     if R == 0:
         zero = final_beliefs.sum() * 0.0
-        return L_block, {
+        total = L_block if aux_loss is None else L_block + aux_prefix * aux_loss
+        return total, {
             "block": L_block.detach(), "claim": zero, "conf": zero,
-            "bid": zero, "cost": zero, "total": L_block.detach(),
+            "bid": zero, "cost": zero,
+            "aux": (aux_loss.detach() if aux_loss is not None else zero),
+            "total": total.detach(),
         }
 
     # Stack per-round quantities: [R,B,N,K,...]
@@ -278,6 +322,7 @@ def iecnn_loss(
         + w.conf * L_conf
         + w.bid * L_bid
         + w.cost * L_cost
+        + (aux_prefix * aux_loss if aux_loss is not None else 0.0)
     )
     # Detached tensors avoid a device sync on every training step; callers
     # convert them to floats only when logging.
@@ -287,6 +332,7 @@ def iecnn_loss(
         "conf": L_conf.detach(),
         "bid": L_bid.detach(),
         "cost": L_cost.detach(),
+        "aux": (aux_loss.detach() if aux_loss is not None else L_block.sum() * 0.0),
         "total": total.detach(),
     }
     return total, parts
