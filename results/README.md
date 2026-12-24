@@ -115,6 +115,23 @@ are never strict-G4 evidence and never modify `main`.
   more steps in comparable wall clock). Equal-step edge is small; equal-compute
   fails decisively; unconstrained evidence only, no G4 claim.
 
+
+- Efficiency audit + validation (iteration 008): `src/iecnn/torch_model.py`
+  now skips unused focus-update math when `focus_dim=0` and has an exact
+  `_batched_write_mask` fast path for `N=1, writes_per_dot>=K` returning
+  `unresolved` (equivalence test added against `reference_model`). Kaggle CPU
+  `voidmaster000/iecnn-v0-hybrid-cpu8` completed: **70 passed, 3 warnings**,
+  `PYTEST_RC 0`, smoke and 30-step copy gate passed (`results/hybrid_cpu8/`).
+- GPU diagnostic `voidmaster000/iecnn-v0-hybrid-gpu4` pushed/running (T4,
+  5,000 steps, batch 32, 256 eval blocks, same enwik8 UBM/slices/fingerprint,
+  test never read; env `DIAG_TOTAL_SECONDS=4800`, `DIAG_VARIANT_SECONDS=450`):
+  seed-0 parity reruns `m103_claim0` (64,217), `m103_base` (64,217),
+  `m103_claim15` (64,217) expected to match GPU2/GPU3; claim-0.15 seeds 1–2;
+  seed-0 `max_rounds=2` (`m103_claim15_r2`, 64,145) and `max_rounds=1`
+  (`m103_claim15_r1`, 64,109) probes; then re-timed equal-wall-clock baseline
+  seed 0 using mean GPU4 hybrid `train_elapsed_sec`. Results pending;
+  pull to `results/hybrid_gpu4/`. Unconstrained evidence only.
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,

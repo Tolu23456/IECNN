@@ -40,6 +40,11 @@ def _batched_write_mask(
     B, N, K = bid.shape
     device = bid.device
     dtype = bid.dtype
+    # Exact fast path: one dot with at least K write slots selects every
+    # unresolved spot as a required coverage claim (the only dot is already
+    # assigned every unresolved spot, so extras cannot add anything).
+    if N == 1 and writes_per_dot >= K:
+        return unresolved.to(dtype).unsqueeze(1)
     writes = torch.zeros_like(bid)
     remaining = unresolved.bool().clone()
     slots = N * writes_per_dot
@@ -584,16 +589,16 @@ class IECNN(nn.Module):
             streak_new = torch.where(stable_after, streak + 1, torch.zeros_like(streak))
             settled_new = settled_prev | ((~settled_prev) & stable_after & (streak_new >= cfg.stable_rounds))
 
-            # ---- focus update [B,N,H]
-            read_q = torch.einsum("bnsv,nve->bnse", q, E)  # [B,N,K,e]
-            claim_vec = read_q + spot_tags.unsqueeze(0)
-            claim_weighted = claim_vec * claim_w.unsqueeze(-1)
-            count = write_mask.sum(dim=2)  # [B,N]
-            claim_summary = claim_weighted.sum(dim=2) / count.clamp(min=1.0).unsqueeze(-1)
-            old_read = torch.einsum("bkv,nve->bnke", p_prev, E) * filled_prev.to(dtype)[:, None, :, None]
-            new_read = torch.einsum("bkv,nve->bnke", p_new, E) * filled_new.to(dtype)[:, None, :, None]
-            draft_change = (new_read - old_read).mean(dim=2)  # [B,N,e]
+            # ---- focus update [B,N,H] (only when focus is enabled)
             if h is not None:
+                read_q = torch.einsum("bnsv,nve->bnse", q, E)  # [B,N,K,e]
+                claim_vec = read_q + spot_tags.unsqueeze(0)
+                claim_weighted = claim_vec * claim_w.unsqueeze(-1)
+                count = write_mask.sum(dim=2)  # [B,N]
+                claim_summary = claim_weighted.sum(dim=2) / count.clamp(min=1.0).unsqueeze(-1)
+                old_read = torch.einsum("bkv,nve->bnke", p_prev, E) * filled_prev.to(dtype)[:, None, :, None]
+                new_read = torch.einsum("bkv,nve->bnke", p_new, E) * filled_new.to(dtype)[:, None, :, None]
+                draft_change = (new_read - old_read).mean(dim=2)  # [B,N,e]
                 h_new = torch.tanh(
                     torch.einsum("bnh,ngh->bng", h, A)
                     + torch.einsum("bne,nhe->bnh", claim_summary, Bmat)

@@ -77,16 +77,16 @@ silently rewritten; corrections are recorded as later entries.
 
 | Field | Value |
 |---|---|
-| Current iteration | **007 complete** |
-| Next iteration | 008 |
+| Current iteration | **008 running (GPU4 queued)** |
+| Next iteration | 009 |
 | Target span | 001 → 1000 |
 | Best unconstrained hybrid at matched budget (equal steps) | `m103_claim0` 3-seed mean 2.9530 bpb (sd 0.0256; baseline 2.9878) — equal-compute FAILS (baseline 2.5135 at equal wall clock) |
 | Best hybrid (over-budget, excluded) | `h_e36_H40_2L104_noscan` 2.9593 bpb (64,363 params, +47 over budget) — diagnostic only |
 | Best strict G4 reference | `z_base_prefix_step` 3.2123 bpb, 62,834 params, 5k seed 0 |
 | Matched baseline anchor | 2.9718 bpb (5k seed 0; 3-seed mean 2.9878) |
 | Protected `main` | `b7d4f02` / tag `g4-stable` — untouched |
-| Latest CPU torch validation | `hybrid-cpu7`: 69 passed, 3 warnings (`results/hybrid_cpu7/`) |
-| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu3` complete (T4, 4,381 s; 3-seed confirmation + claim sweep + N2 probe + equal-clock baseline; `results/hybrid_gpu3/`) |
+| Latest CPU torch validation | `hybrid-cpu8`: 70 passed, 3 warnings (`results/hybrid_cpu8/`) |
+| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu4` running (T4; efficiency parity, claim-0.15 3-seed, max_rounds probes, re-timed equal-clock baseline) |
 
 ---
 
@@ -507,3 +507,49 @@ silently rewritten; corrections are recorded as later entries.
   GPU4 confirm semantics parity, measure throughput gain, confirm claim 0.15
   on seeds 1–2, and test compute-efficient `max_rounds=2`/claim-0.15 variants
   against a re-timed equal-clock baseline.
+
+
+### Iteration 008 — Semantics-preserving implementation audit, CPU validation and GPU4 launch
+- **Date:** 2026-12-24 10:49 UTC
+- **Type:** experiment-branch optimisation + validation + GPU experiment launch
+- **Status:** running (GPU4 queued)
+- **Hypothesis / purpose:** reduce the ~7–8× per-step wall-clock gap vs the
+  matched Transformer without changing IECNN semantics, then test whether
+  claim-0.15 seed confirmation or round-reduced compute variants narrow the
+  equal-compute gap.
+- **Change:**
+  - `src/iecnn/torch_model.py`: skip all focus-update tensor math when focus is
+    disabled (`h is None`, i.e. `focus_dim=0`); these intermediates were
+    computed every round and discarded (the attention hybrid finalists use
+    `focus_dim=0`).
+  - `src/iecnn/torch_model.py`: exact `_batched_write_mask` fast path for
+    `N=1, writes_per_dot >= K`: every unresolved spot is a required coverage
+    claim and the sole dot is already assigned every unresolved spot, so the
+    exact mask equals `unresolved` (independent of threshold/extras). This
+    covers all single-dot `m103` hybrids (`m=4, K=4`), avoiding the batched
+    K/m selection loops.
+  - `tests/test_torch_model.py`: added fast-path equivalence test against
+    `reference_model.coverage_assignment` across thresholds, K/m shapes and
+    unresolved patterns.
+  - Added `kaggle/gpu_hybrid4_body.py`: seed-0 parity reruns for
+    `m103_claim0`, `m103_base`, `m103_claim15` under optimised code (expected
+    to match GPU2/GPU3 records), claim-0.15 seeds 1–2, seed-0 `max_rounds=2`
+    and `max_rounds=1` probes at claim 0.15 (35–108 fewer params, all <=
+    64,316), then a re-timed equal-wall-clock baseline using the mean
+    training-loop seconds of GPU4 hybrids. Seeds are set in model, train/CLI
+    and generation configs; exact parameter counts prevalidated in-kernel.
+- **Evidence:**
+  - Local `python3 -m py_compile ...` clean; local pure-Python `pytest -q` →
+    45 passed, 25 skipped (new torch test skipped locally).
+  - Kaggle CPU validation `voidmaster000/iecnn-v0-hybrid-cpu8` completed:
+    **70 passed, 3 warnings**; `PYTEST_RC 0`; smoke reference and 30-step copy
+    gate `STAGE1_DONE` (`results/hybrid_cpu8/`, torch 2.11.0+cpu).
+  - GPU4 `voidmaster000/iecnn-v0-hybrid-gpu4` pushed (kernel id 154621294;
+    T4, batch 32, 5,000 steps, 256 eval blocks; `DIAG_TOTAL_SECONDS=4800`,
+    `DIAG_VARIANT_SECONDS=450`) and queued; kernel protocol/UBM/slices
+    unchanged, test never read. Results pending pull to `results/hybrid_gpu4/`.
+- **Verdict / next:** on GPU4 completion, verify seed-0 parity against GPU2/3
+  (2.9256 / 2.9778 / 2.9324), quantify throughput gain, analyse claim-0.15
+  3-seed mean, compare `max_rounds=1/2` against re-timed equal-clock baseline,
+  and record iteration 009. Unconstrained experiment-branch evidence only; no
+  G4 claim and no change to protected `main`.

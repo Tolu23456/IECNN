@@ -581,6 +581,30 @@ class TestTorchModel(unittest.TestCase):
                     self.assertGreaterEqual(mask[:, s].sum().item(), 1.0)
                 self.assertTrue(bool((mask.sum(dim=1) <= m).all()))
 
+    def test_single_dot_full_coverage_write_mask_fast_path(self) -> None:
+        from iecnn.torch_model import _batched_write_mask
+        from iecnn.reference_model import coverage_assignment
+        gen = torch.Generator().manual_seed(23)
+        for K, m, thr in ((4, 4, 0.0), (4, 4, 0.9), (3, 5, 0.5)):
+            for _ in range(5):
+                bids = torch.rand(2, 1, K, generator=gen)
+                unresolved = torch.rand(2, K, generator=gen) > 0.4
+                w = _batched_write_mask(bids, unresolved, m, thr)
+                expected = unresolved.to(bids.dtype).unsqueeze(1)
+                self.assertTrue(torch.equal(w, expected))
+                for b in range(2):
+                    ref = coverage_assignment(
+                        bids[b].tolist(),
+                        [s for s in range(K) if bool(unresolved[b, s])],
+                        m, thr,
+                    )
+                    got = {
+                        (d, s)
+                        for d in range(1) for s in range(K)
+                        if float(w[b, d, s]) > 0.5
+                    }
+                    self.assertEqual(got, ref)
+
     def test_device_helpers_cpu(self) -> None:
         from iecnn import devices
         device = devices.resolve_device("cpu")
