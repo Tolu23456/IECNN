@@ -214,6 +214,7 @@ def train(args: argparse.Namespace) -> None:
     best_step: int | None = None
     best_state: dict[str, torch.Tensor] | None = None
     last_metrics: dict[str, Any] | None = None
+    eval_history: list[dict[str, Any]] = []
     t0 = time.time()
     params = count_parameters(model)
     steps_completed = 0
@@ -247,6 +248,7 @@ def train(args: argparse.Namespace) -> None:
                 model, val_tokens_t, ubm, window, block,
                 batch_size=batch_size, max_blocks=eval_blocks, device=device,
             )
+            eval_elapsed = time.time() - t0
             last_metrics = metrics
             print(f"eval step {step}: bpb {metrics['bpb']:.4f} "
                   f"bits/token {metrics['bits_per_token']:.4f} acc {metrics['accuracy']:.3f} "
@@ -267,6 +269,13 @@ def train(args: argparse.Namespace) -> None:
                 best_step = step
                 best_state = {k: v.clone() for k, v in state_cpu.items()}
                 torch.save(ckpt, best_path)
+            eval_history.append({
+                "step": step,
+                "elapsed_sec": eval_elapsed,
+                "bpb": metrics["bpb"],
+                "best_bpb": best_bpb,
+                "best_step": best_step,
+            })
         if is_final:
             stop_reason = "steps" if step == steps else "time_limit"
             if stop_reason == "time_limit":
@@ -305,6 +314,7 @@ def train(args: argparse.Namespace) -> None:
         "vocab_size": ubm.vocab_size, "ubm_fingerprint": ubm.training_fingerprint,
         "params": params, "best_bpb": best_bpb, "best_step": best_step,
         "best_metrics": best_metrics, "last_metrics": last_metrics,
+        "eval_history": eval_history,
         "train_elapsed_sec": train_elapsed,
         "steps_per_sec": steps_completed / max(train_elapsed, 1e-9),
         "elapsed_sec": time.time() - t0,

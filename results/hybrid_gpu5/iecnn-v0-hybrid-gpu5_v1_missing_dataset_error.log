@@ -1,0 +1,12 @@
+[{"stream_name":"stderr","time":1.792340813,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.792395186,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":17.21251851,"data":"torch 2.11.0+cu130 cuda True Tesla T4\n"}
+,{"stream_name":"stdout","time":17.218861591,"data":"device: Tesla T4 torch 2.11.0+cu130\n"}
+,{"stream_name":"stderr","time":17.221901412,"data":"enwik8 raw file not found under /kaggle/input\n"}
+,{"stream_name":"stderr","time":25.006514668,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":25.006561966,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":25.447496757,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":25.447524935,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":26.434960468,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":28.079101101,"data":"[NbConvertApp] Writing 590861 bytes to __results__.html\n"}
+]

@@ -155,14 +155,26 @@ class CausalChainAttention(nn.Module):
             ]
         )
         self.final_norm = RMSNorm(dim)
+        idx = torch.arange(self.max_len)
+        causal = idx.unsqueeze(0) <= idx.unsqueeze(1)
+        self.register_buffer("_causal", causal, persistent=False)
+        self.register_buffer(
+            "_eye", torch.eye(self.max_len, dtype=torch.bool), persistent=False
+        )
 
     def forward(
         self,
         token_ids: torch.Tensor,
         valid_mask: torch.Tensor,
         token_emb: torch.Tensor,
+        out_slice: Optional[slice] = None,
     ) -> torch.Tensor:
-        """Return causal logits [B,L,V] for token sequence ``token_ids``."""
+        """Return causal logits [B,L_out,V] for token sequence ``token_ids``.
+
+        ``out_slice`` optionally restricts the final output projection (and
+        returned positions) to a contiguous slice of the sequence; all
+        earlier attention/FFN computation still sees the full causal prefix.
+        """
         if token_ids.dim() != 2:
             raise ValueError("token_ids must have shape [B,L]")
         B, L = token_ids.shape
@@ -172,15 +184,16 @@ class CausalChainAttention(nn.Module):
             raise ValueError("valid_mask must match token_ids shape")
         x = token_emb[token_ids.long()]
         valid = valid_mask.bool()
-        idx = torch.arange(L, device=token_ids.device)
-        causal = idx.unsqueeze(0) <= idx.unsqueeze(1)  # query i, key j: j <= i
-        eye = torch.eye(L, device=token_ids.device, dtype=torch.bool)
+        causal = self._causal[:L, :L]
+        eye = self._eye[:L, :L]
         # Invalid keys are masked for every query; the diagonal exception keeps
         # a fully padded row finite without leaking any invalid key content.
         allowed = causal.unsqueeze(0) & (valid.unsqueeze(1) | eye.unsqueeze(0))
         for block in self.blocks:
             x = block(x, allowed)
         x = self.final_norm(x)
+        if out_slice is not None:
+            x = x[:, out_slice, :]
         return torch.matmul(x, token_emb.transpose(0, 1))
 
     def forward_per_dot(
@@ -188,8 +201,9 @@ class CausalChainAttention(nn.Module):
         token_ids: torch.Tensor,
         valid_mask: torch.Tensor,
         token_embs: torch.Tensor,
+        out_slice: Optional[slice] = None,
     ) -> torch.Tensor:
-        """Return causal logits [N,B,L,V], one stream per dot's token table.
+        """Return causal logits [N,B,L_out,V], one stream per dot's token table.
 
         All dots share the same causal Transformer block parameters but embed
         sequence tokens through their own private ``E_d`` and tie their output
@@ -212,9 +226,8 @@ class CausalChainAttention(nn.Module):
             [token_embs[d][token_ids.long()] for d in range(N)], dim=0
         ).reshape(N * B, L, e)
         valid = valid_mask.bool()
-        idx = torch.arange(L, device=token_ids.device)
-        causal = (idx.unsqueeze(0) <= idx.unsqueeze(1)).unsqueeze(0)
-        eye = torch.eye(L, device=token_ids.device, dtype=torch.bool).unsqueeze(0)
+        causal = self._causal[:L, :L].unsqueeze(0)
+        eye = self._eye[:L, :L].unsqueeze(0)
         # Invalid keys are masked for every query; the diagonal exception keeps
         # a fully padded row finite without leaking any invalid key content.
         allowed = causal & (valid.unsqueeze(1) | eye)  # [B,L,L]
@@ -222,6 +235,8 @@ class CausalChainAttention(nn.Module):
         for block in self.blocks:
             x = block(x, allowed)
         x = self.final_norm(x).reshape(N, B, L, e)
+        if out_slice is not None:
+            x = x[:, :, out_slice, :]
         return torch.einsum("nble,nve->nblv", x, token_embs)
 
     def teacher_logits(
@@ -241,13 +256,17 @@ class CausalChainAttention(nn.Module):
             )
         else:
             seq, valid = prefix, mask
+        start = prefix_len - 1
+        out_slice = slice(start, start + block_size)
         if joint.get("attn_per_dot", False):
             logits = self.forward_per_dot(
-                seq, valid, joint["attn_token_embs"]
+                seq, valid, joint["attn_token_embs"], out_slice=out_slice
             ).mean(dim=0)
         else:
-            logits = self.forward(seq, valid, joint["attn_token_emb"])
-        return logits[:, prefix_len - 1 : prefix_len - 1 + block_size, :]
+            logits = self.forward(
+                seq, valid, joint["attn_token_emb"], out_slice=out_slice
+            )
+        return logits
 
     def next_logits(
         self,
@@ -268,13 +287,17 @@ class CausalChainAttention(nn.Module):
             )
         else:
             seq, valid = prefix, mask
+        last = seq.shape[1] - 1
+        out_slice = slice(last, last + 1)
         if joint.get("attn_per_dot", False):
             logits = self.forward_per_dot(
-                seq, valid, joint["attn_token_embs"]
+                seq, valid, joint["attn_token_embs"], out_slice=out_slice
             ).mean(dim=0)
         else:
-            logits = self.forward(seq, valid, joint["attn_token_emb"])
-        return logits[:, -1, :]
+            logits = self.forward(
+                seq, valid, joint["attn_token_emb"], out_slice=out_slice
+            )
+        return logits[:, 0, :]
 
 
 def chain_attn_teacher_logits(joint: dict, targets: torch.Tensor) -> torch.Tensor:

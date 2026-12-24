@@ -77,16 +77,16 @@ silently rewritten; corrections are recorded as later entries.
 
 | Field | Value |
 |---|---|
-| Current iteration | **009 complete** |
-| Next iteration | 010 |
+| Current iteration | **010 complete** (GPU5 v2 running; results next) |
+| Next iteration | 011 |
 | Target span | 001 → 1000 |
 | Best unconstrained hybrid at matched budget (equal steps) | `m103_claim0` 3-seed mean 2.9530 bpb (sd 0.0256; baseline 2.9878); mechanism-preserving `m103_claim15` 2.9610 (sd 0.0266) — equal-compute FAILS (GPU4 equal-clock baseline 2.5902 vs 2.9256 best seed0) |
 | Best hybrid (over-budget, excluded) | `h_e36_H40_2L104_noscan` 2.9593 bpb (64,363 params, +47 over budget) — diagnostic only |
 | Best strict G4 reference | `z_base_prefix_step` 3.2123 bpb, 62,834 params, 5k seed 0 |
 | Matched baseline anchor | 2.9718 bpb (5k seed 0; 3-seed mean 2.9878) |
 | Protected `main` | `b7d4f02` / tag `g4-stable` — untouched |
-| Latest CPU torch validation | `hybrid-cpu8`: 70 passed, 3 warnings (`results/hybrid_cpu8/`) |
-| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu4` complete (T4, 1,491.1 s; exact parity, ~1.5x speedup, claim-0.15 3-seed, rounds probes, equal-clock gap 0.335; `results/hybrid_gpu4/`) |
+| Latest CPU torch validation | `hybrid-cpu11`: 72 passed, 3 warnings (`results/hybrid_cpu11/`) |
+| Latest GPU diagnostic | `voidmaster000/iecnn-v0-hybrid-gpu5` v2 RUNNING (v1 error: missing dataset mount; CPU11 72 passed; `results/hybrid_gpu5/`); prior `hybrid-gpu4` complete (`results/hybrid_gpu4/`) |
 
 ---
 
@@ -636,3 +636,81 @@ silently rewritten; corrections are recorded as later entries.
   further exact throughput optimisations (tail-position attention logits,
   cached masks) with CPU/pytest + GPU parity, and (c) add a claim-0.15
   ablation/seed check against equal-clock baseline.
+
+### Iteration 010 — Attention pass-2 exact slicing/cached masks, compile fallback warmup, settlement tests, CPU validation and GPU5 launch
+- **Date:** 2026-12-24 11:41 UTC
+- **Type:** efficiency + instrumentation + tests + GPU launch (unconstrained experiment branch; no model-law/authoritative-doc change)
+- **Status:** complete (GPU5 v2 running; results pending iteration 011)
+- **Hypothesis / purpose:** reduce fixed per-step cost of the hybrid by
+  avoiding final attention output projection over non-scored sequence
+  positions and reusing cached causal/eye masks; test whether `torch.compile`
+  can remove Python/kernel-launch overhead on the small T4 model; make
+  compile failures safe/eager fallback and report compile warmup separately;
+  verify the structural fact that `max_rounds=2` with default
+  `change_threshold=0.15` cannot freeze before the final round regardless of
+  `stable_rounds=1`; and probe active settlement with 3 rounds
+  (`stable_rounds=1` vs `2`), merge ablation (`plain_average`), full-round
+  `stable_rounds=1`, plus a component profile.
+- **Change:**
+  - `src/iecnn/attn_blocks.py`: registered non-persistent `_causal` and
+    `_eye` buffers in `CausalChainAttention` (not in `state_dict`); added
+    `out_slice` to `forward`/`forward_per_dot` so final RMSNorm/output
+    projection run only on scored positions while all attention/FFN keys and
+    values still see the full causal sequence; `teacher_logits` slices
+    `[W-1, W-1+K)` and `next_logits` slices the final position.
+  - `src/iecnn/train.py`: optional `--compile` / `train.compile` wrapping the
+    model+loss objective with `torch.compile(dynamic=False)`; compile warmup
+    runs forward+backward on deterministic zero dummy inputs before `t0`
+    without weight/optimizer/RNG changes and is timed separately; any setup or
+    warmup exception falls back to eager and clears grads; records
+    `compile`, `compile_requested`, `compile_warmup_sec`; added `eval_history`
+    records `(step, elapsed_sec, bpb, best_bpb, best_step)`.
+  - `scripts/train_baseline.py`: matching `eval_history` instrumentation for
+    equal-time baseline trajectories (training semantics unchanged).
+  - `tests/test_torch_model.py`: added
+    `test_chain_attention_out_slice_buffers_and_stable_rounds_one` (cached
+    buffers absent from `state_dict`, full-vs-sliced logits parity for
+    shared/per-dot forward, teacher/next logits parity, `stable_rounds=1`
+    reachable in one round vs `stable_rounds=2`) and
+    `test_settlement_cannot_freeze_before_third_round_with_default_change`
+    (round-2 final beliefs identical for stable 1 vs 2 under default change
+    threshold because first-write delta=1>0.15; with `change_threshold=1.0`
+    stable-1 freezes round 2 while stable-2 updates then settles, so beliefs
+    differ and round-2 write masks are zero vs active).
+  - Added `kaggle/gpu_hybrid5_body.py`: same matched protocol/UBM/slices
+    (200 KB train-only UBM, 10 MB train / 500 KB val, batch 32, 5,000 steps,
+    256 eval blocks, test never read); prevalidates every config `<= 64,316`;
+    component profile (data, forward, forward+loss, forward+loss+backward,
+    full step, teacher logits); runs seed-0 `m103_claim15` pass-2 eager
+    parity, seed-0 `m103_claim15` with compile enabled, seed-0
+    `max_rounds=2, stable_rounds=1`, `max_rounds=3, stable_rounds=1` vs
+    `stable_rounds=2` seeds 0/1/2 (controlled active settlement vs final-round
+    settlement only), seed-0 `merge_mode=plain_average`, seed-0
+    `max_rounds=4, stable_rounds=1`, and equal-clock baseline seed 0 trained
+    to the longest full-round hybrid time with eval history.
+- **Evidence:**
+  - Local `python3 -m py_compile src/iecnn/*.py scripts/*.py tests/*.py kaggle/*.py`
+    clean; local `pytest -q` → 45 passed, 27 skipped (local torch absent).
+  - Kaggle CPU `voidmaster000/iecnn-v0-hybrid-cpu10` completed with
+    **1 failed, 71 passed, 3 warnings**, `PYTEST_RC 1`: the new settlement
+    test initially used `change_threshold=5.0`, rejected by config validation
+    (`change_threshold` must be in `[0,1]`). Fixed to `1.0`; logs in
+    `results/hybrid_cpu10/`.
+  - Kaggle CPU `voidmaster000/iecnn-v0-hybrid-cpu11` completed:
+    **72 passed, 3 warnings** in 12.15 s, `PYTEST_RC 0`, smoke reference and
+    30-step copy gate `STAGE1_DONE`; evidence in `results/hybrid_cpu11/`
+    (torch 2.11.0+cpu).
+  - GPU5 first push (`voidmaster000/iecnn-v0-hybrid-gpu5` version 1)
+    errored immediately: no raw enwik8 under `/kaggle/input` because the
+    kernel push omitted the dataset; log preserved at
+    `results/hybrid_gpu5/iecnn-v0-hybrid-gpu5_v1_missing_dataset_error.log`.
+    Rebuilt with `--dataset nightfury1103/enwik8 --gpu` and pushed version 2
+    (same slug/id 154630654, env `DIAG_TOTAL_SECONDS=3300`,
+    `DIAG_VARIANT_SECONDS=420`, `DIAG_STEPS=5000`, `DIAG_EVAL_BLOCKS=256`);
+    watcher pulls to `results/hybrid_gpu5/`. No model/protocol change.
+- **Verdict / next:** code/tests validated on CPU; GPU5 v2 running. Iteration
+  011 will verify pass-2 eager parity vs GPU4 (2.9324), measure compile
+  throughput/parity, quantify active settlement contribution (r3 stable 1 vs
+  2 across seeds), merge ablation, component profile and equal-clock baseline
+  with eval-history curve. Unconstrained experiment-branch evidence only; G4
+  not passed; protected `main` untouched.

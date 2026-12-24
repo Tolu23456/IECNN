@@ -897,6 +897,118 @@ class TestTorchModel(unittest.TestCase):
         with self.assertRaises(ValueError):
             IECNN(IECNNConfig(**bad))
 
+    def test_chain_attention_out_slice_buffers_and_stable_rounds_one(self) -> None:
+        from iecnn.torch_model import IECNN, IECNNConfig
+        V, K, W = 7, 3, 5
+        cfg = IECNNConfig(
+            vocab_size=V, num_dots=1, block_size=K, prefix_window=W,
+            max_rounds=2, writes_per_dot=K, embed_dim=4, hidden_dim=4,
+            joint_mode="chain", chain_lags=0, chain_attn=True,
+            chain_attn_layers=1, chain_attn_heads=1, chain_attn_ff=8, seed=5,
+        )
+        model = IECNN(cfg)
+        # Cached causal/identity masks are non-persistent (no checkpoint keys).
+        self.assertTrue(all(
+            "_causal" not in key and "_eye" not in key
+            for key in model.state_dict()
+        ))
+        ids = torch.tensor([[0, 0, 1, 2, 3], [0, 1, 2, 3, 4]], dtype=torch.long)
+        mask = torch.tensor(
+            [[0.0, 0.0, 1.0, 1.0, 1.0], [0.0, 1.0, 1.0, 1.0, 1.0]]
+        )
+        emb = model.E[0]
+        module = model.chain_attn_module
+        full = module(ids, mask, emb)
+        for start in (0, 2, W - 1):
+            sl = slice(start, start + 2)
+            part = module(ids, mask, emb, out_slice=sl)
+            self.assertTrue(torch.allclose(part, full[:, sl, :], atol=1e-4, rtol=1e-4))
+        full_pd = module.forward_per_dot(ids, mask, model.E.expand(1, V, 4))
+        for start in (0, W - 1):
+            sl = slice(start, start + 2)
+            part_pd = module.forward_per_dot(
+                ids, mask, model.E.expand(1, V, 4), out_slice=sl
+            )
+            self.assertTrue(torch.allclose(
+                part_pd, full_pd[:, :, sl, :], atol=1e-4, rtol=1e-4
+            ))
+        targets = torch.tensor([[1, 2, 3], [4, 5, 6]], dtype=torch.long)
+        out = model(ids, mask)
+        joint = out["joint"]
+        teacher = module.teacher_logits(joint, targets, W, K)
+        seq = torch.cat([ids, targets[:, :-1]], dim=1)
+        valid = torch.cat(
+            [mask.bool(), torch.ones_like(targets[:, :-1], dtype=torch.bool)],
+            dim=1,
+        )
+        full_seq = module(seq, valid, emb)
+        self.assertTrue(torch.allclose(
+            teacher, full_seq[:, W - 1:W - 1 + K, :], atol=1e-4, rtol=1e-4
+        ))
+        nxt = module.next_logits(joint, targets[:, :-1])
+        self.assertTrue(torch.allclose(
+            nxt, full_seq[:, -1, :], atol=1e-4, rtol=1e-4
+        ))
+        # stable_rounds=1 makes settlement reachable in one round with
+        # permissive thresholds; stable_rounds=2 still needs two rounds.
+        common = dict(
+            vocab_size=V, num_dots=1, block_size=K, prefix_window=W,
+            max_rounds=1, writes_per_dot=K, embed_dim=4, hidden_dim=4,
+            support_threshold=0.0, conflict_threshold=1.0,
+            change_threshold=1.0, seed=5,
+        )
+        s1 = IECNN(IECNNConfig(**common, stable_rounds=1))(ids, mask)
+        s2 = IECNN(IECNNConfig(**common, stable_rounds=2))(ids, mask)
+        self.assertTrue(bool(s1["settled"].all()))
+        self.assertFalse(bool(s2["settled"].any()))
+
+    def test_settlement_cannot_freeze_before_third_round_with_default_change(self) -> None:
+        from iecnn.torch_model import IECNN, IECNNConfig
+        V, K, W = 7, 3, 5
+        common = dict(
+            vocab_size=V, num_dots=1, block_size=K, prefix_window=W,
+            writes_per_dot=K, embed_dim=4, hidden_dim=4, seed=5,
+            support_threshold=0.0, conflict_threshold=1.0,
+            change_threshold=0.15,
+        )
+        ids = torch.tensor([[0, 0, 1, 2, 3], [0, 1, 2, 3, 4]], dtype=torch.long)
+        mask = torch.tensor(
+            [[0.0, 0.0, 1.0, 1.0, 1.0], [0.0, 1.0, 1.0, 1.0, 1.0]]
+        )
+        r2s1 = IECNN(IECNNConfig(**common, max_rounds=2, stable_rounds=1))(
+            ids, mask
+        )
+        r2s2 = IECNN(IECNNConfig(**common, max_rounds=2, stable_rounds=2))(
+            ids, mask
+        )
+        # First writes have delta=1 > change_threshold, so blank spots stay
+        # unsettled in round 0; settlement at the end of round 2 cannot freeze
+        # a later round, hence final beliefs are identical.
+        self.assertTrue(torch.equal(
+            r2s1["final_beliefs"], r2s2["final_beliefs"]
+        ))
+        # With change_threshold=1.0 first writes can settle after one stable
+        # round: s1 freezes round 2 while s2 still updates it before settling.
+        fast = dict(common, change_threshold=1.0)
+        f2s1 = IECNN(IECNNConfig(**fast, max_rounds=2, stable_rounds=1))(
+            ids, mask
+        )
+        f2s2 = IECNN(IECNNConfig(**fast, max_rounds=2, stable_rounds=2))(
+            ids, mask
+        )
+        self.assertTrue(bool(f2s1["settled"].all()))
+        self.assertTrue(bool(f2s2["settled"].all()))
+        self.assertFalse(torch.equal(
+            f2s1["final_beliefs"], f2s2["final_beliefs"]
+        ))
+        self.assertEqual(len(f2s1["histories"]), 2)
+        self.assertTrue(bool(
+            f2s1["histories"][1]["write_mask"].eq(0).all()
+        ))
+        self.assertTrue(bool(
+            f2s2["histories"][1]["write_mask"].gt(0).any()
+        ))
+
     def test_prefix_low_rank_attention_parity_padding_causality_and_gradients(self) -> None:
         from iecnn.attn_blocks import PrefixLowRankAttention
         from iecnn.torch_model import IECNN, IECNNConfig

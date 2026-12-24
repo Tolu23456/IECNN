@@ -281,6 +281,9 @@ def train(args: argparse.Namespace) -> None:
     cfg = _model_config_from_dict(cfg_raw.get("model", {}), ubm.vocab_size)
     loss_cfg = LossWeights(**cfg_raw.get("loss", {}))
     tr = cfg_raw.get("train", {})
+    compile_requested = bool(tr.get("compile", False)) or bool(
+        getattr(args, "compile", False)
+    )
     steps = args.steps if args.steps is not None else int(tr.get("steps", 100))
     batch_size = args.batch_size if args.batch_size is not None else int(tr.get("batch_size", 8))
     lr = args.lr if args.lr is not None else float(tr.get("lr", 1e-3))
@@ -311,6 +314,52 @@ def train(args: argparse.Namespace) -> None:
     opt = AdamW(model.parameters(), lr=lr)
     warm = max(1, warmup)
 
+    def _train_objective(
+        prefix_ids: torch.Tensor,
+        prefix_mask: torch.Tensor,
+        targets_dev: torch.Tensor,
+    ):
+        out = model(prefix_ids, prefix_mask)
+        return iecnn_loss(out, targets_dev, loss_cfg)
+
+    train_objective = _train_objective
+    compile_model = compile_requested and device.type in ("cuda", "cpu")
+    compile_warmup_sec = 0.0
+    if compile_requested and not compile_model:
+        print(f"torch.compile unsupported on device {device}; using eager", flush=True)
+    if compile_model:
+        try:
+            train_objective = torch.compile(_train_objective, dynamic=False)
+            t_comp = time.time()
+            # Compile forward+backward once without changing weights/RNG so
+            # compilation time is reported separately from training time.
+            dummy_prefix = torch.zeros(
+                (batch_size, cfg.prefix_window), dtype=torch.long, device=device
+            )
+            dummy_mask = torch.ones(
+                (batch_size, cfg.prefix_window), dtype=torch.float32, device=device
+            )
+            dummy_targets = torch.zeros(
+                (batch_size, cfg.block_size), dtype=torch.long, device=device
+            )
+            warm_loss, _ = train_objective(dummy_prefix, dummy_mask, dummy_targets)
+            warm_loss.backward()
+            opt.zero_grad(set_to_none=True)
+            synchronize(device)
+            compile_warmup_sec = time.time() - t_comp
+            print(
+                f"torch.compile enabled (dynamic=False) warmup "
+                f"{compile_warmup_sec:.2f}s",
+                flush=True,
+            )
+        except Exception as exc:  # pragma: no cover - backend dependent
+            print(f"torch.compile failed ({exc}); using eager", flush=True)
+            train_objective = _train_objective
+            compile_model = False
+            opt.zero_grad(set_to_none=True)
+            if device.type == "cuda":
+                torch.cuda.empty_cache()
+
     def lr_lambda(step: int) -> float:
         return min(1.0, (step + 1) / warm)
 
@@ -325,6 +374,7 @@ def train(args: argparse.Namespace) -> None:
     best_step: int | None = None
     best_state: dict[str, torch.Tensor] | None = None
     last_metrics: dict[str, Any] | None = None
+    eval_history: list[dict[str, Any]] = []
     t0 = time.time()
     params = sum(p.numel() for p in model.parameters())
     steps_completed = 0
@@ -335,8 +385,7 @@ def train(args: argparse.Namespace) -> None:
         prefix, mask, targets = make_batch_tensor(
             train_tokens_t, starts, cfg.prefix_window, cfg.block_size
         )
-        out = model(prefix, mask)
-        loss, parts = iecnn_loss(out, targets, loss_cfg)
+        loss, parts = train_objective(prefix, mask, targets)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         clip_grad_norm(model, 1.0, device)
@@ -363,6 +412,7 @@ def train(args: argparse.Namespace) -> None:
         if step % eval_every == 0 or is_final:
             metrics = evaluate(model, val_tokens_t, ubm, cfg, batch_size=batch_size,
                                max_blocks=eval_blocks, device=device)
+            eval_elapsed = time.time() - t0
             last_metrics = metrics
             print(f"eval step {step}: bpb {metrics['bpb']:.4f} "
                   f"unary_bpb {metrics['unary_bpb']:.4f} "
@@ -385,6 +435,13 @@ def train(args: argparse.Namespace) -> None:
                 best_step = step
                 best_state = {k: v.clone() for k, v in state_cpu.items()}
                 torch.save(ckpt, best_path)
+            eval_history.append({
+                "step": step,
+                "elapsed_sec": eval_elapsed,
+                "bpb": metrics["bpb"],
+                "best_bpb": best_bpb,
+                "best_step": best_step,
+            })
         if is_final:
             stop_reason = "steps" if step == steps else "time_limit"
             if stop_reason == "time_limit":
@@ -418,6 +475,9 @@ def train(args: argparse.Namespace) -> None:
             "warmup": warmup, "seed": seed, "device": str(device),
             "device_type": device.type,
             "eval_every": eval_every, "eval_blocks": eval_blocks,
+            "compile": compile_model,
+            "compile_requested": compile_requested,
+            "compile_warmup_sec": compile_warmup_sec,
         },
         "vocab_size": ubm.vocab_size,
         "ubm_fingerprint": ubm.training_fingerprint,
@@ -426,8 +486,10 @@ def train(args: argparse.Namespace) -> None:
         "best_step": best_step,
         "best_metrics": best_metrics,
         "last_metrics": last_metrics,
+        "eval_history": eval_history,
         "train_elapsed_sec": train_elapsed,
         "steps_per_sec": steps_completed / max(train_elapsed, 1e-9),
+        "compile_warmup_sec": compile_warmup_sec,
         "elapsed_sec": time.time() - t0,
         "checkpoint": str(out_path),
         "best_checkpoint": str(best_path),
@@ -454,6 +516,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="optional byte cap for smoke runs")
     p.add_argument("--max-seconds", type=float, default=None,
                    help="wall-clock training cap; stops early and saves best weights")
+    p.add_argument("--compile", action="store_true", default=False,
+                   help="wrap the model+loss training objective in torch.compile")
     p.add_argument("--prompt", action="append", default=None,
                    help="prompt text for post-training samples (repeatable; overrides config)")
     p.add_argument("--max-new-tokens", type=int, default=None)

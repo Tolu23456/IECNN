@@ -152,6 +152,27 @@ are never strict-G4 evidence and never modify `main`.
   Settlement/freezing still unproven (r2 nearly equal bpb with zero settling);
   unconstrained evidence only, G4 not passed.
 
+**2026-12-24 11:41 UTC**: iteration 010 — attention pass-2 exact
+  `out_slice` + non-persistent cached `_causal`/`_eye` masks; optional
+  `torch.compile` warmup/fallback in `train.py` with compile timing recorded;
+  train/baseline `eval_history`; new out_slice/state-dict and settlement
+  round-2/round-3 unit tests. CPU10 caught an invalid test threshold (`5.0`
+  outside `[0,1]`), fixed to `1.0`; Kaggle CPU
+  `voidmaster000/iecnn-v0-hybrid-cpu11` → **72 passed, 3 warnings**,
+  `PYTEST_RC 0`, smoke + 30-step gate passed (`results/hybrid_cpu11/`).
+  GPU5 v1 errored because push omitted `--dataset nightfury1103/enwik8`
+  (log saved as `iecnn-v0-hybrid-gpu5_v1_missing_dataset_error.log`); v2
+  rebuilt with dataset mount and launched (`--gpu --dataset
+  nightfury1103/enwik8`; T4, 5,000 steps, batch 32, 256 eval blocks, same
+  UBM/slices/fingerprint, test never read; `DIAG_TOTAL_SECONDS=3300`,
+  `DIAG_VARIANT_SECONDS=420`). Planned runs: eager pass-2 parity
+  `m103_claim15`; compile probe `m103_claim15_compile`; `r2 stable1`;
+  controlled 3-round `stable1` vs `stable2` seeds 0/1/2; `plain_average`
+  merge ablation; 4-round `stable1`; component profile; equal-clock baseline
+  seed 0 with eval history. Results pending pull to `results/hybrid_gpu5/`.
+  Unconstrained experiment-branch evidence only; G4 not passed; protected
+  `main` untouched.
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,
