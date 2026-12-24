@@ -76,17 +76,17 @@ def main():
         )
 
     print("== paired same-seed 3-seed ablations ==")
-    paired("ctrl92", "dfm92_l0")
-    paired("ctrl92", "dfm92")
-    paired("ctrl104", "dfm92")
+    paired("ctrl91", "dfm91_l0")
+    paired("ctrl91", "dfm91")
+    paired("ctrl104", "dfm91")
     paired("ctrl104", "ctrl104_aux")
-    paired("ctrl92", "ctrl92_aux")
-    paired("dfm92", "dfm92_aux")
-    paired("ctrl92_aux", "dfm92_aux")
-    paired("ctrl104_aux", "dfm92_aux")
+    paired("ctrl91", "ctrl91_aux")
+    paired("dfm91", "dfm91_aux")
+    paired("ctrl91_aux", "dfm91_aux")
+    paired("ctrl104_aux", "dfm91_aux")
     print("== seed-0 capacity / interaction / round probes ==")
-    for name in ("ctrl104_s0", "ctrl92_s0", "dfm92_l0_s0", "dfm92_s0",
-                 "ctrl104_aux_s0", "ctrl92_aux_s0", "dfm92_aux_s0",
+    for name in ("ctrl104_s0", "ctrl91_s0", "dfm91_l0_s0", "dfm91_s0",
+                 "ctrl104_aux_s0", "ctrl91_aux_s0", "dfm91_aux_s0",
                  "baseline_compile_ro_s0"):
         if name in v:
             r = v[name]

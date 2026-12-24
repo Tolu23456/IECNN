@@ -1,0 +1,381 @@
+[{"stream_name":"stderr","time":1.225508811,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.225631481,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":7.872146627,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":7.872217008,"data":"\n"}
+,{"stream_name":"stdout","time":7.872221768,"data":"+ /usr/bin/python3 -m pytest -q\n"}
+,{"stream_name":"stdout","time":17.610928375,"data":"FFFFFF.................................................................. [ 88%]\n"}
+,{"stream_name":"stdout","time":21.681279897,"data":".........                                                                [100%]\n"}
+,{"stream_name":"stdout","time":21.681326637,"data":"=================================== FAILURES ===================================\n"}
+,{"stream_name":"stdout","time":21.681331926,"data":"____________ TestEraseThenSettle.test_bounds_and_normalization_fuzz ____________\n"}
+,{"stream_name":"stdout","time":21.681335497,"data":"\n"}
+,{"stream_name":"stdout","time":21.681407496,"data":"self = \u003ctest_ets_settlement.TestEraseThenSettle testMethod=test_bounds_and_normalization_fuzz\u003e\n"}
+,{"stream_name":"stdout","time":21.681416456,"data":"\n"}
+,{"stream_name":"stdout","time":21.681427696,"data":"    def test_bounds_and_normalization_fuzz(self):\n"}
+,{"stream_name":"stdout","time":21.681431176,"data":"        \"\"\"Simplex normalization and [0,1] bounds hold across fuzz inputs.\"\"\"\n"}
+,{"stream_name":"stdout","time":21.681435036,"data":"        ids, mask = self._fixture()\n"}
+,{"stream_name":"stdout","time":21.681438516,"data":"        for mode in (\"scalar\", \"vector\"):\n"}
+,{"stream_name":"stdout","time":21.681442296,"data":"            for eta in (0.0, 0.1, 0.5, 0.9, 1.0):\n"}
+,{"stream_name":"stdout","time":21.681445456,"data":"                for seed in (3, 19, 41):\n"}
+,{"stream_name":"stdout","time":21.681448916,"data":"                    m = self._model(ets_mode=mode, ets_eta_init=eta, seed=seed)\n"}
+,{"stream_name":"stdout","time":21.681451396,"data":"\u003e                   out = m(ids, mask)\n"}
+,{"stream_name":"stdout","time":21.681453627,"data":"                          ^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.681455627,"data":"\n"}
+,{"stream_name":"stdout","time":21.681457727,"data":"tests/test_ets_settlement.py:134: \n"}
+,{"stream_name":"stdout","time":21.681608337,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":21.681615786,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1779: in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":21.681619646,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":21.681622676,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.681625916,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1790: in _call_impl\n"}
+,{"stream_name":"stdout","time":21.681629176,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":21.681632027,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.681635187,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":21.681639156,"data":"\n"}
+,{"stream_name":"stdout","time":21.681646727,"data":"self = IECNN(\n"}
+,{"stream_name":"stdout","time":21.681650547,"data":"  (chain_attn_module): CausalChainAttention(\n"}
+,{"stream_name":"stdout","time":21.681679016,"data":"    (blocks): ModuleList(\n"}
+,{"stream_name":"stdout","time":21.681683156,"data":"      (0): CausalAttnBlock(\n"}
+,{"stream_name":"stdout","time":21.681686696,"data":"        (nor...s=True)\n"}
+,{"stream_name":"stdout","time":21.681690627000002,"data":"        (fc2): Linear(in_features=8, out_features=6, bias=True)\n"}
+,{"stream_name":"stdout","time":21.681694367,"data":"      )\n"}
+,{"stream_name":"stdout","time":21.681697996,"data":"    )\n"}
+,{"stream_name":"stdout","time":21.681701296,"data":"    (final_norm): RMSNorm()\n"}
+,{"stream_name":"stdout","time":21.681705287,"data":"  )\n"}
+,{"stream_name":"stdout","time":21.681709316,"data":")\n"}
+,{"stream_name":"stdout","time":21.681712836,"data":"prefix_ids = tensor([[0, 0, 1, 2, 3],\n"}
+,{"stream_name":"stdout","time":21.681742136,"data":"        [0, 2, 3, 4, 5]])\n"}
+,{"stream_name":"stdout","time":21.681757296,"data":"prefix_mask = tensor([[0., 0., 1., 1., 1.],\n"}
+,{"stream_name":"stdout","time":21.681761066,"data":"        [0., 1., 1., 1., 1.]])\n"}
+,{"stream_name":"stdout","time":21.681764657,"data":"\n"}
+,{"stream_name":"stdout","time":21.681905356,"data":"    def forward(\n"}
+,{"stream_name":"stdout","time":21.681911916,"data":"        self,\n"}
+,{"stream_name":"stdout","time":21.681915476,"data":"        prefix_ids: torch.Tensor,\n"}
+,{"stream_name":"stdout","time":21.681918976,"data":"        prefix_mask: Optional[torch.Tensor] = None,\n"}
+,{"stream_name":"stdout","time":21.681922727,"data":"    ) -\u003e dict[str, Any]:\n"}
+,{"stream_name":"stdout","time":21.681926647,"data":"        \"\"\"Run a block from a known prefix.\n"}
+,{"stream_name":"stdout","time":21.681930547,"data":"    \n"}
+,{"stream_name":"stdout","time":21.681933776,"data":"        prefix_ids: LongTensor [B, W] (left-padded with PAD=0).\n"}
+,{"stream_name":"stdout","time":21.681937227,"data":"        prefix_mask: optional 0/1 tensor [B, W], 1 = real prefix token.\n"}
+,{"stream_name":"stdout","time":21.681940936,"data":"        Target tokens are never accepted here.\n"}
+,{"stream_name":"stdout","time":21.681944656,"data":"        \"\"\"\n"}
+,{"stream_name":"stdout","time":21.681949207,"data":"        cfg = self.cfg\n"}
+,{"stream_name":"stdout","time":21.681953347,"data":"        N, K, W, R, m = (\n"}
+,{"stream_name":"stdout","time":21.681957087,"data":"            cfg.num_dots, cfg.block_size, cfg.prefix_window,\n"}
+,{"stream_name":"stdout","time":21.681960876,"data":"            cfg.max_rounds, cfg.writes_per_dot,\n"}
+,{"stream_name":"stdout","time":21.681974576,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.681978436,"data":"        V, e, H = cfg.vocab_size, cfg.embed_dim, cfg.hidden_dim\n"}
+,{"stream_name":"stdout","time":21.681982307,"data":"        if prefix_ids.dim() != 2 or prefix_ids.shape[1] != W:\n"}
+,{"stream_name":"stdout","time":21.681985647,"data":"\u003e           raise ValueError(f\"prefix_ids must have shape [B, {W}]\")\n"}
+,{"stream_name":"stdout","time":21.681989896,"data":"E           ValueError: prefix_ids must have shape [B, 4]\n"}
+,{"stream_name":"stdout","time":21.681992316,"data":"\n"}
+,{"stream_name":"stdout","time":21.681994326999998,"data":"src/iecnn/torch_model.py:429: ValueError\n"}
+,{"stream_name":"stdout","time":21.682162226,"data":"_______________ TestEraseThenSettle.test_claim_multiset_symmetry _______________\n"}
+,{"stream_name":"stdout","time":21.682185407,"data":"\n"}
+,{"stream_name":"stdout","time":21.682189807,"data":"self = \u003ctest_ets_settlement.TestEraseThenSettle testMethod=test_claim_multiset_symmetry\u003e\n"}
+,{"stream_name":"stdout","time":21.682206807,"data":"\n"}
+,{"stream_name":"stdout","time":21.682210487,"data":"    def test_claim_multiset_symmetry(self):\n"}
+,{"stream_name":"stdout","time":21.682214076,"data":"        \"\"\"d=1-O(p,m), m and k are order-independent across claim permutations.\"\"\"\n"}
+,{"stream_name":"stdout","time":21.682218076,"data":"        eps = 1e-12\n"}
+,{"stream_name":"stdout","time":21.682221896,"data":"        p = torch.tensor([0.5, 0.3, 0.2, 0.0])\n"}
+,{"stream_name":"stdout","time":21.682225536,"data":"        claims = torch.tensor([\n"}
+,{"stream_name":"stdout","time":21.682242766999998,"data":"            [0.8, 0.1, 0.1, 0.0],\n"}
+,{"stream_name":"stdout","time":21.682246107,"data":"            [0.2, 0.7, 0.1, 0.0],\n"}
+,{"stream_name":"stdout","time":21.682249556,"data":"            [0.1, 0.1, 0.8, 0.0],\n"}
+,{"stream_name":"stdout","time":21.682252956,"data":"        ])\n"}
+,{"stream_name":"stdout","time":21.682256627,"data":"        w = torch.tensor([0.3, 0.4, 0.1])\n"}
+,{"stream_name":"stdout","time":21.682260167,"data":"        for perm in ((0, 1, 2), (2, 0, 1), (1, 2, 0)):\n"}
+,{"stream_name":"stdout","time":21.682263836,"data":"            q, cw = claims[list(perm)], w[list(perm)]\n"}
+,{"stream_name":"stdout","time":21.682267207,"data":"            W = cw.sum()\n"}
+,{"stream_name":"stdout","time":21.682270647,"data":"            m = (cw.unsqueeze(-1) * q).sum(dim=0) / W.clamp(min=eps)\n"}
+,{"stream_name":"stdout","time":21.682274256,"data":"            k = (cw * (1.0 - torch.minimum(q, m).sum(dim=-1))).sum() / W.clamp(min=eps)\n"}
+,{"stream_name":"stdout","time":21.682278096,"data":"            d = 1.0 - torch.minimum(p, m).sum()\n"}
+,{"stream_name":"stdout","time":21.682281486,"data":"            self.assertAlmostEqual(float(m.sum()), 1.0, places=6)\n"}
+,{"stream_name":"stdout","time":21.682284716,"data":"\u003e           self.assertAlmostEqual(float(k), 0.7, places=6)\n"}
+,{"stream_name":"stdout","time":21.682296036,"data":"E           AssertionError: 0.37187498807907104 != 0.7 within 6 places (0.3281250119209289 difference)\n"}
+,{"stream_name":"stdout","time":21.682299606,"data":"\n"}
+,{"stream_name":"stdout","time":21.682302606,"data":"tests/test_ets_settlement.py:163: AssertionError\n"}
+,{"stream_name":"stdout","time":21.682431565999998,"data":"_____________ TestEraseThenSettle.test_eta_zero_bitwise_reduction ______________\n"}
+,{"stream_name":"stdout","time":21.682439036,"data":"\n"}
+,{"stream_name":"stdout","time":21.682442427,"data":"self = \u003ctest_ets_settlement.TestEraseThenSettle testMethod=test_eta_zero_bitwise_reduction\u003e\n"}
+,{"stream_name":"stdout","time":21.682446196,"data":"\n"}
+,{"stream_name":"stdout","time":21.682449536,"data":"    def test_eta_zero_bitwise_reduction(self):\n"}
+,{"stream_name":"stdout","time":21.682452796,"data":"        \"\"\"Fixed eta=0 is bit-identical to the documented settlement law.\"\"\"\n"}
+,{"stream_name":"stdout","time":21.682456776,"data":"        ids, mask = self._fixture()\n"}
+,{"stream_name":"stdout","time":21.682459687,"data":"        base = self._model()\n"}
+,{"stream_name":"stdout","time":21.682487416,"data":"        with torch.no_grad():\n"}
+,{"stream_name":"stdout","time":21.682492807,"data":"            base.load_state_dict(self._model().state_dict())\n"}
+,{"stream_name":"stdout","time":21.682496536,"data":"\u003e       ref = base(ids, mask)\n"}
+,{"stream_name":"stdout","time":21.682499816,"data":"              ^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.682510196,"data":"\n"}
+,{"stream_name":"stdout","time":21.682513907,"data":"tests/test_ets_settlement.py:99: \n"}
+,{"stream_name":"stdout","time":21.682596997,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":21.682614266,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1779: in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":21.682619317,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":21.682622746,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.682626526,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1790: in _call_impl\n"}
+,{"stream_name":"stdout","time":21.682696656,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":21.682702836,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.682706846,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":21.682710166,"data":"\n"}
+,{"stream_name":"stdout","time":21.682713806,"data":"self = IECNN(\n"}
+,{"stream_name":"stdout","time":21.682717207,"data":"  (chain_attn_module): CausalChainAttention(\n"}
+,{"stream_name":"stdout","time":21.682721507,"data":"    (blocks): ModuleList(\n"}
+,{"stream_name":"stdout","time":21.682725147,"data":"      (0): CausalAttnBlock(\n"}
+,{"stream_name":"stdout","time":21.682728716,"data":"        (nor...s=True)\n"}
+,{"stream_name":"stdout","time":21.682732396,"data":"        (fc2): Linear(in_features=8, out_features=6, bias=True)\n"}
+,{"stream_name":"stdout","time":21.682735667,"data":"      )\n"}
+,{"stream_name":"stdout","time":21.682754467,"data":"    )\n"}
+,{"stream_name":"stdout","time":21.682757927,"data":"    (final_norm): RMSNorm()\n"}
+,{"stream_name":"stdout","time":21.682761307,"data":"  )\n"}
+,{"stream_name":"stdout","time":21.682764907,"data":")\n"}
+,{"stream_name":"stdout","time":21.682768496,"data":"prefix_ids = tensor([[0, 0, 1, 2, 3],\n"}
+,{"stream_name":"stdout","time":21.682772016,"data":"        [0, 2, 3, 4, 5]])\n"}
+,{"stream_name":"stdout","time":21.682775587,"data":"prefix_mask = tensor([[0., 0., 1., 1., 1.],\n"}
+,{"stream_name":"stdout","time":21.682785887,"data":"        [0., 1., 1., 1., 1.]])\n"}
+,{"stream_name":"stdout","time":21.682789247,"data":"\n"}
+,{"stream_name":"stdout","time":21.682792467,"data":"    def forward(\n"}
+,{"stream_name":"stdout","time":21.682795707,"data":"        self,\n"}
+,{"stream_name":"stdout","time":21.682799656,"data":"        prefix_ids: torch.Tensor,\n"}
+,{"stream_name":"stdout","time":21.682871326,"data":"        prefix_mask: Optional[torch.Tensor] = None,\n"}
+,{"stream_name":"stdout","time":21.682882157,"data":"    ) -\u003e dict[str, Any]:\n"}
+,{"stream_name":"stdout","time":21.682886417,"data":"        \"\"\"Run a block from a known prefix.\n"}
+,{"stream_name":"stdout","time":21.682889977,"data":"    \n"}
+,{"stream_name":"stdout","time":21.682893466,"data":"        prefix_ids: LongTensor [B, W] (left-padded with PAD=0).\n"}
+,{"stream_name":"stdout","time":21.682897157,"data":"        prefix_mask: optional 0/1 tensor [B, W], 1 = real prefix token.\n"}
+,{"stream_name":"stdout","time":21.682905497,"data":"        Target tokens are never accepted here.\n"}
+,{"stream_name":"stdout","time":21.682909046,"data":"        \"\"\"\n"}
+,{"stream_name":"stdout","time":21.682912797,"data":"        cfg = self.cfg\n"}
+,{"stream_name":"stdout","time":21.682915886,"data":"        N, K, W, R, m = (\n"}
+,{"stream_name":"stdout","time":21.682932557,"data":"            cfg.num_dots, cfg.block_size, cfg.prefix_window,\n"}
+,{"stream_name":"stdout","time":21.682936026,"data":"            cfg.max_rounds, cfg.writes_per_dot,\n"}
+,{"stream_name":"stdout","time":21.682939677,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.682942877,"data":"        V, e, H = cfg.vocab_size, cfg.embed_dim, cfg.hidden_dim\n"}
+,{"stream_name":"stdout","time":21.682946286,"data":"        if prefix_ids.dim() != 2 or prefix_ids.shape[1] != W:\n"}
+,{"stream_name":"stdout","time":21.682949676,"data":"\u003e           raise ValueError(f\"prefix_ids must have shape [B, {W}]\")\n"}
+,{"stream_name":"stdout","time":21.682957266,"data":"E           ValueError: prefix_ids must have shape [B, 4]\n"}
+,{"stream_name":"stdout","time":21.682960966,"data":"\n"}
+,{"stream_name":"stdout","time":21.682964116,"data":"src/iecnn/torch_model.py:429: ValueError\n"}
+,{"stream_name":"stdout","time":21.682987956,"data":"________ TestEraseThenSettle.test_learned_eta_gradient_and_param_delta _________\n"}
+,{"stream_name":"stdout","time":21.682997087,"data":"\n"}
+,{"stream_name":"stdout","time":21.683022396,"data":"self = \u003ctest_ets_settlement.TestEraseThenSettle testMethod=test_learned_eta_gradient_and_param_delta\u003e\n"}
+,{"stream_name":"stdout","time":21.683029416,"data":"\n"}
+,{"stream_name":"stdout","time":21.683032396,"data":"    def test_learned_eta_gradient_and_param_delta(self):\n"}
+,{"stream_name":"stdout","time":21.683035607,"data":"        \"\"\"Learned global eta adds +1 param and receives finite nonzero grad.\"\"\"\n"}
+,{"stream_name":"stdout","time":21.683038927,"data":"        from iecnn.losses import LossWeights, iecnn_loss\n"}
+,{"stream_name":"stdout","time":21.683042096,"data":"    \n"}
+,{"stream_name":"stdout","time":21.683051107,"data":"        ids, mask = self._fixture()\n"}
+,{"stream_name":"stdout","time":21.683054396,"data":"        tgt = torch.tensor([[2, 3, 4], [4, 5, 6]], dtype=torch.long)\n"}
+,{"stream_name":"stdout","time":21.683057796,"data":"        base = self._model()\n"}
+,{"stream_name":"stdout","time":21.683061496,"data":"        for mode in (\"scalar\", \"vector\"):\n"}
+,{"stream_name":"stdout","time":21.683065336,"data":"            m = self._model(ets_mode=mode, ets_eta_init=0.4, ets_learn_eta=True)\n"}
+,{"stream_name":"stdout","time":21.683075196,"data":"            self.assertEqual(sum(p.numel() for p in m.parameters()),\n"}
+,{"stream_name":"stdout","time":21.683082546,"data":"                             sum(p.numel() for p in base.parameters()) + 1)\n"}
+,{"stream_name":"stdout","time":21.683086246,"data":"\u003e           out = m(ids, mask)\n"}
+,{"stream_name":"stdout","time":21.683089396,"data":"                  ^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.683092456,"data":"\n"}
+,{"stream_name":"stdout","time":21.683101086,"data":"tests/test_ets_settlement.py:184: \n"}
+,{"stream_name":"stdout","time":21.683158697,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":21.683164546,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1779: in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":21.683167957,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":21.683175766,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.683182946,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1790: in _call_impl\n"}
+,{"stream_name":"stdout","time":21.683257156,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":21.683276667,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.683280876,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":21.683284976,"data":"\n"}
+,{"stream_name":"stdout","time":21.683294976,"data":"self = IECNN(\n"}
+,{"stream_name":"stdout","time":21.683298296,"data":"  (chain_attn_module): CausalChainAttention(\n"}
+,{"stream_name":"stdout","time":21.683301507,"data":"    (blocks): ModuleList(\n"}
+,{"stream_name":"stdout","time":21.683304387,"data":"      (0): CausalAttnBlock(\n"}
+,{"stream_name":"stdout","time":21.683308007,"data":"        (nor...s=True)\n"}
+,{"stream_name":"stdout","time":21.683311427,"data":"        (fc2): Linear(in_features=8, out_features=6, bias=True)\n"}
+,{"stream_name":"stdout","time":21.683315056,"data":"      )\n"}
+,{"stream_name":"stdout","time":21.683318307,"data":"    )\n"}
+,{"stream_name":"stdout","time":21.683321836,"data":"    (final_norm): RMSNorm()\n"}
+,{"stream_name":"stdout","time":21.683325367,"data":"  )\n"}
+,{"stream_name":"stdout","time":21.683329036,"data":")\n"}
+,{"stream_name":"stdout","time":21.683332336,"data":"prefix_ids = tensor([[0, 0, 1, 2, 3],\n"}
+,{"stream_name":"stdout","time":21.683335916,"data":"        [0, 2, 3, 4, 5]])\n"}
+,{"stream_name":"stdout","time":21.683341996,"data":"prefix_mask = tensor([[0., 0., 1., 1., 1.],\n"}
+,{"stream_name":"stdout","time":21.683345796,"data":"        [0., 1., 1., 1., 1.]])\n"}
+,{"stream_name":"stdout","time":21.683349156,"data":"\n"}
+,{"stream_name":"stdout","time":21.683352686,"data":"    def forward(\n"}
+,{"stream_name":"stdout","time":21.683355986,"data":"        self,\n"}
+,{"stream_name":"stdout","time":21.683361026,"data":"        prefix_ids: torch.Tensor,\n"}
+,{"stream_name":"stdout","time":21.683364266,"data":"        prefix_mask: Optional[torch.Tensor] = None,\n"}
+,{"stream_name":"stdout","time":21.683387436,"data":"    ) -\u003e dict[str, Any]:\n"}
+,{"stream_name":"stdout","time":21.683396097,"data":"        \"\"\"Run a block from a known prefix.\n"}
+,{"stream_name":"stdout","time":21.683399626,"data":"    \n"}
+,{"stream_name":"stdout","time":21.683403146,"data":"        prefix_ids: LongTensor [B, W] (left-padded with PAD=0).\n"}
+,{"stream_name":"stdout","time":21.683406426,"data":"        prefix_mask: optional 0/1 tensor [B, W], 1 = real prefix token.\n"}
+,{"stream_name":"stdout","time":21.683410057,"data":"        Target tokens are never accepted here.\n"}
+,{"stream_name":"stdout","time":21.683415406,"data":"        \"\"\"\n"}
+,{"stream_name":"stdout","time":21.683418597,"data":"        cfg = self.cfg\n"}
+,{"stream_name":"stdout","time":21.683421577,"data":"        N, K, W, R, m = (\n"}
+,{"stream_name":"stdout","time":21.683425666,"data":"            cfg.num_dots, cfg.block_size, cfg.prefix_window,\n"}
+,{"stream_name":"stdout","time":21.683428966,"data":"            cfg.max_rounds, cfg.writes_per_dot,\n"}
+,{"stream_name":"stdout","time":21.683432197,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.683436357,"data":"        V, e, H = cfg.vocab_size, cfg.embed_dim, cfg.hidden_dim\n"}
+,{"stream_name":"stdout","time":21.683465557,"data":"        if prefix_ids.dim() != 2 or prefix_ids.shape[1] != W:\n"}
+,{"stream_name":"stdout","time":21.683473397,"data":"\u003e           raise ValueError(f\"prefix_ids must have shape [B, {W}]\")\n"}
+,{"stream_name":"stdout","time":21.683484836,"data":"E           ValueError: prefix_ids must have shape [B, 4]\n"}
+,{"stream_name":"stdout","time":21.683488276,"data":"\n"}
+,{"stream_name":"stdout","time":21.683497146,"data":"src/iecnn/torch_model.py:429: ValueError\n"}
+,{"stream_name":"stdout","time":21.683617116,"data":"____________ TestEraseThenSettle.test_scalar_and_vector_closed_form ____________\n"}
+,{"stream_name":"stdout","time":21.683628846,"data":"\n"}
+,{"stream_name":"stdout","time":21.683632466,"data":"self = \u003ctest_ets_settlement.TestEraseThenSettle testMethod=test_scalar_and_vector_closed_form\u003e\n"}
+,{"stream_name":"stdout","time":21.683636206,"data":"\n"}
+,{"stream_name":"stdout","time":21.683658696,"data":"    def test_scalar_and_vector_closed_form(self):\n"}
+,{"stream_name":"stdout","time":21.683662606,"data":"        \"\"\"Hand-computed ETS/C2 settlement matches the model exactly.\"\"\"\n"}
+,{"stream_name":"stdout","time":21.683666356,"data":"        ids, mask = self._fixture()\n"}
+,{"stream_name":"stdout","time":21.683670397,"data":"        for mode in (\"scalar\", \"vector\"):\n"}
+,{"stream_name":"stdout","time":21.683674206,"data":"            for eta in (0.0, 0.25, 0.5, 1.0):\n"}
+,{"stream_name":"stdout","time":21.683683877,"data":"                m = self._model(ets_mode=mode, ets_eta_init=eta)\n"}
+,{"stream_name":"stdout","time":21.683687617,"data":"\u003e               out = m(ids, mask)\n"}
+,{"stream_name":"stdout","time":21.683691025999998,"data":"                      ^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.683694657,"data":"\n"}
+,{"stream_name":"stdout","time":21.683704226,"data":"tests/test_ets_settlement.py:118: \n"}
+,{"stream_name":"stdout","time":21.683756356,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":21.683762736,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1779: in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":21.683771766,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":21.683775586,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.683825396,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1790: in _call_impl\n"}
+,{"stream_name":"stdout","time":21.683830776,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":21.683834596,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.683852047,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":21.683856436,"data":"\n"}
+,{"stream_name":"stdout","time":21.683907175999998,"data":"self = IECNN(\n"}
+,{"stream_name":"stdout","time":21.683917186,"data":"  (chain_attn_module): CausalChainAttention(\n"}
+,{"stream_name":"stdout","time":21.683920746,"data":"    (blocks): ModuleList(\n"}
+,{"stream_name":"stdout","time":21.683924296,"data":"      (0): CausalAttnBlock(\n"}
+,{"stream_name":"stdout","time":21.683927306,"data":"        (nor...s=True)\n"}
+,{"stream_name":"stdout","time":21.683930316,"data":"        (fc2): Linear(in_features=8, out_features=6, bias=True)\n"}
+,{"stream_name":"stdout","time":21.683933516,"data":"      )\n"}
+,{"stream_name":"stdout","time":21.683936356,"data":"    )\n"}
+,{"stream_name":"stdout","time":21.683939206,"data":"    (final_norm): RMSNorm()\n"}
+,{"stream_name":"stdout","time":21.683942906,"data":"  )\n"}
+,{"stream_name":"stdout","time":21.683945837,"data":")\n"}
+,{"stream_name":"stdout","time":21.683949126,"data":"prefix_ids = tensor([[0, 0, 1, 2, 3],\n"}
+,{"stream_name":"stdout","time":21.683952486,"data":"        [0, 2, 3, 4, 5]])\n"}
+,{"stream_name":"stdout","time":21.683965866,"data":"prefix_mask = tensor([[0., 0., 1., 1., 1.],\n"}
+,{"stream_name":"stdout","time":21.683969097,"data":"        [0., 1., 1., 1., 1.]])\n"}
+,{"stream_name":"stdout","time":21.684022796,"data":"\n"}
+,{"stream_name":"stdout","time":21.684028776,"data":"    def forward(\n"}
+,{"stream_name":"stdout","time":21.684031856,"data":"        self,\n"}
+,{"stream_name":"stdout","time":21.684034926,"data":"        prefix_ids: torch.Tensor,\n"}
+,{"stream_name":"stdout","time":21.684037956,"data":"        prefix_mask: Optional[torch.Tensor] = None,\n"}
+,{"stream_name":"stdout","time":21.684041106,"data":"    ) -\u003e dict[str, Any]:\n"}
+,{"stream_name":"stdout","time":21.684044846,"data":"        \"\"\"Run a block from a known prefix.\n"}
+,{"stream_name":"stdout","time":21.684048236,"data":"    \n"}
+,{"stream_name":"stdout","time":21.684051486,"data":"        prefix_ids: LongTensor [B, W] (left-padded with PAD=0).\n"}
+,{"stream_name":"stdout","time":21.684054946,"data":"        prefix_mask: optional 0/1 tensor [B, W], 1 = real prefix token.\n"}
+,{"stream_name":"stdout","time":21.684058536,"data":"        Target tokens are never accepted here.\n"}
+,{"stream_name":"stdout","time":21.684061626,"data":"        \"\"\"\n"}
+,{"stream_name":"stdout","time":21.684064636,"data":"        cfg = self.cfg\n"}
+,{"stream_name":"stdout","time":21.684067546,"data":"        N, K, W, R, m = (\n"}
+,{"stream_name":"stdout","time":21.684070566,"data":"            cfg.num_dots, cfg.block_size, cfg.prefix_window,\n"}
+,{"stream_name":"stdout","time":21.684073816,"data":"            cfg.max_rounds, cfg.writes_per_dot,\n"}
+,{"stream_name":"stdout","time":21.684077276,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.684080687,"data":"        V, e, H = cfg.vocab_size, cfg.embed_dim, cfg.hidden_dim\n"}
+,{"stream_name":"stdout","time":21.684084276,"data":"        if prefix_ids.dim() != 2 or prefix_ids.shape[1] != W:\n"}
+,{"stream_name":"stdout","time":21.684087687,"data":"\u003e           raise ValueError(f\"prefix_ids must have shape [B, {W}]\")\n"}
+,{"stream_name":"stdout","time":21.684092496,"data":"E           ValueError: prefix_ids must have shape [B, 4]\n"}
+,{"stream_name":"stdout","time":21.684095796,"data":"\n"}
+,{"stream_name":"stdout","time":21.684099267,"data":"src/iecnn/torch_model.py:429: ValueError\n"}
+,{"stream_name":"stdout","time":21.684135947,"data":"______________ TestEraseThenSettle.test_target_free_and_causality ______________\n"}
+,{"stream_name":"stdout","time":21.684141936,"data":"\n"}
+,{"stream_name":"stdout","time":21.684232277,"data":"self = \u003ctest_ets_settlement.TestEraseThenSettle testMethod=test_target_free_and_causality\u003e\n"}
+,{"stream_name":"stdout","time":21.684242026,"data":"\n"}
+,{"stream_name":"stdout","time":21.684245606,"data":"    def test_target_free_and_causality(self):\n"}
+,{"stream_name":"stdout","time":21.684249437,"data":"        \"\"\"Forward depends only on prefix/mask; suffix cannot alter prefix.\"\"\"\n"}
+,{"stream_name":"stdout","time":21.684253537,"data":"        from iecnn.losses import LossWeights, iecnn_loss\n"}
+,{"stream_name":"stdout","time":21.684257526,"data":"    \n"}
+,{"stream_name":"stdout","time":21.684260926,"data":"        ids, mask = self._fixture()\n"}
+,{"stream_name":"stdout","time":21.684264657,"data":"        tgt = torch.tensor([[2, 3, 4], [4, 5, 6]], dtype=torch.long)\n"}
+,{"stream_name":"stdout","time":21.684268357,"data":"        for mode in (\"scalar\", \"vector\"):\n"}
+,{"stream_name":"stdout","time":21.684272437,"data":"            m = self._model(ets_mode=mode, ets_eta_init=0.5)\n"}
+,{"stream_name":"stdout","time":21.684316026,"data":"\u003e           out = m(ids, mask)\n"}
+,{"stream_name":"stdout","time":21.684321536,"data":"                  ^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.684325176,"data":"\n"}
+,{"stream_name":"stdout","time":21.684328776,"data":"tests/test_ets_settlement.py:200: \n"}
+,{"stream_name":"stdout","time":21.684332886,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":21.684335846,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1779: in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":21.684341086,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":21.684344726,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.684372256,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1790: in _call_impl\n"}
+,{"stream_name":"stdout","time":21.684380187,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":21.684383587,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":21.684434156000002,"data":"_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n"}
+,{"stream_name":"stdout","time":21.684439096,"data":"\n"}
+,{"stream_name":"stdout","time":21.684471386,"data":"self = IECNN(\n"}
+,{"stream_name":"stdout","time":21.684476136,"data":"  (chain_attn_module): CausalChainAttention(\n"}
+,{"stream_name":"stdout","time":21.684479766,"data":"    (blocks): ModuleList(\n"}
+,{"stream_name":"stdout","time":21.684483116,"data":"      (0): CausalAttnBlock(\n"}
+,{"stream_name":"stdout","time":21.684486377,"data":"        (nor...s=True)\n"}
+,{"stream_name":"stdout","time":21.684489737,"data":"        (fc2): Linear(in_features=8, out_features=6, bias=True)\n"}
+,{"stream_name":"stdout","time":21.684493517,"data":"      )\n"}
+,{"stream_name":"stdout","time":21.684508077,"data":"    )\n"}
+,{"stream_name":"stdout","time":21.684511326,"data":"    (final_norm): RMSNorm()\n"}
+,{"stream_name":"stdout","time":21.684514377,"data":"  )\n"}
+,{"stream_name":"stdout","time":21.684517366,"data":")\n"}
+,{"stream_name":"stdout","time":21.684520266,"data":"prefix_ids = tensor([[0, 0, 1, 2, 3],\n"}
+,{"stream_name":"stdout","time":21.684523377,"data":"        [0, 2, 3, 4, 5]])\n"}
+,{"stream_name":"stdout","time":21.684548046,"data":"prefix_mask = tensor([[0., 0., 1., 1., 1.],\n"}
+,{"stream_name":"stdout","time":21.684551426,"data":"        [0., 1., 1., 1., 1.]])\n"}
+,{"stream_name":"stdout","time":21.684554386,"data":"\n"}
+,{"stream_name":"stdout","time":21.684633007,"data":"    def forward(\n"}
+,{"stream_name":"stdout","time":21.684649575999998,"data":"        self,\n"}
+,{"stream_name":"stdout","time":21.684653376,"data":"        prefix_ids: torch.Tensor,\n"}
+,{"stream_name":"stdout","time":21.684656596,"data":"        prefix_mask: Optional[torch.Tensor] = None,\n"}
+,{"stream_name":"stdout","time":21.684660056,"data":"    ) -\u003e dict[str, Any]:\n"}
+,{"stream_name":"stdout","time":21.684663687,"data":"        \"\"\"Run a block from a known prefix.\n"}
+,{"stream_name":"stdout","time":21.684667307,"data":"    \n"}
+,{"stream_name":"stdout","time":21.684670486999998,"data":"        prefix_ids: LongTensor [B, W] (left-padded with PAD=0).\n"}
+,{"stream_name":"stdout","time":21.684674027,"data":"        prefix_mask: optional 0/1 tensor [B, W], 1 = real prefix token.\n"}
+,{"stream_name":"stdout","time":21.684677756,"data":"        Target tokens are never accepted here.\n"}
+,{"stream_name":"stdout","time":21.684688586,"data":"        \"\"\"\n"}
+,{"stream_name":"stdout","time":21.684692746,"data":"        cfg = self.cfg\n"}
+,{"stream_name":"stdout","time":21.684696216,"data":"        N, K, W, R, m = (\n"}
+,{"stream_name":"stdout","time":21.684699786,"data":"            cfg.num_dots, cfg.block_size, cfg.prefix_window,\n"}
+,{"stream_name":"stdout","time":21.684703656,"data":"            cfg.max_rounds, cfg.writes_per_dot,\n"}
+,{"stream_name":"stdout","time":21.684706996,"data":"        )\n"}
+,{"stream_name":"stdout","time":21.684710196,"data":"        V, e, H = cfg.vocab_size, cfg.embed_dim, cfg.hidden_dim\n"}
+,{"stream_name":"stdout","time":21.684713546,"data":"        if prefix_ids.dim() != 2 or prefix_ids.shape[1] != W:\n"}
+,{"stream_name":"stdout","time":21.684717206,"data":"\u003e           raise ValueError(f\"prefix_ids must have shape [B, {W}]\")\n"}
+,{"stream_name":"stdout","time":21.684790457,"data":"E           ValueError: prefix_ids must have shape [B, 4]\n"}
+,{"stream_name":"stdout","time":21.684796846,"data":"\n"}
+,{"stream_name":"stdout","time":21.684800217,"data":"src/iecnn/torch_model.py:429: ValueError\n"}
+,{"stream_name":"stdout","time":21.684803646,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":21.684807097,"data":"tests/test_torch_model.py::TestTorchModel::test_chain_recurrent_joint_readout_and_decode\n"}
+,{"stream_name":"stdout","time":21.684810266,"data":"  /tmp/iecnn_work/iecnn/tests/test_torch_model.py:257: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stdout","time":21.684813846,"data":"  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stdout","time":21.684817146,"data":"    self.assertAlmostEqual(float(torch.logsumexp(logp_all, dim=0)), 0.0, places=4)\n"}
+,{"stream_name":"stdout","time":21.684821126,"data":"\n"}
+,{"stream_name":"stdout","time":21.684824276,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":21.685437136,"data":"=========================== short test summary info ============================\n"}
+,{"stream_name":"stdout","time":21.685467887,"data":"FAILED tests/test_ets_settlement.py::TestEraseThenSettle::test_bounds_and_normalization_fuzz\n"}
+,{"stream_name":"stdout","time":21.685472896,"data":"FAILED tests/test_ets_settlement.py::TestEraseThenSettle::test_claim_multiset_symmetry\n"}
+,{"stream_name":"stdout","time":21.685476736,"data":"FAILED tests/test_ets_settlement.py::TestEraseThenSettle::test_eta_zero_bitwise_reduction\n"}
+,{"stream_name":"stdout","time":21.685480676,"data":"FAILED tests/test_ets_settlement.py::TestEraseThenSettle::test_learned_eta_gradient_and_param_delta\n"}
+,{"stream_name":"stdout","time":21.685484456,"data":"FAILED tests/test_ets_settlement.py::TestEraseThenSettle::test_scalar_and_vector_closed_form\n"}
+,{"stream_name":"stdout","time":21.685488206,"data":"FAILED tests/test_ets_settlement.py::TestEraseThenSettle::test_target_free_and_causality\n"}
+,{"stream_name":"stdout","time":21.685492556,"data":"6 failed, 75 passed, 1 warning in 11.17s\n"}
+,{"stream_name":"stdout","time":24.503263834,"data":"[exit 1]\n"}
+,{"stream_name":"stdout","time":24.503308844,"data":"PYTEST_RC 1\n"}
+,{"stream_name":"stdout","time":24.503634574,"data":"\n"}
+,{"stream_name":"stdout","time":24.503663814,"data":"+ /usr/bin/python3 scripts/ets_smoke.py\n"}
+,{"stream_name":"stdout","time":86.872522112,"data":"ETS_SMOKE none 0.0 False eager 6.301275253295898 compiled 6.301275253295898 parity True grad_parity True eta_grad 0.0\n"}
+,{"stream_name":"stdout","time":88.734567374,"data":"ETS_SMOKE scalar 0.0 False eager 6.301275253295898 compiled 6.301275253295898 parity True grad_parity True eta_grad 0.0\n"}
+,{"stream_name":"stdout","time":89.802317055,"data":"ETS_SMOKE vector 0.0 False eager 6.301275253295898 compiled 6.301275253295898 parity True grad_parity True eta_grad 0.0\n"}
+,{"stream_name":"stdout","time":118.027310237,"data":"ETS_SMOKE scalar 0.5 False eager 6.3013997077941895 compiled 6.301399230957031 parity True grad_parity True eta_grad 0.0\n"}
+,{"stream_name":"stdout","time":143.811499412,"data":"ETS_SMOKE vector 0.5 False eager 6.299747943878174 compiled 6.299747467041016 parity True grad_parity True eta_grad 0.0\n"}
+,{"stream_name":"stdout","time":171.163286851,"data":"ETS_SMOKE vector 0.5 True eager 6.299747943878174 compiled 6.299747467041016 parity True grad_parity True eta_grad 0.0030540511943399906\n"}
+,{"stream_name":"stdout","time":174.848208486,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":174.848281235,"data":"ETS_SMOKE_RC 0\n"}
+,{"stream_name":"stdout","time":174.848287156,"data":"CPU26_DONE\n"}
+,{"stream_name":"stderr","time":178.386747536,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":178.386805465,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":178.800979972,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":178.801033502,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":179.805489665,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":181.378834029,"data":"[NbConvertApp] Writing 498197 bytes to __results__.html\n"}
+]

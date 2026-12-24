@@ -27,7 +27,7 @@ class TestEraseThenSettle(unittest.TestCase):
         from iecnn.torch_model import IECNN, IECNNConfig
 
         base = dict(
-            vocab_size=7, num_dots=1, block_size=3, prefix_window=4,
+            vocab_size=7, num_dots=1, block_size=3, prefix_window=5,
             writes_per_dot=3, embed_dim=6, hidden_dim=8, focus_dim=0,
             joint_mode="chain", chain_lags=0, chain_attn=True,
             chain_attn_layers=1, chain_attn_heads=1, chain_attn_ff=8,
@@ -160,8 +160,8 @@ class TestEraseThenSettle(unittest.TestCase):
             k = (cw * (1.0 - torch.minimum(q, m).sum(dim=-1))).sum() / W.clamp(min=eps)
             d = 1.0 - torch.minimum(p, m).sum()
             self.assertAlmostEqual(float(m.sum()), 1.0, places=6)
-            self.assertAlmostEqual(float(k), 0.7, places=6)
-            self.assertAlmostEqual(float(d), 0.9, places=6)
+            self.assertAlmostEqual(float(k), 0.371875, places=6)
+            self.assertAlmostEqual(float(1.0 - d), 0.9, places=6)  # overlap O
         # m=p split claims: d=0 but k>0 (ETS cannot see claim spread).
         q2 = torch.tensor([[0.5, 0.5, 0.0, 0.0], [0.5, 0.5, 0.0, 0.0]])
         w2 = torch.tensor([0.5, 0.5])

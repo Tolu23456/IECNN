@@ -1,0 +1,21 @@
+[{"stream_name":"stderr","time":1.378168981,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.378213299,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":11.488354577,"data":"torch 2.11.0+cu130 cuda True Tesla T4\n"}
+,{"stream_name":"stdout","time":11.493771966,"data":"device: Tesla T4 torch 2.11.0+cu130\n"}
+,{"stream_name":"stdout","time":11.618888724,"data":"raw enwik8: /kaggle/input/datasets/nightfury1103/enwik8/enwik8 100000000\n"}
+,{"stream_name":"stdout","time":11.618912621,"data":"\n"}
+,{"stream_name":"stdout","time":11.618917405,"data":"+ /usr/bin/python3 scripts/prepare_enwik8.py --input /kaggle/input/datasets/nightfury1103/enwik8/enwik8 --out-dir /tmp/iecnn_work/enwik8_gpu_hybrid9 --ubm-train-bytes 200000 --max-compounds 32 --max-len 6 --min-occ 3 --mu 2.0\n"}
+,{"stream_name":"stdout","time":12.507174049,"data":"training UBM on 200000 training bytes ...\n"}
+,{"stream_name":"stdout","time":36.794332143,"data":"wrote splits + manifest to /tmp/iecnn_work/enwik8_gpu_hybrid9\n"}
+,{"stream_name":"stdout","time":36.833732362,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":36.96346977,"data":"vocab 543; IECNN params 64328; matched baseline d=38 h=2 L=2 ff=200 params 64316\n"}
+,{"stream_name":"stdout","time":37.047630093,"data":"prevalidated ctrl104 seed 0: 64291 params (\u003c= 64316)\n"}
+,{"stream_name":"stdout","time":37.050840988,"data":"prevalidated ctrl92 seed 0: 62539 params (\u003c= 64316)\n"}
+,{"stream_name":"stderr","time":37.054341535,"data":"variant dfm92_l0 seed 0 has 64344 params \u003e budget 64316\n"}
+,{"stream_name":"stderr","time":42.631120452,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":42.631150706,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":42.938247443,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":42.938273377,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":44.096515815,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":45.256376727,"data":"[NbConvertApp] Writing 588398 bytes to __results__.html\n"}
+]

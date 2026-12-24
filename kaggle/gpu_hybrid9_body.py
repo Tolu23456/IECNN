@@ -215,20 +215,20 @@ C_RO = {"compile": True, "compile_mode": "reduce-overhead"}
 # Corrected pre-registered 3-seed paired arms (H40/R2/stable1, claim 0.15,
 # 5k steps, batch 32, reduce-overhead, <=64,316 params):
 #   ctrl104  = best no-DFM control within budget (~64,307)
-#   ctrl92   = same ff as DFM arm (~62,363)
-#   dfm92_l0 = DFM8 lambda_init=0 exact plumbing control (~64,168)
-#   dfm92    = DFM8 lambda_init=0.05 (~64,168)
-#   + aux 0.25 factor on ctrl104, ctrl92, dfm92.
+#   ctrl91   = same ff as DFM arm (~62,383)
+#   dfm91_l0 = DFM8 lambda_init=0 exact plumbing control (~64,188)
+#   dfm91    = DFM8 lambda_init=0.05 (~64,188)
+#   + aux 0.25 factor on ctrl104, ctrl91, dfm91.
 ie_runs = []
 for seed in (0, 1, 2):
     ie_runs.append(("ctrl104", seed, _v(ff=104), C_RO))
-    ie_runs.append(("ctrl92", seed, _v(ff=92), C_RO))
-    ie_runs.append(("dfm92_l0", seed, _v(ff=92, dfm=True, dfm_lambda_init=0.0), C_RO))
-    ie_runs.append(("dfm92", seed, _v(ff=92, dfm=True,
+    ie_runs.append(("ctrl91", seed, _v(ff=91), C_RO))
+    ie_runs.append(("dfm91_l0", seed, _v(ff=91, dfm=True, dfm_lambda_init=0.0), C_RO))
+    ie_runs.append(("dfm91", seed, _v(ff=91, dfm=True,
                                       dfm_lambda_init=DFM_LAMBDA), C_RO))
     ie_runs.append(("ctrl104_aux", seed, _v(ff=104, aux_prefix=AUX), C_RO))
-    ie_runs.append(("ctrl92_aux", seed, _v(ff=92, aux_prefix=AUX), C_RO))
-    ie_runs.append(("dfm92_aux", seed, _v(ff=92, aux_prefix=AUX, dfm=True,
+    ie_runs.append(("ctrl91_aux", seed, _v(ff=91, aux_prefix=AUX), C_RO))
+    ie_runs.append(("dfm91_aux", seed, _v(ff=91, aux_prefix=AUX, dfm=True,
                                           dfm_lambda_init=DFM_LAMBDA), C_RO))
 
 baseline_runs = [("baseline_compile_ro_s0", 0)]
