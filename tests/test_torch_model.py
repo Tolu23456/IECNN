@@ -1360,5 +1360,101 @@ class TestTorchModel(unittest.TestCase):
         self.assertGreater(float(pd_parts["aux"]), 0.0)
 
 
+    def test_delta_rule_fast_weight_dot_memory(self) -> None:
+        """Parallel delta-rule fast-weight memory (unconstrained DFM candidate)."""
+        from iecnn.losses import LossWeights, block_argmax, block_logprob, iecnn_loss
+        from iecnn.torch_model import IECNN, IECNNConfig
+
+        V, K, W = 9, 3, 5
+        base = dict(
+            vocab_size=V, num_dots=1, block_size=K, prefix_window=W,
+            writes_per_dot=K, embed_dim=6, hidden_dim=8, focus_dim=0,
+            joint_mode="chain", chain_lags=0, chain_attn=True,
+            chain_attn_layers=1, chain_attn_heads=1, chain_attn_ff=8,
+            max_rounds=2, stable_rounds=1, seed=11,
+        )
+        ids = torch.tensor([[0, 0, 1, 2, 3], [0, 1, 2, 3, 4]], dtype=torch.long)
+        mask = torch.tensor(
+            [[0.0, 0.0, 1.0, 1.0, 1.0], [0.0, 1.0, 1.0, 1.0, 1.0]]
+        )
+        tgt = torch.tensor([[2, 3, 4], [4, 5, 6]], dtype=torch.long)
+        off = IECNN(IECNNConfig(**base))
+        on = IECNN(IECNNConfig(**base, dfm_fast=True, dfm_rank=4))
+        base_params = sum(p.numel() for p in off.parameters())
+        dfm_params = sum(p.numel() for p in on.parameters())
+        self.assertEqual(dfm_params - base_params, 4 * (6 + 5) + 6 * (6 + 5) + 1)
+        # lambda_init=0 reproduces the documented model bit-identically.
+        with torch.no_grad():
+            on.load_state_dict(off.state_dict(), strict=False)
+        o0 = off(ids, mask)
+        o1 = on(ids, mask)
+        for key in ("final_beliefs", "support", "conflict", "committed"):
+            self.assertTrue(torch.equal(o0[key], o1[key]))
+        self.assertTrue(torch.allclose(
+            block_logprob(o0, tgt), block_logprob(o1, tgt), atol=1e-7
+        ))
+        self.assertTrue(torch.equal(block_argmax(o0), block_argmax(o1)))
+
+        # Nonzero lambda activates the fast weight for unresolved spots in the
+        # next round's claim logits and in the final chain unary residual;
+        # forward remains target-free and frozen spots receive no residual.
+        with torch.no_grad():
+            on.dfm_lambda.fill_(0.4)
+        o2 = on(ids, mask)
+        self.assertTrue(torch.isfinite(o2["final_beliefs"]).all())
+        res = o2["joint"]["dfm_unary_res"]
+        self.assertTrue(torch.isfinite(res).all())
+        self.assertTrue(torch.equal(
+            res * o2["settled"].to(res.dtype)[:, :, None],
+            torch.zeros_like(res),
+        ))
+        # Targets never enter forward; changing target tensors leaves logits.
+        loss_a, _ = iecnn_loss(o2, tgt, LossWeights())
+        loss_b, _ = iecnn_loss(
+            o2, torch.tensor([[1, 1, 1], [2, 2, 2]]), LossWeights()
+        )
+        self.assertFalse(torch.allclose(loss_a, loss_b))
+        self.assertTrue(torch.equal(o2["joint"]["dfm_unary_res"], res))
+        on.zero_grad(set_to_none=True)
+        loss_a.backward()
+        self.assertIsNotNone(on.dfm_lambda.grad)
+        self.assertGreater(float(on.dfm_lambda.grad.abs().sum()), 0.0)
+        self.assertGreater(float(on.dfm_W_k.grad.abs().sum()), 0.0)
+        self.assertGreater(float(on.dfm_W_v.grad.abs().sum()), 0.0)
+        # With a single round there is no next-round claim readout: changing
+        # dfm_lambda cannot alter beliefs/settlement, only the chain unary
+        # residual (which never feeds targets into forward).
+        off1 = IECNN(IECNNConfig(**{**base, "max_rounds": 1}))
+        on1 = IECNN(IECNNConfig(
+            **{**base, "max_rounds": 1, "dfm_fast": True, "dfm_rank": 4}
+        ))
+        with torch.no_grad():
+            on1.load_state_dict(off1.state_dict(), strict=False)
+        r1 = on1(ids, mask)
+        with torch.no_grad():
+            on1.dfm_lambda.fill_(-0.2)
+        r2 = on1(ids, mask)
+        self.assertTrue(torch.equal(r1["final_beliefs"], off1(ids, mask)["final_beliefs"]))
+        self.assertTrue(torch.equal(r2["final_beliefs"], r1["final_beliefs"]))
+        self.assertFalse(torch.allclose(
+            r1["joint"]["dfm_unary_res"], r2["joint"]["dfm_unary_res"]
+        ))
+
+        # Per-dot independence with N=2: separate fast weights and readouts.
+        pd = IECNN(IECNNConfig(
+            **{**base, "num_dots": 2, "writes_per_dot": 2,
+               "dfm_fast": True, "dfm_rank": 4, "dfm_lambda_init": 0.3}
+        ))
+        po = pd(ids, mask)
+        self.assertEqual(po["joint"]["dfm_unary_res"].shape, (2, K, V))
+        self.assertTrue(torch.isfinite(po["joint"]["dfm_unary_res"]).all())
+        pdl = block_logprob(po, tgt)
+        pd.zero_grad(set_to_none=True)
+        pdl.sum().backward()
+        self.assertEqual(tuple(pd.dfm_W_k.grad.shape), (2, 4, 11))
+        with self.assertRaises(ValueError):
+            IECNN(IECNNConfig(**{**base, "dfm_fast": True, "dfm_rank": 0}))
+
+
 if __name__ == "__main__":
     unittest.main()

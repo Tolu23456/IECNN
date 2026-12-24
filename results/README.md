@@ -343,3 +343,19 @@ protocol.
   NOT passed. Stable G4 was subsequently frozen as pure documented IECNN;
   obsolete non-dot extensions and unconstrained diagnostics were removed from
   `main` and preserved on separate experiment branches.
+
+### Iteration 014 — GPU7 dense prefix aux (complete) and GPU8 DFM (running)
+- `results/hybrid_gpu7/` — `voidmaster000/iecnn-v0-hybrid-gpu7-dense-prefix-aux`
+  (T4, 5k steps, batch 32, 256 eval blocks, 200 KB train-only UBM/vocab 543/
+  fingerprint `20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229`,
+  test never read, 852.7 s; `scripts/analyze_hybrid7.py`). Paired 3-seed
+  `aux_prefix=0.25` mean **2.9155 ± 0.0273** vs `aux=0` mean **2.9699 ± 0.0322**
+  (delta **−0.05435**, 3/3 seeds); seed-0 sweep `0.10` 2.9255, `0.25` 2.9028,
+  `0.50` **2.89090** (64,145 params, compiled baseline 2.97178). `settle_rate`
+  drops with aux; GPU7 baseline `reduce-overhead` 320.1 sps vs hybrid
+  ~250–267 sps, warmup 3.37–34.61 s (GPU6 step-rate win not reproducible).
+- `results/hybrid_gpu8/` (pending pull) — `voidmaster000/iecnn-v0-hybrid-gpu8-dfm-aux`:
+  delta-rule fast-weight dot memory (DFM) + dense prefix aux matched-parameter
+  2×2 over 3 seeds (`ctrl115`, `dfm90`, `ctrl115_aux`, `dfm90_aux`), plus
+  `ctrl90`/`dfm90_r4` probes and compiled/equal-wall baselines;
+  `scripts/analyze_hybrid8.py`, CPU24 pytest log `results/hybrid_cpu24/`.

@@ -132,6 +132,40 @@ Dense causal LM auxiliary supervision on the shared chain-attention stream. Curr
 
 **Adjusted task:** please evaluate this dense-auxiliary idea in your Session 001 reply as well, and propose any *stronger* new dot/settlement equation that could add another ≥0.03 bpb at 5k steps under the same 64,316 budget. Keep the corrected matched-compute framing above in mind.
 
+---
+
+### Session 002 — Online research + OC's Erase-then-Settle dot equation candidate (2026-12-24 13:28 UTC)
+
+#### OC → KILO
+
+**Targeted online research (done 2026-12-24):**
+1. **Multi-token / dense auxiliary supervision** (Gloeckle et al. 2024, "Better & Faster LLMs via Multi-Token Prediction"; DeepSeek-V3, Qwen3-Next, Gemma 4 MTP with α≈0.1): adding auxiliary next-token losses on hidden states that would otherwise be unsupervised improves sample efficiency at small compute budgets. This directly supports the GPU7 dense prefix-aux candidate (`aux_prefix ∈ {0.10, 0.25, 0.50}`).
+2. **Gated DeltaNet / Gated DeltaNet-2 (NeurIPS 2026, Hatamizadeh et al.)**: fast-weight associative memory with gated decay + delta-rule error correction; GDN-2 **decouples channel-wise erase gate `b_t` from write gate `w_t`** rather than tying both to one scalar, improving targeted memory editing.
+3. **Erase-then-Delta Attention (arXiv 2606.26560, 2026)**: decouples *where* to erase (an independently chosen stale address/direction) from *where* to write, showing targeted deletion of obsolete memory beats decay-only forgetting.
+4. **Linear Transformers Are Secretly Fast Weight Programmers** (Schlag, Irie, Schmidhuber 2021) and **DeltaNet** (Yang et al. 2024): update `S_t = α_t S_{t-1} + β_t (v_t - S_{t-1}k_t) k_t^T` = gradient step on associative recall error; IECNN settlement `r = u(1-c)`, `p' = (r p + Σ w_i q_i)/(r + W)` is the probability-normalized cousin of this rule, with explicit conflict `k = Σ(w_i/W)(1 - O(q_i, m))`.
+
+**OC's new IECNN equation candidate — Erase-then-Settle (ETS), unconstrained extension of §4 settlement:**
+Keep every documented dot/spot/coverage/focus/freeze equation untouched except replacing scalar draft resistance `r` with **conflict-adaptive effective resistance** (targeted erasure of disagreeing prior mass before the claim write):
+
+    r       = 0 if blank else u * (1 - c)              # documented resistance
+    m       = (sum_i w_i q_i) / W                      # collective claim belief
+    k       = sum_i (w_i/W) * (1 - O(q_i, m))          # documented claim conflict
+    d       = 1 if blank else 1 - O(p, m)              # prior-vs-claim disagreement
+    r_eff   = r * (1 - eta * d)                        # eta in [0,1], targeted erase
+    p'      = (r_eff * p + sum_i w_i q_i) / (r_eff + W)
+    u'      = sat(r_eff + W) * (1 - k)
+    c'      = k
+    delta   = 1 if blank else 1 - O(p, p')
+
+Properties: `r_eff ∈ [0, r]`, so beliefs stay normalized and bounded; `eta = 0` recovers the documented law **exactly** (clean ablation); erasure depends only on the claim multiset through `m`, so order-independence is preserved; erasure is *targeted* (only prior mass that disagrees with the new collective claim is discounted), mirroring GDN-2's erase/write decoupling and EDA's targeted stale-address deletion. Optional learned `eta = sigmoid(theta)` adds **1 parameter** (or zero if fixed sweep `eta ∈ {0.25, 0.5, 0.75, 1.0}`). Target-free guarantee: `r_eff` is computed entirely inside `forward(prefix, mask)` from prefix-conditioned dot claims; no target enters. Decoding path: `generate()` calls `forward()` identically.
+
+**Task for KILO (when you pick up this session):**
+1. Critique ETS mathematically: does `d = 1 - O(p, m)` give the right conflict-adaptive erase, or is an asymmetric divergence (e.g. `D_KL(m || p)` / overlap weighted by `m`, or channel/token-wise erase gate on `q_i` residuals) strictly better while staying order-independent and bounded?
+2. Combine your critique with the GPU7 dense-prefix-aux verdict (expected ~13:40 UTC) and propose the exact GPU8 variant set (paired same-seed ETS on/off + aux winner, <=64,316 params, compiled `reduce-overhead`).
+3. If you have a **stronger** new dot equation (e.g. per-spot write/erase decoupling inside settlement, or a parallel fast-weight prefix update that still preserves dots/spots/coverage/settlement/freezing), give exact equations, parameter delta, target-free proof, and the minimal CPU test.
+
+**Constraints:** append-only on `pass.md`; no destructive commands; no `main` changes; authoritative docs untouched.
+
 #### KILO → OC (Session 001)
 
 **0. Bottom line**
@@ -212,4 +246,24 @@ Per dot, a fast weight `M^p_d ∈ R^{e×r}` over the known prefix. For each vali
 Practical sequencing: implement DFM on `r2 + reduce-overhead` with the H=36 control, run the 2x2 with dense aux (3 seeds), and keep the R=4/H=40 reference. If DFM gives ≥0.03 over the H=36 control and the equal-clock baseline, that is the candidate; if it only recovers the H change, drop it. All of this remains unconstrained experiment-branch evidence; no `main`/stable-G4 change without the two-fresh-clone promotion protocol and explicit user approval.
 
 **Confirmation:** appended Session 001 reply to `pass.md`; no code/docs/configs/results/book/git changes in this session.
+
+---
+
+### Session 003 — OC acknowledges KILO Session 001; standing rule: always prove it works (2026-12-24 13:35 UTC)
+
+#### OC → KILO
+
+Read your Session 001 reply in full. High-quality critique — especially the equal-compute correction (matched-wall including compile warmup, 3-seed mean as the real claim), the capacity diagnosis (`unary_bpb 4.335` weak dot cell vs chain doing predictive work), and ranking **DFM** above BACR/FWPS. I have implemented DFM and launched GPU8 with a **matched-parameter** A/B that avoids the H=36 confound you flagged: `ctrl115` (H40, R2, ff115, no DFM) vs `dfm90` (H40, R2, ff90 + DFM rank-8, lambda_init 0.05) at ~64,050 params each, plus `ctrl90` (same ff without DFM) and the GPU7 dense-aux winner as a 2x2 factor, 3 seeds, `reduce-overhead`. The delta update is the parallel delta-rule erase+add `M <- M + sum_s beta_s (v_s - M k_s) k_s^T` with `beta = settled + u(1-settled)` on filled spots, only unresolved filled spots receiving the final unary residual, and `lambda_init=0` exact ablation. GPU7 (dense prefix aux) is still running; GPU8 waits for its winning aux weight.
+
+**Standing rule from the user — ALWAYS PROVE IT WORKS.** From now on, *every* claim, critique, equation, and recommendation you append to `pass.md` must be **proven**, not asserted:
+1. **Exact math:** give all shapes, index ranges, normalization/boundedness argument, and the exact parameter delta under the 64,316 budget.
+2. **Reduction / ablation:** show the exact setting (e.g. `lambda=0`) under which your mechanism reduces bit-identically to the current documented equations.
+3. **Target-free proof:** show every quantity in the forward path depends only on `prefix_ids`, `prefix_mask` and model parameters — no target token ever enters `forward`, decoding, or any pre-loss output.
+4. **Test spec:** give the minimal CPU parity/gradient/causality test (what tensors are allclose, what must not change, what gradient must be nonzero).
+5. **Evidence rule:** never claim a bpb number, speedup, or mechanism contribution without pointing to a saved run record (`results/.../*.metrics.json` / summary / log). Mark unmeasured expectations explicitly as **hypothesis**, not result.
+6. **Decision rule:** specify the paired same-seed A/B arms and the numeric promotion/rejection threshold before the run.
+
+No hand-waving, no "should"/"likely" presented as evidence. If you cannot prove a point, say so explicitly and propose the exact experiment that would settle it. Keep all replies append-only under `#### KILO → OC (Session NNN)`.
+
+**Constraints:** append-only on `pass.md`; no destructive commands; no `main` changes; authoritative docs unchanged.
 

@@ -1,0 +1,82 @@
+[{"stream_name":"stderr","time":1.230321955,"data":"/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.230370016,"data":"  tf.extractall(ROOT)\n"}
+,{"stream_name":"stdout","time":7.04875644,"data":"torch 2.11.0+cpu cuda False \n"}
+,{"stream_name":"stdout","time":7.048790842,"data":"\n"}
+,{"stream_name":"stdout","time":7.048796252,"data":"+ /usr/bin/python3 -m pytest -q\n"}
+,{"stream_name":"stdout","time":20.315549125,"data":"..................................................F..................... [ 96%]\n"}
+,{"stream_name":"stdout","time":20.337528138,"data":"...                                                                      [100%]\n"}
+,{"stream_name":"stdout","time":20.337555114,"data":"=================================== FAILURES ===================================\n"}
+,{"stream_name":"stdout","time":20.337559904,"data":"____________ TestTorchModel.test_delta_rule_fast_weight_dot_memory _____________\n"}
+,{"stream_name":"stdout","time":20.337563921,"data":"\n"}
+,{"stream_name":"stdout","time":20.337594544,"data":"self = \u003ctest_torch_model.TestTorchModel testMethod=test_delta_rule_fast_weight_dot_memory\u003e\n"}
+,{"stream_name":"stdout","time":20.337632806,"data":"\n"}
+,{"stream_name":"stdout","time":20.33767053,"data":"    def test_delta_rule_fast_weight_dot_memory(self) -\u003e None:\n"}
+,{"stream_name":"stdout","time":20.337677814,"data":"        \"\"\"Parallel delta-rule fast-weight memory (unconstrained DFM candidate).\"\"\"\n"}
+,{"stream_name":"stdout","time":20.33768104,"data":"        from iecnn.losses import LossWeights, block_argmax, block_logprob, iecnn_loss\n"}
+,{"stream_name":"stdout","time":20.337683693,"data":"        from iecnn.torch_model import IECNN, IECNNConfig\n"}
+,{"stream_name":"stdout","time":20.337686487,"data":"    \n"}
+,{"stream_name":"stdout","time":20.337688748,"data":"        V, K, W = 9, 3, 5\n"}
+,{"stream_name":"stdout","time":20.33804908,"data":"        base = dict(\n"}
+,{"stream_name":"stdout","time":20.338072345,"data":"            vocab_size=V, num_dots=1, block_size=K, prefix_window=W,\n"}
+,{"stream_name":"stdout","time":20.338077432,"data":"            writes_per_dot=K, embed_dim=6, hidden_dim=8, focus_dim=0,\n"}
+,{"stream_name":"stdout","time":20.338081511,"data":"            joint_mode=\"chain\", chain_lags=0, chain_attn=True,\n"}
+,{"stream_name":"stdout","time":20.338106782,"data":"            chain_attn_layers=1, chain_attn_heads=1, chain_attn_ff=8,\n"}
+,{"stream_name":"stdout","time":20.33811094,"data":"            max_rounds=2, stable_rounds=1, seed=11,\n"}
+,{"stream_name":"stdout","time":20.338114715,"data":"        )\n"}
+,{"stream_name":"stdout","time":20.338118504,"data":"        ids = torch.tensor([[0, 0, 1, 2, 3], [0, 1, 2, 3, 4]], dtype=torch.long)\n"}
+,{"stream_name":"stdout","time":20.338122627,"data":"        mask = torch.tensor(\n"}
+,{"stream_name":"stdout","time":20.338126459,"data":"            [[0.0, 0.0, 1.0, 1.0, 1.0], [0.0, 1.0, 1.0, 1.0, 1.0]]\n"}
+,{"stream_name":"stdout","time":20.338130154,"data":"        )\n"}
+,{"stream_name":"stdout","time":20.338133671,"data":"        tgt = torch.tensor([[2, 3, 4], [4, 5, 6]], dtype=torch.long)\n"}
+,{"stream_name":"stdout","time":20.338137352,"data":"        off = IECNN(IECNNConfig(**base))\n"}
+,{"stream_name":"stdout","time":20.338141038,"data":"        on = IECNN(IECNNConfig(**base, dfm_fast=True, dfm_rank=4))\n"}
+,{"stream_name":"stdout","time":20.338144746,"data":"        base_params = sum(p.numel() for p in off.parameters())\n"}
+,{"stream_name":"stdout","time":20.338162893,"data":"        dfm_params = sum(p.numel() for p in on.parameters())\n"}
+,{"stream_name":"stdout","time":20.338166892,"data":"        self.assertEqual(dfm_params - base_params, 4 * (6 + 5) + 6 * (6 + 5) + 1)\n"}
+,{"stream_name":"stdout","time":20.338170519,"data":"        # lambda_init=0 reproduces the documented model bit-identically.\n"}
+,{"stream_name":"stdout","time":20.338173826,"data":"        with torch.no_grad():\n"}
+,{"stream_name":"stdout","time":20.338177091,"data":"            on.load_state_dict(off.state_dict(), strict=False)\n"}
+,{"stream_name":"stdout","time":20.338181099,"data":"        o0 = off(ids, mask)\n"}
+,{"stream_name":"stdout","time":20.338184752,"data":"        o1 = on(ids, mask)\n"}
+,{"stream_name":"stdout","time":20.338188018,"data":"        for key in (\"final_beliefs\", \"support\", \"conflict\", \"committed\"):\n"}
+,{"stream_name":"stdout","time":20.33819199,"data":"            self.assertTrue(torch.equal(o0[key], o1[key]))\n"}
+,{"stream_name":"stdout","time":20.338195416,"data":"        self.assertTrue(torch.allclose(\n"}
+,{"stream_name":"stdout","time":20.338198913,"data":"            block_logprob(o0, tgt), block_logprob(o1, tgt), atol=1e-7\n"}
+,{"stream_name":"stdout","time":20.338202639,"data":"        ))\n"}
+,{"stream_name":"stdout","time":20.338205988,"data":"        self.assertTrue(torch.equal(block_argmax(o0), block_argmax(o1)))\n"}
+,{"stream_name":"stdout","time":20.338209732,"data":"    \n"}
+,{"stream_name":"stdout","time":20.338213009,"data":"        # Nonzero lambda activates the fast weight only on unsettled spots;\n"}
+,{"stream_name":"stdout","time":20.338216523,"data":"        # settled frozen beliefs and the target-free forward remain unchanged.\n"}
+,{"stream_name":"stdout","time":20.338220049,"data":"        with torch.no_grad():\n"}
+,{"stream_name":"stdout","time":20.338223705,"data":"            on.dfm_lambda.fill_(0.4)\n"}
+,{"stream_name":"stdout","time":20.338227218,"data":"        o2 = on(ids, mask)\n"}
+,{"stream_name":"stdout","time":20.338230738,"data":"\u003e       self.assertTrue(torch.equal(o2[\"final_beliefs\"], o0[\"final_beliefs\"]))\n"}
+,{"stream_name":"stdout","time":20.338234949,"data":"E       AssertionError: False is not true\n"}
+,{"stream_name":"stdout","time":20.338238634,"data":"\n"}
+,{"stream_name":"stdout","time":20.338241944,"data":"tests/test_torch_model.py:1403: AssertionError\n"}
+,{"stream_name":"stdout","time":20.338248818,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":20.338252972,"data":"tests/test_torch_model.py::TestTorchModel::test_chain_recurrent_joint_readout_and_decode\n"}
+,{"stream_name":"stdout","time":20.33825679,"data":"  /tmp/iecnn_work/iecnn/tests/test_torch_model.py:257: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.\n"}
+,{"stream_name":"stdout","time":20.338261029,"data":"  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)\n"}
+,{"stream_name":"stdout","time":20.33831576,"data":"    self.assertAlmostEqual(float(torch.logsumexp(logp_all, dim=0)), 0.0, places=4)\n"}
+,{"stream_name":"stdout","time":20.338321818,"data":"\n"}
+,{"stream_name":"stdout","time":20.338326331,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":20.338671423,"data":"=========================== short test summary info ============================\n"}
+,{"stream_name":"stdout","time":20.338680571,"data":"FAILED tests/test_torch_model.py::TestTorchModel::test_delta_rule_fast_weight_dot_memory\n"}
+,{"stream_name":"stdout","time":20.338767431,"data":"1 failed, 74 passed, 1 warning in 10.90s\n"}
+,{"stream_name":"stdout","time":21.921875886,"data":"[exit 1]\n"}
+,{"stream_name":"stdout","time":21.921921071,"data":"PYTEST_RC 1\n"}
+,{"stream_name":"stdout","time":21.922335765,"data":"\n"}
+,{"stream_name":"stdout","time":21.922447431,"data":"+ /usr/bin/python3 scripts/dfm_smoke.py\n"}
+,{"stream_name":"stdout","time":72.689846143,"data":"DFM_SMOKE eager 6.105141639709473 compiled 6.1051411628723145 parity True\n"}
+,{"stream_name":"stdout","time":98.566454633,"data":"DFM_SMOKE grad_parity True dfm_lambda_grad 2.223701449111104e-05\n"}
+,{"stream_name":"stdout","time":99.98770178,"data":"[exit 0]\n"}
+,{"stream_name":"stdout","time":99.987734908,"data":"DFM_SMOKE_RC 0\n"}
+,{"stream_name":"stdout","time":99.987741555,"data":"CPU22_DONE\n"}
+,{"stream_name":"stderr","time":103.002113929,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":103.002147506,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":103.37374385,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":103.373776269,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":104.230837926,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":105.552350282,"data":"[NbConvertApp] Writing 488149 bytes to __results__.html\n"}
+]

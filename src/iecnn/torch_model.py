@@ -141,6 +141,12 @@ class IECNNConfig:
     # prefix-only workspace state; only the chain readout mixes it in.
     chain_attn_dot_ctx: bool = False
     chain_attn_dot_ctx_gate_init: float = 0.0
+    # Unconstrained experiment only: per-dot parallel delta-rule fast-weight
+    # associative memory over the block's own settled/unresolved spot beliefs.
+    # lambda_init=0 reproduces the documented dot cell and settlement exactly.
+    dfm_fast: bool = False
+    dfm_rank: int = 8
+    dfm_lambda_init: float = 0.0
 
     @property
     def prefix_dim(self) -> int:
@@ -247,6 +253,10 @@ class IECNNConfig:
             raise ValueError("chain_attn_dot_ctx requires chain_attn=True")
         if not math.isfinite(float(self.chain_attn_dot_ctx_gate_init)):
             raise ValueError("chain_attn_dot_ctx_gate_init must be finite")
+        if self.dfm_rank < 1:
+            raise ValueError("dfm_rank must be >= 1")
+        if not math.isfinite(float(self.dfm_lambda_init)):
+            raise ValueError("dfm_lambda_init must be finite")
 
 
 class IECNN(nn.Module):
@@ -313,6 +323,20 @@ class IECNN(nn.Module):
             )
         else:
             self.pair_maps = None
+        # Optional delta-rule fast-weight dot memory (unconstrained experiment).
+        # Keys/values get a small independent init so lambda lifts off zero;
+        # lambda_init=0 makes the fast path output-identical to the base model.
+        if cfg.dfm_fast:
+            fin = e + 5
+            self.dfm_W_k = randn(P, cfg.dfm_rank, fin, scale=0.05 / math.sqrt(fin))
+            self.dfm_W_v = randn(P, e, fin, scale=0.05 / math.sqrt(fin))
+            self.dfm_lambda = nn.Parameter(
+                torch.full((P,), float(cfg.dfm_lambda_init))
+            )
+        else:
+            self.dfm_W_k = None
+            self.dfm_W_v = None
+            self.dfm_lambda = None
         # Optional causal recurrent state carried across the K-1 target-token
         # steps of the chain conditional law. It conditions each spot's
         # residual logits on the prefix context and earlier tokens; forward
@@ -434,6 +458,42 @@ class IECNN(nn.Module):
             Bmat = self.B.expand(N, F, e) if shared else self.B
             C = self.C.expand(N, F, e) if shared else self.C
             b_focus = self.b_focus.expand(N, F) if shared else self.b_focus
+        dfm_W_k = dfm_W_v = dfm_lambda = fast_mem = None
+        if self.dfm_W_k is not None:
+            dfm_W_k = self.dfm_W_k.expand(N, cfg.dfm_rank, e + 5) if shared else self.dfm_W_k
+            dfm_W_v = self.dfm_W_v.expand(N, e, e + 5) if shared else self.dfm_W_v
+            dfm_lambda = self.dfm_lambda.expand(N) if shared else self.dfm_lambda
+            fast_mem = torch.zeros(
+                (B, N, e, cfg.dfm_rank), device=device, dtype=dtype
+            )
+
+            def dfm_features(
+                p_t: torch.Tensor,
+                u_t: torch.Tensor,
+                c_t: torch.Tensor,
+                settled_t: torch.Tensor,
+                filled_t: torch.Tensor,
+            ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+                """Delta-rule keys, values and write strengths from prefix-only state."""
+                reads_t = torch.einsum("bkv,nve->bnke", p_t, E)
+                filled_d = filled_t.to(dtype)
+                settled_d = settled_t.to(dtype)
+                reads_t = reads_t * filled_d[:, None, :, None]
+                p_safe = p_t.clamp_min(eps)
+                ent = -(p_safe * p_safe.log()).sum(dim=-1) / math.log(max(2, V))
+                stats = torch.stack(
+                    [u_t, c_t, settled_d, filled_d, ent], dim=-1
+                )  # [B,K,5]
+                feat = torch.cat(
+                    [reads_t, stats.unsqueeze(1).expand(B, N, K, 5)], dim=-1
+                )  # [B,N,K,e+5]
+                keys = torch.einsum("bnkf,nrf->bnkr", feat, dfm_W_k)
+                vals = torch.einsum("bnkf,nef->bnke", feat, dfm_W_v)
+                keys = keys * filled_d[:, None, :, None]
+                # Settled spots write at strength 1; unresolved spots write
+                # proportionally to their support u; blank spots write 0.
+                beta = (settled_d + u_t * (1.0 - settled_d)) * filled_d
+                return keys, vals, beta
 
         # ---- order-aware prefix summary per dot [B,N,prefix_dim]
         tok_emb = E[:, ids].permute(1, 0, 2, 3)  # [B,N,W,e]
@@ -537,6 +597,14 @@ class IECNN(nn.Module):
                 + b_conf.unsqueeze(0).unsqueeze(-1)
             )
             g = torch.matmul(z, W_out.transpose(1, 2).unsqueeze(0))
+            if fast_mem is not None and r > 0:
+                # Parallel delta-rule fast-weight readout from previous round's
+                # settled/unresolved workspace state (prefix-only, target-free).
+                k_read, _, _ = dfm_features(
+                    p_prev, u_prev, c_prev, settled_prev, filled_prev
+                )
+                g_fast = torch.einsum("bner,bnkr->bnke", fast_mem, k_read)
+                g = g + dfm_lambda.view(1, N, 1, 1) * g_fast
             logits = torch.matmul(g, E.transpose(1, 2).unsqueeze(0))
             q = torch.softmax(logits, dim=-1)
 
@@ -629,6 +697,15 @@ class IECNN(nn.Module):
             p, u, c, streak, settled, filled, h = (
                 p_new, u_new, c_new, streak_new, settled_new, filled_new, h_new
             )
+            if fast_mem is not None:
+                # Parallel delta-rule erase+add over K spots at once:
+                # M <- M + sum_s beta_s (v_s - M k_s) k_s^T.
+                k_w, v_w, beta_w = dfm_features(p, u, c, settled, filled)
+                pred = torch.einsum("bner,bnkr->bnke", fast_mem, k_w)
+                err = (v_w - pred) * beta_w[:, None, :, None]
+                fast_mem = fast_mem + torch.einsum(
+                    "bnke,bnkr->bner", err, k_w
+                )
 
         joint: Optional[dict[str, torch.Tensor]] = None
         if cfg.joint_mode == "chain":
@@ -640,6 +717,16 @@ class IECNN(nn.Module):
                 "chain_e": E,             # [N,V,e]
                 "pair_maps": self.pair_maps,  # [K-1,L,e,e] or None
             }
+            if fast_mem is not None:
+                # Final associative readout modulates only unresolved filled
+                # spots; settled beliefs stay frozen bit-identically.
+                k_fin, _, _ = dfm_features(p, u, c, settled, filled)
+                g_fin = torch.einsum("bner,bnkr->bnke", fast_mem, k_fin)
+                res = torch.einsum(
+                    "bnke,nve->bnkv", dfm_lambda.view(1, N, 1, 1) * g_fin, E
+                ).mean(dim=1)  # [B,K,V]
+                active = ((~settled) & filled).to(dtype)[:, :, None]
+                joint["dfm_unary_res"] = res * active
             if cfg.chain_recurrent and K > 1:
                 chain_A = self.chain_A
                 chain_B = self.chain_B

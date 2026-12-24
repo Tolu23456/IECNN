@@ -70,7 +70,7 @@ def block_argmax(outputs: dict[str, Any]) -> torch.Tensor:
     joint = outputs.get("joint")
     if joint is None or joint.get("mode") != "chain":
         return pred
-    U = joint["unary_logp"]  # [B,K,V]
+    U = joint["unary_logp"] + joint.get("dfm_unary_res", 0.0)  # [B,K,V]
     E = joint["e_pair"]      # [V,e]
     P = joint.get("pair_maps")
     chain_lags = int(P.shape[1]) if P is not None else 0
@@ -115,7 +115,7 @@ def _chain_spot_logprob(
     attn_res: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Per-spot causal chain log probabilities [B,K] (sum = chain block logp)."""
-    U = joint["unary_logp"]  # [B,K,V]
+    U = joint["unary_logp"] + joint.get("dfm_unary_res", 0.0)  # [B,K,V]
     _, K, _ = U.shape
     E = joint["e_pair"]      # [V,e]
     P = joint.get("pair_maps")
