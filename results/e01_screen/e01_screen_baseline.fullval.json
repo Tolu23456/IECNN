@@ -1,0 +1,79 @@
+{
+  "run": "e01_screen_baseline",
+  "stage": "screen",
+  "model": "baseline",
+  "seed": 0,
+  "params": 64316,
+  "model_config": {
+    "embed_dim": 38,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dim_feedforward": 200,
+    "context_length": 15,
+    "dropout": 0.0,
+    "tie_embeddings": true,
+    "seed": 0
+  },
+  "steps_completed": 1000,
+  "stop_reason": "steps",
+  "best_step": 1000,
+  "training_best_bpb_fullval": 3.623689043890627,
+  "training_best_metrics": {
+    "bpb": 3.623689043890627,
+    "bits_per_token": 4.797363922104731,
+    "accuracy": 0.18735569488868647,
+    "per_spot_nll": [
+      3.317338192929314,
+      3.3270331133893962,
+      3.326066335338601,
+      3.3306778103751404
+    ],
+    "per_spot_bpb": [
+      3.618074536055839,
+      3.627689835497624,
+      3.616936637388119,
+      3.6320709254453707
+    ],
+    "per_spot_accuracy": [
+      0.18415980003812832,
+      0.18871401639517887,
+      0.18853396598106292,
+      0.18801499714037578
+    ],
+    "blocks": 94418,
+    "bytes": 499996
+  },
+  "eval_batch_size": 256,
+  "expected_target_positions": 377672,
+  "full_val": {
+    "bpb": 3.623691207950501,
+    "bits_per_token": 4.797366787080902,
+    "accuracy": 0.18735569488868647,
+    "per_spot_nll": [
+      3.317341171704548,
+      3.327034106314474,
+      3.3260656733885487,
+      3.3306827750005294
+    ],
+    "per_spot_bpb": [
+      3.6180777848746795,
+      3.6276909181511745,
+      3.6169359175493803,
+      3.632076339319831
+    ],
+    "per_spot_accuracy": [
+      0.18415980003812832,
+      0.18871401639517887,
+      0.18853396598106292,
+      0.18801499714037578
+    ],
+    "blocks": 94418,
+    "bytes": 499996
+  },
+  "full_eval_elapsed_sec": 0.8701033592224121,
+  "train_wall_sec": 45.33112978935242,
+  "train_elapsed_sec": 18.515795707702637,
+  "steps_per_sec": 54.00794088390144,
+  "config_record_file": "e01_screen_baseline.config.json",
+  "metrics_record_file": "e01_screen_baseline.metrics.json"
+}

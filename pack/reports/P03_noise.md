@@ -1,4 +1,5 @@
 # Report: P03 Measure seed noise
+**Correction note (2026-12-30):** The 0.08 bpb pooled-sd threshold chosen in this report was withdrawn. Comparisons are paired by seed; `pack/specs/TARGET.md` now uses the paired-difference rule (P03 baseline−IECNN paired differences `[-0.228857, -0.213645, -0.231898]`, mean `-0.224800`, paired sd `0.009779`, 95% t-interval `[-0.249093, -0.200507]`). The metric values below are unchanged historical records.
 **In one sentence:** On T4, three seeds of the two reference configs show about 0.04 bpb full-val seed stdev, and the old 256-block estimate can differ from full-val by up to 0.075 bpb, so all later work is fixed to all 94,418 blocks of the 500 KB val slice with a 0.08 bpb noise threshold.
 **Status:** DONE
 | Model | Seeds | 256-block bpb | Full-val bpb | Params | Record file |

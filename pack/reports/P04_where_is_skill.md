@@ -1,4 +1,5 @@
 # Report: P04 Where does the skill come from?
+**Correction note (2026-12-30):** The 0.08 bpb pooled-sd noise threshold referenced in this report was withdrawn; under the corrected 1-seed paired rule a difference <0.03 bpb is UNCLEAR (the A−B 0.0174 bpb gap is inside that band, but B−A still falls 0.3174 bpb short of the pre-registered >=0.30 gate regardless of noise). The metric values below are unchanged historical records.
 **In one sentence:** On T4, removing dot beliefs from the chain readout does not hurt (B 3.1922 is 0.0174 bpb better than full A 3.2096, well inside the 0.08 bpb noise threshold), while removing the chain readout costs 0.8419 bpb (C 4.0515), so **dots contribute essentially nothing and the chain readout carries the skill**.
 **Status:** DONE
 | Run | bpb | params | steps | seeds | wall s | record file |

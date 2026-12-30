@@ -77,10 +77,17 @@ Mean ± stdev over seeds 0,1,2 (`p03_noise_summary.json`): IECNN 256-block
 
 Decision recorded in `pack/specs/TARGET.md`: all later work uses the fixed
 full-val evaluation (**94,418 blocks**, `eval_blocks=94418`, now set in
-`configs/g4open/ref_iecnn.json` and `configs/g4open/ref_baseline.json`) and
-noise threshold **0.08 bpb** (2 × pooled full-val seed sd 0.0396). Number
-source: the JSON records in `results/p03_noise/`. P02's historical anchors
-remain tied to the pre-P03 256-block configs at commit `d146bcf`.
+`configs/g4open/ref_iecnn.json` and `configs/g4open/ref_baseline.json`). The
+original **0.08 bpb** threshold (2 × pooled full-val seed sd 0.0396) was
+withdrawn on 2026-12-30: comparisons are paired by seed, so the active rule is
+the paired-difference rule in `pack/specs/TARGET.md` (P03 baseline−IECNN
+paired differences `[-0.228857, -0.213645, -0.231898]`, mean `-0.224800`,
+paired sd `0.009779`, 95% t-interval `[-0.249093, -0.200507]`; 1-seed
+difference <0.03 is UNCLEAR; final claims need 3 paired seeds with mean, all
+three differences, and a 95% t-interval excluding zero; ablation gates remain
+>=0.03 on every seed). Number source: the JSON records in
+`results/p03_noise/`. P02's historical anchors remain tied to the pre-P03
+256-block configs at commit `d146bcf`.
 
 ## P04 skill decomposition (G4-open, T4)
 
@@ -115,13 +122,55 @@ A reproduces P03 seed-0 full-val 3.2096 exactly. Contributions
 (`p04_skill_summary.json`): A−B **+0.0174 bpb**, so gate margin **B−A =
 −0.0174 bpb** (uniform unary beats dot beliefs; dots contribute no
 measurable positive skill, 0.3174 bpb short of the pre-registered >=0.30
-margin and inside 0.08 noise);
+margin; under the corrected 1-seed rule the 0.0174 difference is inside the
+<0.03 UNCLEAR band, not the withdrawn 0.08 pooled-sd rule);
 C−A **+0.8419 bpb** (removing chain readout costs ~0.84 bpb, so the chain
 readout carries the skill); A−D **+0.0145 bpb**; B−D **−0.0030 bpb**. A's
 per-round bpb [3.2250, 3.2087, 3.2095, 3.2096] (round 4 equals final bpb;
 flat after round 2). A's dot-belief unary bpb is 4.2283 vs C's factorized
 product 4.0515 (C's beliefs are 0.1768 lower despite factorized-only
 training).
+
+## E01 causal-workspace screen (G4-open, T4)
+
+- Kernel `voidmaster000/iecnn-g4open-e01-causal-screen` (version 2, T4,
+  2026-12-30, Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700;
+  total kernel **604.64 s**). Records: `results/e01_screen/`
+  (`e01_screen_summary.json`, `e01_screen_manifest.json`, `e01_screen_ubm.json`,
+  per-variant `e01_screen_*.config.json`/`.metrics.json`/`.fullval.json`,
+  `e01_screen_kernel.log`). Version 1 aborted after completing causal_n1,
+  causal_n4 and nodots_n1 when the uniform control's `6.862072` bpb differed
+  from expected `6.862210` by `1.38e-4` bpb > the `1e-5` check; the aggregate
+  tolerance was widened to `1e-3` bpb in commit `cd9d339` (not a per-probability
+  check), and version 2 completed all variants. No v1 result is recorded.
+- Protocol: same 200 KB train-only UBM (vocab 543, fingerprint `20486802…`),
+  10 MB train / 500 KB val slices, test never read, batch 32, seed 0, 1,000
+  steps. E01 uses `causal_workspace=true` (K=1, W=15, chain readout OFF,
+  factorized settlement); `nodots_*` sets `uniform_dots=true` (beliefs fixed
+  uniform, independent of dot parameters/inputs). Every E01 best checkpoint
+  was scored on the exact **377,672** target positions (94,418 K=4 baseline
+  blocks, 499,996 bytes, `eval_batch_size=256`); baseline anchor scored the
+  same positions (94,418 blocks).
+
+| Run (seed 0, 1,000 steps) | Full-val bpb | Params | Rounds bpb | Wall (s) |
+|---|---:|---:|---|---:|
+| causal_n1 | **3.6622** | 40,610 | [3.6720, 3.6635, 3.6625, 3.6622] | 102.5 |
+| causal_n4 | **3.7235** | 64,300 | [3.7658, 3.7419, 3.7318, 3.7235] | 99.3 |
+| nodots_n1 (uniform control) | **6.8621** | 40,610 | all 6.8621 | 92.3 |
+| nodots_n4 (uniform control) | **6.8621** | 64,300 | all 6.8621 | 97.6 |
+| baseline anchor | **3.6237** | 64,316 | per-spot [3.6181, 3.6277, 3.6169, 3.6321] | 45.3 |
+
+Contrasts (`e01_screen_summary.json`): causal_n1 − nodots_n1 = **−3.1998**;
+causal_n4 − nodots_n4 = **−3.1386**; causal_n1 − baseline = **+0.0385**
+(worse); causal_n4 − baseline = **+0.0998** (worse); n4 − n1 = **+0.0613**
+(more dots worse). Under the corrected 1-seed rule all three >0.03
+differences are outside the UNCLEAR band: the screen says causal workspace
+loses to the matched baseline at 1,000 steps and N=4 is worse than N=1,
+while dots clearly beat their uniform controls by >3.1 bpb (so dot+settlement
+can use the causal context; uniform controls equal exact uniform CE up to
+float32 accumulation). The screen does not satisfy the original "wins beyond
+noise" condition; the user-modified E01 plan proceeds to the 5,000-step
+full-val stage for the full record (including the flag-off reference).
 
 ## Synthetic gates (G3)
 
