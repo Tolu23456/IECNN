@@ -699,6 +699,160 @@ class TestTorchModel(unittest.TestCase):
                     self.assertGreaterEqual(mask[:, s].sum().item(), 1.0)
                 self.assertTrue(bool((mask.sum(dim=1) <= m).all()))
 
+    def test_causal_workspace_and_uniform_dots_control(self) -> None:
+        from iecnn.torch_model import IECNN, IECNNConfig
+        from iecnn.losses import LossWeights, iecnn_loss
+        base = dict(
+            vocab_size=13, num_dots=2, block_size=1, prefix_window=6,
+            max_rounds=3, writes_per_dot=1, embed_dim=4, hidden_dim=6,
+            focus_dim=0, prefix_recurrent=True, prefix_scan_hidden=4,
+            joint_mode="factorized", causal_workspace=True, seed=5,
+        )
+        causal = IECNN(IECNNConfig(**base))
+        prefix = torch.tensor([[1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5]])
+        mask = torch.tensor([[1, 1, 1, 1, 1, 1], [0, 1, 1, 1, 1, 1]],
+                            dtype=torch.float32)
+        out = causal(prefix, mask)
+        self.assertEqual(tuple(out["final_beliefs"].shape), (2, 1, 13))
+        with torch.no_grad():
+            first = int(out["final_beliefs"][0, 0].argmax())
+            seq = [1, 2, 3, 4, 5, 6, first]
+            nxt = torch.tensor([seq[-6:]], dtype=torch.long)
+            second = int(causal(nxt, torch.ones_like(nxt, dtype=torch.float))
+                         ["final_beliefs"][0, 0].argmax())
+        toks = causal.generate([1, 2, 3, 4, 5, 6], 2, eos_ids=(), temperature=0.0)
+        self.assertEqual(toks, [first, second])
+        # The no-dots control uses the same output path and parameter count
+        # but every dot belief is uniform, so every round and final belief is
+        # exactly uniform regardless of prefix.
+        uniform = IECNN(IECNNConfig(**base, uniform_dots=True))
+        self.assertEqual(
+            sum(p.numel() for p in uniform.parameters()),
+            sum(p.numel() for p in causal.parameters()),
+        )
+        out_u = uniform(prefix, mask, record_round_beliefs=True)
+        expected = torch.full((2, 1, 13), 1.0 / 13.0)
+        self.assertTrue(torch.allclose(out_u["final_beliefs"], expected, atol=1e-6))
+        for history in out_u["histories"]:
+            self.assertTrue(torch.allclose(history["p_post"], expected, atol=1e-6))
+            self.assertTrue(torch.allclose(history["q"], expected.unsqueeze(1).expand_as(history["q"]), atol=1e-6))
+        loss_u, _ = iecnn_loss(out_u, torch.tensor([[7], [8]]), LossWeights())
+        self.assertTrue(torch.isfinite(loss_u))
+        loss_u.backward()
+        self.assertTrue(any(
+            p.grad is not None and torch.isfinite(p.grad).all()
+            for p in uniform.parameters()
+        ))
+        # Default flags are off; causal mode requires K=1 factorized output.
+        default_cfg = IECNNConfig(**{k: v for k, v in base.items()
+                                     if k != "causal_workspace"})
+        self.assertFalse(default_cfg.causal_workspace)
+        self.assertFalse(default_cfg.uniform_dots)
+        with self.assertRaises(ValueError):
+            IECNNConfig(vocab_size=13, num_dots=2, block_size=2,
+                        prefix_window=6, writes_per_dot=1, embed_dim=4,
+                        hidden_dim=6, joint_mode="factorized",
+                        causal_workspace=True).validate()
+        with self.assertRaises(ValueError):
+            IECNNConfig(vocab_size=13, num_dots=2, block_size=1,
+                        prefix_window=6, writes_per_dot=1, embed_dim=4,
+                        hidden_dim=6, joint_mode="chain",
+                        causal_workspace=True).validate()
+        with self.assertRaises(ValueError):
+            IECNNConfig(vocab_size=13, num_dots=2, block_size=1,
+                        prefix_window=6, writes_per_dot=1, embed_dim=4,
+                        hidden_dim=6, joint_mode="chain",
+                        uniform_dots=True).validate()
+
+    def test_causal_window_uses_only_previous_tokens(self) -> None:
+        from iecnn.train import make_batch_tensor
+        tokens = torch.arange(40, dtype=torch.long)
+        starts = torch.tensor([20], dtype=torch.long)
+        prefix, mask, target = make_batch_tensor(tokens, starts, window=15, block=1)
+        self.assertTrue(torch.equal(prefix[0], tokens[5:20]))
+        self.assertTrue(bool((mask == 1).all()))
+        self.assertEqual(int(target[0, 0]), 20)
+        # Changing the target or any later token cannot change the prefix.
+        changed = tokens.clone()
+        changed[20:] = (changed[20:] + 7) % 40
+        prefix2, mask2, target2 = make_batch_tensor(changed, starts, window=15, block=1)
+        self.assertTrue(torch.equal(prefix, prefix2))
+        self.assertTrue(torch.equal(mask, mask2))
+        self.assertEqual(int(target2[0, 0]), int(changed[20]))
+
+    def test_e01_configs_parameter_budget(self) -> None:
+        import json
+        from iecnn.torch_model import IECNN, IECNNConfig
+        root = Path(__file__).resolve().parents[1]
+        expected = {
+            "e01_causal_n1.json": 40610,
+            "e01_causal_n4.json": 64300,
+            "e01_causal_n1_nodots.json": 40610,
+            "e01_causal_n4_nodots.json": 64300,
+        }
+        for name, want in expected.items():
+            raw = json.loads((root / "configs" / "g4open" / name).read_text())
+            mc = dict(raw["model"])
+            mc["vocab_size"] = 543
+            model = IECNN(IECNNConfig(**mc))
+            got = sum(p.numel() for p in model.parameters())
+            self.assertEqual(got, want, name)
+            self.assertLessEqual(got, 64316, name)
+            self.assertTrue(mc["causal_workspace"], name)
+            self.assertEqual(mc["joint_mode"], "factorized", name)
+            self.assertEqual(mc["block_size"], 1, name)
+            self.assertEqual(mc["prefix_window"], 15, name)
+
+    def test_e01_causal_30_step_cpu_smoke(self) -> None:
+        import argparse
+        import json
+        import tempfile
+        from iecnn.train import train
+        from iecnn.ubm import UBM
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            raw = b"the quick brown fox jumps over the lazy dog. " * 40
+            ubm = UBM.train(raw[:200], max_compounds=0)
+            ubm_path = td / "ubm.json"
+            ubm.save(ubm_path)
+            train_b = td / "train.bin"
+            val_b = td / "val.bin"
+            train_b.write_bytes(raw)
+            val_b.write_bytes(raw[:500])
+            cfg = {
+                "model": {
+                    "num_dots": 2, "block_size": 1, "prefix_window": 15,
+                    "max_rounds": 3, "writes_per_dot": 1, "embed_dim": 4,
+                    "hidden_dim": 6, "focus_dim": 0,
+                    "prefix_recurrent": True, "prefix_scan_hidden": 4,
+                    "joint_mode": "factorized", "causal_workspace": True,
+                    "seed": 0,
+                },
+                "loss": {},
+                "train": {
+                    "batch_size": 2, "steps": 30, "lr": 0.01, "warmup": 5,
+                    "log_every": 30, "eval_every": 30, "eval_blocks": 8,
+                    "eval_batch_size": 2, "seed": 0,
+                },
+            }
+            cfg_path = td / "cfg.json"
+            cfg_path.write_text(json.dumps(cfg), encoding="utf-8")
+            out = td / "e01_smoke.pt"
+            args = argparse.Namespace(
+                config=str(cfg_path), ubm=str(ubm_path),
+                train=str(train_b), val=str(val_b), out=str(out),
+                steps=None, batch_size=None, lr=None, seed=0, device="cpu",
+                max_train_bytes=None, max_seconds=None, prompt=None,
+                max_new_tokens=None, temperatures=None,
+            )
+            train(args)
+            rec = json.loads((td / "e01_smoke.metrics.json").read_text())
+            self.assertEqual(rec["train_config"]["steps_completed"], 30)
+            self.assertEqual(rec["train_config"]["stop_reason"], "steps")
+            self.assertTrue(rec["model_config"]["causal_workspace"])
+            self.assertEqual(len(rec["best_metrics"]["per_spot_bpb"]), 1)
+            self.assertTrue((td / "e01_smoke.best.pt").exists())
+
     def test_device_helpers_cpu(self) -> None:
         from iecnn import devices
         device = devices.resolve_device("cpu")

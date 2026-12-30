@@ -165,6 +165,26 @@ class TestTargetLeakage(unittest.TestCase):
         )
         self._assert_no_leak(model, prefix, mask)
 
+    def test_causal_workspace_no_target_leakage(self) -> None:
+        from iecnn.torch_model import IECNN
+
+        prefix = torch.tensor([[0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 1]])
+        mask = torch.tensor(
+            [[0, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1]], dtype=torch.float32
+        )
+        for index, uniform in enumerate((False, True)):
+            torch.manual_seed(3 + index)
+            model = IECNN(self._cfg(
+                block_size=1,
+                writes_per_dot=1,
+                joint_mode="factorized",
+                prefix_recurrent=True,
+                prefix_scan_hidden=4,
+                causal_workspace=True,
+                uniform_dots=uniform,
+            ))
+            self._assert_no_leak(model, prefix, mask)
+
     def test_chain_unary_ablations_no_target_leakage(self) -> None:
         from iecnn.torch_model import IECNN
 

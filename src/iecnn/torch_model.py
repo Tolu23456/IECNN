@@ -111,6 +111,8 @@ class IECNNConfig:
     chain_rec_init_scale: float = 0.5  # init gain for chain recurrence matrix
     chain_prefix_step: bool = False    # advance chain state with last prefix token before spot 0
     unary_source: str = "dots"         # chain-readout ablation: "dots", "uniform", "unigram"
+    causal_workspace: bool = False     # E01: K=1 causal next-token workspace, factorized settlement
+    uniform_dots: bool = False         # E01 no-dots control: replace dot claim beliefs with uniform
 
     @property
     def prefix_dim(self) -> int:
@@ -191,6 +193,13 @@ class IECNNConfig:
             raise ValueError("unary_source must be 'dots', 'uniform' or 'unigram'")
         if self.unary_source != "dots" and self.joint_mode != "chain":
             raise ValueError("unary_source != 'dots' requires joint_mode='chain'")
+        if self.causal_workspace:
+            if self.block_size != 1:
+                raise ValueError("causal_workspace requires block_size=1")
+            if self.joint_mode != "factorized":
+                raise ValueError("causal_workspace requires joint_mode='factorized'")
+        if self.uniform_dots and self.joint_mode != "factorized":
+            raise ValueError("uniform_dots requires joint_mode='factorized'")
 
 
 class IECNN(nn.Module):
@@ -472,6 +481,10 @@ class IECNN(nn.Module):
             g = torch.matmul(z, W_out.transpose(1, 2).unsqueeze(0))
             logits = torch.matmul(g, E.transpose(1, 2).unsqueeze(0))
             q = torch.softmax(logits, dim=-1)
+            if cfg.uniform_dots:
+                # No-dots control: same output path, but every dot belief is
+                # replaced by the uniform distribution before settlement.
+                q = torch.full_like(q, 1.0 / V)
 
             # ---- discrete coverage / top-m writes (batched on device)
             with torch.no_grad():
