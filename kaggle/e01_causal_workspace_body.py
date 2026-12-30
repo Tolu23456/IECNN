@@ -7,6 +7,7 @@
 #           matched Transformer anchor. All E01 variants score the exact same
 #           377,672 target token positions (94,418 baseline K=4 blocks) on
 #           the fixed 500 KB val slice with full-val evaluation and round bpb.
+import glob
 import hashlib
 import json
 import math
