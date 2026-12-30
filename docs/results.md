@@ -6,7 +6,7 @@ All numbers below come from recorded Kaggle runs of this repository's code. The 
 
 - **Local pure Python (cleaned stable G4):** `python3 -m pytest -q` → 40 passed, 21 skipped (the 21 skips are `tests/test_torch_model.py` on the local host, which has no PyTorch). `python3 -m py_compile src/iecnn/*.py scripts/*.py tests/*.py` clean. Smoke reference (`PYTHONPATH=src python3 scripts/smoke_reference.py`) passes.
 - **Kaggle CPU, torch preinstalled, cleaned frozen stable G4** (`voidmaster000/iecnn-v0-foundation-cpu29`, 2026-12-23, torch 2.11.0+cpu): `pytest -q` → **61 passed, 3 warnings** (all pure-Python tests plus torch forward/backward, retained chain/prefix recurrence and scan, focus allocation, coverage masks, ablations, STE cost gradient, shared-dot parameter count, tiny-batch overfit, baseline causality/padding finiteness, IECNN/baseline generation, and a train time-cap + prompt-samples smoke test). The smoke reference script and 30-step copy stage-1 gate also ran successfully (`STAGE1_DONE`); log and stage-1 records are under `results/foundation_cpu29/`. Earlier kernel `voidmaster000/iecnn-v0-foundation-cpu` (2026-12-22) reported 49 passed, 2 warnings on the initial tree.
-- **Recorded run records:** `results/synthetic_gates/`, `results/enwik8_pilot/`, `results/enwik8_long/`, `results/foundation_cpu29/`.
+- **Recorded run records:** `results/synthetic_gates/`, `results/enwik8_pilot/`, `results/enwik8_long/`, `results/foundation_cpu29/`, `results/p02_reproduce/`, `results/p03_noise/`, `results/p04_where_is_skill/`.
 
 ## 2. Synthetic gates (G3)
 
@@ -295,3 +295,73 @@ Kernel `voidmaster000/iecnn-v0-gpu-diag-arch7` completed (T4, 5,000 steps, batch
 | `w_step_pair8x8_H47` | 3.2630 | 63,916 | 4500 | 4.2337 | 0.092 | 0.968 |
 
 Observations: no arch7 variant beat the arch6 best 3.2123; the best arch7 result (3.2157) is within noise and slightly worse. Prefix lags, context features, pair features, wider/narrower recurrences, and capacity shifts all clustered at 3.22-3.26. The strict-constraint chain/IECNN architecture appears saturated around ~3.2 bpb at 5k steps, still ~0.24 bpb above the matched baseline 2.9718. Stable G4 was subsequently frozen as pure documented IECNN; unconstrained diagnostics live only on separate experiment branches and are not strict-G4 evidence.
+
+## 14. G4-open P02 anchor reproduction (T4, 5,000 steps)
+
+Kernel `voidmaster000/iecnn-g4open-p02-reproduce` (version 2, T4, 2026-12-30, Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700; total kernel 457.94 s) reproduced both frozen G4-open anchors; records are in `results/p02_reproduce/`. Protocol: mounted `nightfury1103/enwik8`, 200 KB train-only UBM (vocab 543, fingerprint `20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229`), 10 MB train / 500 KB val slices, test never read, batch 32, 5,000 steps, seed 0, lr 0.003, warmup 100, 256 eval blocks. Configs: `configs/g4open/ref_iecnn.json` (`z_base_prefix_step`) and `configs/g4open/ref_baseline.json` (`d=38,h=2,L=2,ff=200`).
+
+| Model | bpb | Params | Steps | Wall (s) | Per-spot bpb |
+|---|---:|---:|---:|---:|---|
+| `z_base_prefix_step` | **3.2123** | 62,834 | 5000 | 363.4 | [3.2347, 3.2324, 3.1135, 3.2704] |
+| Matched baseline | **2.9718** | 64,316 | 5000 | 64.9 | [2.8699, 3.0167, 2.9034, 3.1022] |
+
+Both anchors are within the 0.03-bpb tolerance with exact parameter counts (`passed: true` in `p02_reproduce_summary.json`); both runs completed 5000 steps with `stop_reason="steps"`. IECNN train elapsed 324.08 s; baseline train elapsed 36.48 s. Per-spot IECNN unary bpb was [3.8317, 4.1688, 4.2953, 4.6381].
+
+## 15. G4-open P03 seed noise and full-val comparison (T4)
+
+Kernel `voidmaster000/iecnn-g4open-p03-noise` (T4, 2026-12-30, Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700; total kernel **1213.56 s**) ran both reference configs with seeds 0,1,2 at 5,000 steps, then evaluated each best checkpoint on all non-overlapping blocks of the 500 KB val slice (94,418 blocks; 377,675 encoded val tokens). Records: `results/p03_noise/` (`p03_noise_summary.json`, `p03_noise_manifest.json`, `p03_noise_ubm.json`, per-seed metrics/fullval JSON, kernel log). Protocol/UBM/slices unchanged; test never read; `stop_reason="steps"`.
+
+| Model | Seed | 256-block bpb | Full-val bpb | Full − 256 | Params | Best step | Wall (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| IECNN | 0 | 3.2123 | 3.2096 | −0.0027 | 62,834 | 5000 | 325.9 |
+| IECNN | 1 | 3.2517 | 3.2197 | −0.0320 | 62,834 | 5000 | 319.8 |
+| IECNN | 2 | 3.2198 | 3.2863 | +0.0665 | 62,834 | 3500 | 316.4 |
+| Baseline | 0 | 2.9718 | 2.9807 | +0.0090 | 64,316 | 5000 | 61.6 |
+| Baseline | 1 | 2.9311 | 3.0060 | +0.0749 | 64,316 | 4500 | 61.6 |
+| Baseline | 2 | 3.0605 | 3.0544 | −0.0061 | 64,316 | 5000 | 61.3 |
+
+Mean ± stdev (seeds 0,1,2): IECNN 256-block **3.2280 ± 0.0209**, full-val **3.2385 ± 0.0417**; baseline 256-block **2.9878 ± 0.0661**, full-val **3.0137 ± 0.0374**. Full-val evaluation takes ~12 s per IECNN checkpoint and <1 s per baseline checkpoint. The 256-block subset can misstate a checkpoint by up to 0.075 bpb and understates baseline seed spread. Fixed for all later work in `pack/specs/TARGET.md`: full-val **94,418 blocks** (`eval_blocks=94418`, now set in `configs/g4open/ref_iecnn.json` and `ref_baseline.json`). The original noise threshold **0.08 bpb** (2 × pooled full-val seed sd 0.0396) was withdrawn on 2026-12-30 in favor of the paired-by-seed rule (P03 baseline−IECNN paired differences `[-0.228857, -0.213645, -0.231898]`, mean `-0.224800`, paired sd `0.009779`, 95% t-interval `[-0.249093, -0.200507]`; 1-seed <0.03 UNCLEAR; final claims need 3 paired seeds with 95% t-interval excluding zero; ablation gates >=0.03 every seed; see `.context/decisions.md`). Original P02 256-block anchors (3.2123 / 2.9718) remain historical records tied to the pre-P03 256-block configs at commit `d146bcf`.
+
+## 16. G4-open P04 skill decomposition (T4)
+
+Kernel `voidmaster000/iecnn-g4open-p04-skill` (T4, 2026-12-30, Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700; total kernel **1800.37 s**) trained four 5,000-step, seed-0 variants on the same protocol as P03 (200 KB train-only UBM, vocab 543, fingerprint `20486802…`; 10 MB train / 500 KB val slices; test never read; batch 32, lr 0.003, warmup 100) and scored each best checkpoint on all **94,418** full-val blocks (`eval_batch_size=256`). Records: `results/p04_where_is_skill/` (summary, manifest, UBM, per-variant config/metrics/fullval JSON, kernel log). All four completed 5,000 steps with `stop_reason="steps"` and params <= 64,316.
+
+| Variant | Full-val bpb | Params | Best step | Wall (s) | Per-spot bpb |
+|---|---:|---:|---:|---:|---|
+| A full chain + dot beliefs | **3.2096** | 62,834 | 5000 | 444.3 | [3.2157, 3.2127, 3.1919, 3.2182] |
+| B readout-only chain, uniform unary | **3.1922** | 62,834 | 5000 | 442.5 | [3.2007, 3.1945, 3.1752, 3.1984] |
+| C dots-only factorized | **4.0515** | 46,226 | 4500 | 382.7 | [3.4519, 4.0946, 4.2774, 4.3814] |
+| D frozen train-unigram unary + chain | **3.1951** | 62,834 | 5000 | 427.2 | [3.2082, 3.2005, 3.1778, 3.1941] |
+
+A reproduces P03 seed-0 full-val 3.2096 exactly. D's add-1 smoothed unigram buffer was built from the 10 MB train slice only (7,704,816 tokens) and verified (`frozen_unigram_verified=true`). A per-round full-val bpb (round-r workspace beliefs substituted into the trained chain law): [3.2250, 3.2087, 3.2095, 3.2096] with round-4 equal to final bpb; movement after round 2 is negligible.
+
+**Blunt decomposition:** A−B = **+0.0174 bpb**, so the gate margin **B−A = −0.0174 bpb** — replacing dot log-beliefs with a uniform unary *improves* the model, so at N=1 dots contribute no measurable positive skill; under the corrected 1-seed rule the 0.0174 difference is inside the <0.03 UNCLEAR band (the old 0.08 pooled-sd rule is withdrawn) and it is **0.3174 bpb short of the pre-registered B−A >= 0.30 bpb pass criterion**. C−A = **+0.8419 bpb** — removing the chain readout costs 0.84 bpb, so the chain readout carries essentially all of the skill. D also beats full A (A−D = +0.0145 bpb; B−D = −0.0030 bpb). A's dot-belief unary bpb is 4.2283, while C's factorized product final beliefs reach 4.0515, so the dot beliefs are actually better when trained factorized alone than when co-trained with the chain. **G4 not passed; dots at the current N=1 config do not contribute, and P05 must test whether multiple dots/specialization change that.**
+
+## 17. G4-open E01 causal-workspace screen (T4)
+
+Kernel `voidmaster000/iecnn-g4open-e01-causal-screen` (version 2, T4, 2026-12-30, Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700; total kernel **604.64 s**) ran a seed-0, 1,000-step screen on the fixed protocol (200 KB train-only UBM, vocab 543, fingerprint `20486802…`; 10 MB train / 500 KB val slices; test never read; batch 32). Records: `results/e01_screen/` (summary, manifest, UBM, per-variant config/metrics/fullval JSON, plain kernel log). E01 uses `causal_workspace=true` (K=1, W=15, chain readout OFF, factorized settlement); `nodots_*` replaces dot beliefs with a constant uniform distribution (`uniform_dots=true`, independent of inputs/dot parameters). Every E01 checkpoint was scored on the exact **377,672** target positions (94,418 K=4 baseline blocks, 499,996 bytes) with `eval_batch_size=256`. Version 1 aborted on an overly tight `1e-5` aggregate uniform-bpb check (observed `6.862072` vs expected `6.862210` bpb, gap `1.38e-4`); tolerance was set to `1e-3` bpb in commit `cd9d339`, and version 2 completed.
+
+| Run (seed 0, 1,000 steps) | Full-val bpb | Params | Rounds bpb | Wall (s) |
+|---|---:|---:|---|---:|
+| causal_n1 | **3.6622** | 40,610 | [3.6720, 3.6635, 3.6625, 3.6622] | 102.5 |
+| causal_n4 | **3.7235** | 64,300 | [3.7658, 3.7419, 3.7318, 3.7235] | 99.3 |
+| nodots_n1 (uniform control) | **6.8621** | 40,610 | all 6.8621 | 92.3 |
+| nodots_n4 (uniform control) | **6.8621** | 64,300 | all 6.8621 | 97.6 |
+| baseline anchor | **3.6237** | 64,316 | per-spot [3.6181, 3.6277, 3.6169, 3.6321] | 45.3 |
+
+Contrasts (`e01_screen_summary.json`): causal_n1 − nodots_n1 = **−3.1998**; causal_n4 − nodots_n4 = **−3.1386**; causal_n1 − baseline = **+0.0385** (worse); causal_n4 − baseline = **+0.0998** (worse); n4 − n1 = **+0.0613** (more dots worse). Under the corrected 1-seed rule all three >0.03 differences are outside the UNCLEAR band: causal workspace loses to the matched baseline at 1,000 steps and N=4 is worse than N=1, while dots clearly beat their uniform controls (>3.1 bpb), showing dot+settlement can use causal context. The screen does not meet the original "wins beyond noise" gate; the user-modified E01 plan proceeded to the 5,000-step full-val stage below.
+
+## 18. G4-open E01 causal-workspace full stage (T4)
+
+Kernel `voidmaster000/iecnn-g4open-e01-causal-full` (version 1, T4, 2026-12-30, Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700; total kernel **1675.21 s**) ran the 5,000-step seed-0 full stage on the fixed protocol (200 KB train-only UBM, vocab 543, fingerprint `20486802…`; 10 MB train / 500 KB val slices; test never read; batch 32). Records: `results/e01_full/` (summary, manifest, UBM, per-variant config/metrics/fullval JSON, plain log). All runs completed 5,000 steps with `stop_reason="steps"`.
+
+| Run (seed 0, 5,000 steps) | Full-val bpb | Params | Wall (s) | Best step | Notes |
+|---|---:|---:|---:|---:|---|
+| causal_n1 | **3.3402** | 40,610 | 266.3 | 5000 | rounds [3.3687, 3.3409, 3.3405, 3.3402]; settle 0.9993 |
+| causal_n4 | **3.2900** | 64,300 | 268.2 | 5000 | rounds [3.3778, 3.3170, 3.2945, 3.2900]; settle 0.6347 |
+| nodots_n1 (uniform control) | **6.8621** | 40,610 | 249.8 | 5000 | all rounds 6.862072 |
+| nodots_n4 (uniform control) | **6.8621** | 64,300 | 256.6 | 5000 | all rounds 6.862072 |
+| flagoff_ref (previous best) | **3.2096** | 62,834 | 330.8 | 5000 | reproduces P04 A exactly (diff 0.0) |
+| baseline anchor | **2.9807** | 64,316 | 119.0 | 5000 | per-spot [2.9751, 2.9912, 2.9739, 2.9828] |
+
+Contrasts (`e01_full_summary.json`): causal_n1 − nodots_n1 = **−3.5219**; causal_n4 − nodots_n4 = **−3.5720**; causal_n1 − baseline = **+0.3594** (worse); causal_n4 − baseline = **+0.3093** (worse); n4 − n1 = **−0.0502** (N=4 better at 5k; single seed); causal_n1 − flag-off best = **+0.1306**; causal_n4 − flag-off best = **+0.0804**; flagoff_ref − P04 A = **0.0** (3.2095936623000982 reproduced, round bpb matches P04 A). Baseline anchor reproduces P03 seed-0 2.9807369367731975 exactly. E01 uses K=1, so its one spot per target token equals overall bpb; the per-round curves show settlement gains of 0.0286 bpb for N=1 and 0.0878 bpb for N=4. Speed cost: causal_n4 wall 2.25× baseline (train 240.8 s vs 91.6 s); causal_n1 2.24×. **Verdict: DROP** for advancing causal workspace — dots clearly use causal context (>3.1 bpb better than uniform controls, which remain exact uniform), but both variants lose by 0.0804–0.1306 bpb to the previous best and 0.3093–0.3594 bpb to the matched baseline; flag-off reproduces the previous best exactly. Full report: `pack/reports/E01_causal_workspace.md`.

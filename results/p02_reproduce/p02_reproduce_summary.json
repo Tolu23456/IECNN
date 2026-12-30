@@ -1,0 +1,80 @@
+{
+  "prompt": "P02 reproduce the two anchors",
+  "dataset": "enwik8",
+  "accelerator": "cuda",
+  "device": "cuda",
+  "device_name": "Tesla T4",
+  "environment": {
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "torch_version_cuda": "13.0",
+    "cudnn": 92700,
+    "cuda_available": true,
+    "device_name": "Tesla T4",
+    "device_count": 2,
+    "device_capability": [
+      7,
+      5
+    ],
+    "float32_matmul_precision": "highest"
+  },
+  "seed": 0,
+  "steps_requested": 5000,
+  "batch_size": 32,
+  "eval_blocks": 256,
+  "pilot_train_bytes": 10000000,
+  "pilot_val_bytes": 500000,
+  "ubm_trained_on_bytes": 200000,
+  "ubm_vocab": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "iecnn": {
+    "bpb": 3.212334137916544,
+    "params": 62834,
+    "wall_sec": 363.39039492607117,
+    "train_elapsed_sec": 324.07725167274475,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "per_spot_bpb": [
+      3.2346633535400855,
+      3.232426305717351,
+      3.113479302868164,
+      3.2704083054048083
+    ],
+    "per_spot_unary_bpb": [
+      3.8316889068647355,
+      4.168828687654763,
+      4.295316403314148,
+      4.638079857544231
+    ],
+    "accuracy": 0.1064453125,
+    "settle_rate": 1.0,
+    "check": {
+      "bpb_within_0.03_of_3.2123": true,
+      "params_62834": true,
+      "steps_5000": true
+    }
+  },
+  "baseline": {
+    "bpb": 2.9717785325976886,
+    "params": 64316,
+    "wall_sec": 64.87006306648254,
+    "train_elapsed_sec": 36.47923994064331,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "per_spot_bpb": [
+      2.8698573104806364,
+      3.0167047769305295,
+      2.903373685259926,
+      3.1021841602951685
+    ],
+    "accuracy": 0.2607421875,
+    "check": {
+      "bpb_within_0.03_of_2.9718": true,
+      "params_64316": true,
+      "steps_5000": true
+    }
+  },
+  "total_kernel_sec": 457.938925743103,
+  "passed": true
+}

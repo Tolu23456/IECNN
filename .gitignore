@@ -23,3 +23,6 @@ results/*.png
 # build artifacts
 target/
 *.zip
+
+# CI local output
+ci-logs/

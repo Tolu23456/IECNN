@@ -1,0 +1,471 @@
+1.278645507	stderr	/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+1.278679857	stderr	  tf.extractall(ROOT)
+10.436391415	stdout	torch 2.11.0+cu130 cuda True Tesla T4
+10.436418439	stdout	device: Tesla T4 torch 2.11.0+cu130 cuda 13.0 stage screen
+11.580469708999999	stdout	raw enwik8: /kaggle/input/datasets/nightfury1103/enwik8/enwik8 100000000
+11.580499013	stdout	
+11.58050417	stdout	+ /usr/bin/python3 scripts/prepare_enwik8.py --input /kaggle/input/datasets/nightfury1103/enwik8/enwik8 --out-dir /tmp/iecnn_work/e01_screen --ubm-train-bytes 200000 --max-compounds 32 --max-len 6 --min-occ 3 --mu 2.0
+12.521254609	stdout	training UBM on 200000 training bytes ...
+36.491686981	stdout	wrote splits + manifest to /tmp/iecnn_work/e01_screen
+36.531048512	stdout	[exit 0]
+59.488852065	stdout	encoded train tokens: 7704816 encoded val tokens: 377675 baseline full-val blocks: 94418 e01 target positions: 377672
+59.489413502	stdout	
+59.489430366	stdout	+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/g4open/e01_causal_n1.json --ubm /tmp/iecnn_work/e01_screen/ubm.json --train /tmp/iecnn_work/e01_screen/train_slice.bin --val /tmp/iecnn_work/e01_screen/val_slice.bin --out /tmp/iecnn_work/e01_screen/runs/e01_screen_causal_n1.pt --device cuda --steps 1000 --batch-size 32 --seed 0
+91.664636395	stdout	step 1/1000 loss 8.1365 (block 6.4184 claim 6.4137 conf 0.2548 bid 0.1688 cost 3.00) 1.4938s/step 0.7steps/s device cuda params 40610
+111.886720992	stdout	step 500/1000 loss 4.4979 (block 3.5315 claim 3.5361 conf 0.0305 bid 0.2188 cost 3.25) 0.0434s/step 23.0steps/s device cuda params 40610
+131.848503743	stdout	step 1000/1000 loss 4.2786 (block 3.3451 claim 3.3548 conf 0.0513 bid 0.2534 cost 3.38) 0.0417s/step 24.0steps/s device cuda params 40610
+158.72083138	stdout	eval step 1000: bpb 3.6622 unary_bpb 3.6622 bits/token 4.8484 acc 0.172 settle 0.983 blocks 377672 spot_nll [3.361] unary_nll [3.361]
+158.735813277	stdout	saved /tmp/iecnn_work/e01_screen/runs/e01_screen_causal_n1.pt, /tmp/iecnn_work/e01_screen/runs/e01_screen_causal_n1.best.pt, /tmp/iecnn_work/e01_screen/runs/e01_screen_causal_n1.metrics.json (best bpb 3.6622)
+161.975405914	stdout	[exit 0]
+191.080377316	stdout	e01_screen variant done: {
+191.080409975	stdout	  "role": "causal_n1",
+191.080416448	stdout	  "stage": "screen",
+191.080420968	stdout	  "bpb": 3.6622244580636054,
+191.080425499	stdout	  "unary_bpb": 3.6622244580636054,
+191.080435237	stdout	  "accuracy": 0.1720381706877926,
+191.080438421	stdout	  "settle_rate": 0.9833559278951047,
+191.080441471	stdout	  "mean_rounds": 3.2049847486708045,
+191.080453158	stdout	  "blocks": 377672,
+191.080455741	stdout	  "bytes": 499996,
+191.080458077	stdout	  "params": 40610,
+191.080460388	stdout	  "steps_completed": 1000,
+191.080462627	stdout	  "stop_reason": "steps",
+191.080464896	stdout	  "best_step": 1000,
+191.08046721	stdout	  "wall_sec": 102.48599791526794,
+191.080469453	stdout	  "train_elapsed_sec": 68.56464505195618,
+191.080471719	stdout	  "full_eval_elapsed_sec": 29.09559464454651,
+191.080474013	stdout	  "steps_per_sec": 14.584776151648285,
+191.080476248	stdout	  "causal_workspace": true,
+191.080478481	stdout	  "uniform_dots": false,
+191.080480698	stdout	  "joint_mode": "factorized",
+191.080483036	stdout	  "round_bpb": [
+191.080485258	stdout	    3.67203305944166,
+191.080487402	stdout	    3.6634980072993435,
+191.080489539	stdout	    3.662486669984982,
+191.080491749	stdout	    3.6622244580636054
+191.080493884	stdout	  ],
+191.080496028	stdout	  "round_unary_bpb": [
+191.080498246	stdout	    3.67203305944166,
+191.080500396	stdout	    3.6634980072993435,
+191.080502543	stdout	    3.662486669984982,
+191.080504654	stdout	    3.6622244580636054
+191.080506791	stdout	  ],
+191.080508912	stdout	  "final_round_minus_bpb": 0.0,
+191.080511155	stdout	  "uniform_expected_bpb": null,
+191.080513505	stdout	  "config_file": "/kaggle/working/results/e01_screen_causal_n1.config.json",
+191.080515908	stdout	  "metrics_file": "/kaggle/working/results/e01_screen_causal_n1.metrics.json",
+191.080518287	stdout	  "fullval_file": "/kaggle/working/results/e01_screen_causal_n1.fullval.json"
+191.080520918	stdout	}
+191.080827821	stdout	
+191.080838867	stdout	+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/g4open/e01_causal_n4.json --ubm /tmp/iecnn_work/e01_screen/ubm.json --train /tmp/iecnn_work/e01_screen/train_slice.bin --val /tmp/iecnn_work/e01_screen/val_slice.bin --out /tmp/iecnn_work/e01_screen/runs/e01_screen_causal_n4.pt --device cuda --steps 1000 --batch-size 32 --seed 0
+217.784982285	stdout	step 1/1000 loss 7.9842 (block 6.3220 claim 6.3383 conf 0.2359 bid 0.0019 cost 3.00) 0.7252s/step 1.4steps/s device cuda params 64300
+238.92622874	stdout	step 500/1000 loss 4.7605 (block 3.6585 claim 3.9861 conf 0.0881 bid 0.2672 cost 3.44) 0.0437s/step 22.9steps/s device cuda params 64300
+259.945557346	stdout	step 1000/1000 loss 4.3333 (block 3.2672 claim 3.8067 conf 0.1223 bid 0.2687 cost 3.62) 0.0429s/step 23.3steps/s device cuda params 64300
+289.657596729	stdout	eval step 1000: bpb 3.7235 unary_bpb 3.7235 bits/token 4.9295 acc 0.163 settle 0.436 blocks 377672 spot_nll [3.417] unary_nll [3.417]
+289.662954244	stdout	saved /tmp/iecnn_work/e01_screen/runs/e01_screen_causal_n4.pt, /tmp/iecnn_work/e01_screen/runs/e01_screen_causal_n4.best.pt, /tmp/iecnn_work/e01_screen/runs/e01_screen_causal_n4.metrics.json (best bpb 3.7235)
+290.383229696	stdout	[exit 0]
+320.423981236	stdout	e01_screen variant done: {
+320.424015488	stdout	  "role": "causal_n4",
+320.424020088	stdout	  "stage": "screen",
+320.424023301	stdout	  "bpb": 3.723499813390604,
+320.424027385	stdout	  "unary_bpb": 3.723499813390604,
+320.42405116	stdout	  "accuracy": 0.16289266877078523,
+320.424056515	stdout	  "settle_rate": 0.43627804020419836,
+320.424061647	stdout	  "mean_rounds": 3.5691473024211486,
+320.424066549	stdout	  "blocks": 377672,
+320.424070875	stdout	  "bytes": 499996,
+320.424075172	stdout	  "params": 64300,
+320.424079243	stdout	  "steps_completed": 1000,
+320.424083461	stdout	  "stop_reason": "steps",
+320.424087642	stdout	  "best_step": 1000,
+320.424097973	stdout	  "wall_sec": 99.30242919921875,
+320.424101371	stdout	  "train_elapsed_sec": 72.60267543792725,
+320.424104241	stdout	  "full_eval_elapsed_sec": 30.03485608100891,
+320.424107065	stdout	  "steps_per_sec": 13.773597101872163,
+320.42410997	stdout	  "causal_workspace": true,
+320.424112731	stdout	  "uniform_dots": false,
+320.42411592	stdout	  "joint_mode": "factorized",
+320.424118733	stdout	  "round_bpb": [
+320.424121718	stdout	    3.765755246486666,
+320.424124465	stdout	    3.7418780918689563,
+320.424128095	stdout	    3.7317953762402185,
+320.424148846	stdout	    3.723499813390604
+320.424154498	stdout	  ],
+320.42415941	stdout	  "round_unary_bpb": [
+320.424164233	stdout	    3.765755246486666,
+320.42416829	stdout	    3.7418780918689563,
+320.424172315	stdout	    3.7317953762402185,
+320.424176436	stdout	    3.723499813390604
+320.424180436	stdout	  ],
+320.424184423	stdout	  "final_round_minus_bpb": 0.0,
+320.424188628	stdout	  "uniform_expected_bpb": null,
+320.424204172	stdout	  "config_file": "/kaggle/working/results/e01_screen_causal_n4.config.json",
+320.424288071	stdout	  "metrics_file": "/kaggle/working/results/e01_screen_causal_n4.metrics.json",
+320.424321181	stdout	  "fullval_file": "/kaggle/working/results/e01_screen_causal_n4.fullval.json"
+320.424333002	stdout	}
+320.424409388	stdout	
+320.424417625	stdout	+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/g4open/e01_causal_n1_nodots.json --ubm /tmp/iecnn_work/e01_screen/ubm.json --train /tmp/iecnn_work/e01_screen/train_slice.bin --val /tmp/iecnn_work/e01_screen/val_slice.bin --out /tmp/iecnn_work/e01_screen/runs/e01_screen_nodots_n1.pt --device cuda --steps 1000 --batch-size 32 --seed 0
+347.389373396	stdout	step 1/1000 loss 7.9900 (block 6.2971 claim 6.2971 conf 0.2687 bid 0.1742 cost 3.00) 0.7262s/step 1.4steps/s device cuda params 40610
+366.237008793	stdout	step 500/1000 loss 7.9142 (block 6.2971 claim 6.2971 conf 0.0001 bid 0.0142 cost 4.00) 0.0391s/step 25.5steps/s device cuda params 40610
+385.049343028	stdout	step 1000/1000 loss 7.9142 (block 6.2971 claim 6.2971 conf 0.0000 bid 0.0142 cost 4.00) 0.0384s/step 26.1steps/s device cuda params 40610
+412.030932755	stdout	eval step 1000: bpb 6.8621 unary_bpb 6.8621 bits/token 9.0846 acc 0.000 settle 0.000 blocks 377672 spot_nll [6.297] unary_nll [6.297]
+412.036218152	stdout	saved /tmp/iecnn_work/e01_screen/runs/e01_screen_nodots_n1.pt, /tmp/iecnn_work/e01_screen/runs/e01_screen_nodots_n1.best.pt, /tmp/iecnn_work/e01_screen/runs/e01_screen_nodots_n1.metrics.json (best bpb 6.8621)
+412.736385089	stdout	[exit 0]
+441.425007203	stdout	e01_screen variant done: {
+441.425043207	stdout	  "role": "nodots_n1",
+441.425049781	stdout	  "stage": "screen",
+441.425054946	stdout	  "bpb": 6.862072276721989,
+441.425060733	stdout	  "unary_bpb": 6.862072276721989,
+441.425065708	stdout	  "accuracy": 0.0,
+441.425077546	stdout	  "settle_rate": 0.0,
+441.425082981	stdout	  "mean_rounds": 4.0,
+441.42508761	stdout	  "blocks": 377672,
+441.425091779	stdout	  "bytes": 499996,
+441.425095681	stdout	  "params": 40610,
+441.42510041	stdout	  "steps_completed": 1000,
+441.425105335	stdout	  "stop_reason": "steps",
+441.425110073	stdout	  "best_step": 1000,
+441.425113946	stdout	  "wall_sec": 92.31211400032043,
+441.425118472	stdout	  "train_elapsed_sec": 65.37254405021667,
+441.4251236	stdout	  "full_eval_elapsed_sec": 28.68368649482727,
+441.42512808	stdout	  "steps_per_sec": 15.296941774697316,
+441.425132917	stdout	  "causal_workspace": true,
+441.425144951	stdout	  "uniform_dots": true,
+441.42514856	stdout	  "joint_mode": "factorized",
+441.425151804	stdout	  "round_bpb": [
+441.425154985	stdout	    6.862072276721989,
+441.425158169	stdout	    6.862072276721989,
+441.425161535	stdout	    6.862072276721989,
+441.425164656	stdout	    6.862072276721989
+441.425167923	stdout	  ],
+441.425171562	stdout	  "round_unary_bpb": [
+441.425174823	stdout	    6.862072276721989,
+441.425178664	stdout	    6.862072276721989,
+441.425182364	stdout	    6.862072276721989,
+441.425185713	stdout	    6.862072276721989
+441.425189047	stdout	  ],
+441.425191973	stdout	  "final_round_minus_bpb": 0.0,
+441.425195511	stdout	  "uniform_expected_bpb": 6.862210404560934,
+441.425198771	stdout	  "config_file": "/kaggle/working/results/e01_screen_nodots_n1.config.json",
+441.425202371	stdout	  "metrics_file": "/kaggle/working/results/e01_screen_nodots_n1.metrics.json",
+441.425206035	stdout	  "fullval_file": "/kaggle/working/results/e01_screen_nodots_n1.fullval.json"
+441.425209947	stdout	}
+441.42526732	stdout	
+441.425287716	stdout	+ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/iecnn/configs/g4open/e01_causal_n4_nodots.json --ubm /tmp/iecnn_work/e01_screen/ubm.json --train /tmp/iecnn_work/e01_screen/train_slice.bin --val /tmp/iecnn_work/e01_screen/val_slice.bin --out /tmp/iecnn_work/e01_screen/runs/e01_screen_nodots_n4.pt --device cuda --steps 1000 --batch-size 32 --seed 0
+468.213015159	stdout	step 1/1000 loss 7.9506 (block 6.2971 claim 6.2971 conf 0.2444 bid 0.0016 cost 3.00) 0.7216s/step 1.4steps/s device cuda params 64300
+488.700512591	stdout	step 500/1000 loss 7.9613 (block 6.2971 claim 6.2971 conf 0.0001 bid 0.2497 cost 4.00) 0.0424s/step 23.6steps/s device cuda params 64300
+509.102435479	stdout	step 1000/1000 loss 7.9614 (block 6.2971 claim 6.2971 conf 0.0000 bid 0.2499 cost 4.00) 0.0416s/step 24.0steps/s device cuda params 64300
+538.343038091	stdout	eval step 1000: bpb 6.8621 unary_bpb 6.8621 bits/token 9.0846 acc 0.000 settle 0.000 blocks 377672 spot_nll [6.297] unary_nll [6.297]
+538.34845519	stdout	saved /tmp/iecnn_work/e01_screen/runs/e01_screen_nodots_n4.pt, /tmp/iecnn_work/e01_screen/runs/e01_screen_nodots_n4.best.pt, /tmp/iecnn_work/e01_screen/runs/e01_screen_nodots_n4.metrics.json (best bpb 6.8621)
+539.015140456	stdout	[exit 0]
+568.86546094	stdout	e01_screen variant done: {
+568.865493503	stdout	  "role": "nodots_n4",
+568.865499135	stdout	  "stage": "screen",
+568.865503725	stdout	  "bpb": 6.862072276721989,
+568.8655245	stdout	  "unary_bpb": 6.862072276721989,
+568.865527555	stdout	  "accuracy": 0.0,
+568.865529885	stdout	  "settle_rate": 2.6478002075875362e-06,
+568.865532185	stdout	  "mean_rounds": 3.9999973521997925,
+568.865534377	stdout	  "blocks": 377672,
+568.865536696	stdout	  "bytes": 499996,
+568.865538968	stdout	  "params": 64300,
+568.865541162	stdout	  "steps_completed": 1000,
+568.865543844	stdout	  "stop_reason": "steps",
+568.865546108	stdout	  "best_step": 1000,
+568.865548287	stdout	  "wall_sec": 97.58987379074097,
+568.865550599	stdout	  "train_elapsed_sec": 70.85664463043213,
+568.865552815	stdout	  "full_eval_elapsed_sec": 29.84534502029419,
+568.865555078	stdout	  "steps_per_sec": 14.113002460329758,
+568.865557325	stdout	  "causal_workspace": true,
+568.865559554	stdout	  "uniform_dots": true,
+568.865561704	stdout	  "joint_mode": "factorized",
+568.865563917	stdout	  "round_bpb": [
+568.865566086	stdout	    6.862072276721989,
+568.865568245	stdout	    6.862072276721989,
+568.865570373	stdout	    6.862072276721989,
+568.865572498	stdout	    6.862072276721989
+568.865574603	stdout	  ],
+568.865576715	stdout	  "round_unary_bpb": [
+568.865578933	stdout	    6.862072276721989,
+568.865581044	stdout	    6.862072276721989,
+568.865583142	stdout	    6.862072276721989,
+568.86558527	stdout	    6.862072276721989
+568.86558738	stdout	  ],
+568.865590003	stdout	  "final_round_minus_bpb": 0.0,
+568.865592349	stdout	  "uniform_expected_bpb": 6.862210404560934,
+568.865594612	stdout	  "config_file": "/kaggle/working/results/e01_screen_nodots_n4.config.json",
+568.86559707	stdout	  "metrics_file": "/kaggle/working/results/e01_screen_nodots_n4.metrics.json",
+568.865599479	stdout	  "fullval_file": "/kaggle/working/results/e01_screen_nodots_n4.fullval.json"
+568.865601915	stdout	}
+568.865849641	stdout	
+568.86586122	stdout	+ /usr/bin/python3 scripts/train_baseline.py --config /tmp/iecnn_work/iecnn/configs/g4open/ref_baseline.json --ubm /tmp/iecnn_work/e01_screen/ubm.json --train /tmp/iecnn_work/e01_screen/train_slice.bin --val /tmp/iecnn_work/e01_screen/val_slice.bin --out /tmp/iecnn_work/e01_screen/runs/e01_screen_baseline.pt --device cuda --steps 1000 --batch-size 32 --seed 0
+595.227183256	stderr	/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.
+595.227236505	stderr	  src_key_padding_mask = F._canonical_mask(
+595.587885661	stdout	step 1/1000 loss 25.1865 0.5992s/step 1.7steps/s device cuda params 64316
+598.864569784	stdout	step 500/1000 loss 3.5007 0.0078s/step 129.0steps/s device cuda params 64316
+604.553002395	stdout	eval step 500: bpb 3.9685 bits/token 5.2539 acc 0.142 blocks 94418 spot_nll [3.65, 3.636, 3.637, 3.643]
+607.875519362	stdout	step 1000/1000 loss 3.0596 0.0129s/step 77.6steps/s device cuda params 64316
+613.49538359	stdout	eval step 1000: bpb 3.6237 bits/token 4.7974 acc 0.187 blocks 94418 spot_nll [3.317, 3.327, 3.326, 3.331]
+613.5056851	stdout	saved /tmp/iecnn_work/e01_screen/runs/e01_screen_baseline.pt, /tmp/iecnn_work/e01_screen/runs/e01_screen_baseline.best.pt, /tmp/iecnn_work/e01_screen/runs/e01_screen_baseline.metrics.json (best bpb 3.6237)
+614.197010632	stdout	[exit 0]
+614.208510456	stderr	/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.
+614.208531016	stderr	  src_key_padding_mask = F._canonical_mask(
+615.076211386	stdout	e01_screen baseline done: {
+615.076251336	stdout	  "role": "baseline",
+615.07625879	stdout	  "stage": "screen",
+615.076263926	stdout	  "bpb": 3.623691207950501,
+615.076268706	stdout	  "accuracy": 0.18735569488868647,
+615.076273535	stdout	  "blocks": 94418,
+615.076277896	stdout	  "bytes": 499996,
+615.0762821	stdout	  "params": 64316,
+615.076286211	stdout	  "steps_completed": 1000,
+615.076290366	stdout	  "stop_reason": "steps",
+615.076294746	stdout	  "best_step": 1000,
+615.076300531	stdout	  "wall_sec": 45.33112978935242,
+615.076319336	stdout	  "train_elapsed_sec": 18.515795707702637,
+615.076324103	stdout	  "full_eval_elapsed_sec": 0.8701033592224121,
+615.076328443	stdout	  "steps_per_sec": 54.00794088390144,
+615.076332619	stdout	  "per_spot_bpb": [
+615.076336775	stdout	    3.6180777848746795,
+615.076340776	stdout	    3.6276909181511745,
+615.076344875	stdout	    3.6169359175493803,
+615.076348875	stdout	    3.632076339319831
+615.076352953	stdout	  ],
+615.076357037	stdout	  "config_file": "/kaggle/working/results/e01_screen_baseline.config.json",
+615.076375943	stdout	  "metrics_file": "/kaggle/working/results/e01_screen_baseline.metrics.json",
+615.07637893	stdout	  "fullval_file": "/kaggle/working/results/e01_screen_baseline.fullval.json"
+615.076381381	stdout	}
+615.077560156	stdout	{
+615.077572758	stdout	  "prompt": "E01 causal next-token workspace (K=1)",
+615.077577361	stdout	  "stage": "screen",
+615.077581218	stdout	  "dataset": "enwik8",
+615.077585063	stdout	  "accelerator": "cuda",
+615.077588608	stdout	  "device": "cuda",
+615.077592009	stdout	  "device_name": "Tesla T4",
+615.077595434	stdout	  "environment": {
+615.077598742	stdout	    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+615.077602593	stdout	    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+615.077606034	stdout	    "torch": "2.11.0+cu130",
+615.077609478	stdout	    "torch_version_cuda": "13.0",
+615.077612865	stdout	    "cudnn": 92700,
+615.07761611	stdout	    "cuda_available": true,
+615.077619443	stdout	    "device_name": "Tesla T4",
+615.077622829	stdout	    "device_count": 2,
+615.077626179	stdout	    "device_capability": [
+615.077634933	stdout	      7,
+615.077642248	stdout	      5
+615.077644588	stdout	    ],
+615.077646763	stdout	    "float32_matmul_precision": "highest"
+615.077649096	stdout	  },
+615.077651576	stdout	  "seed": 0,
+615.077654074	stdout	  "steps_requested": 1000,
+615.077656249	stdout	  "batch_size": 32,
+615.077658464	stdout	  "baseline_eval_blocks": 94418,
+615.077660738	stdout	  "e01_target_positions": 377672,
+615.077663063	stdout	  "eval_batch_size": 256,
+615.077665268	stdout	  "pilot_train_bytes": 10000000,
+615.077667905	stdout	  "pilot_val_bytes": 500000,
+615.07767014	stdout	  "ubm_trained_on_bytes": 200000,
+615.077672332	stdout	  "ubm_vocab": 543,
+615.077674547	stdout	  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+615.077677032	stdout	  "encoded_train_tokens": 7704816,
+615.077679378	stdout	  "encoded_val_tokens": 377675,
+615.077681714	stdout	  "runs": {
+615.077683889	stdout	    "causal_n1": {
+615.077686102	stdout	      "role": "causal_n1",
+615.077693514	stdout	      "stage": "screen",
+615.07769599	stdout	      "bpb": 3.6622244580636054,
+615.077698228	stdout	      "unary_bpb": 3.6622244580636054,
+615.07770048	stdout	      "accuracy": 0.1720381706877926,
+615.077702935	stdout	      "settle_rate": 0.9833559278951047,
+615.077705232	stdout	      "mean_rounds": 3.2049847486708045,
+615.077707419	stdout	      "blocks": 377672,
+615.077709676	stdout	      "bytes": 499996,
+615.077711863	stdout	      "params": 40610,
+615.077714028	stdout	      "steps_completed": 1000,
+615.077716246	stdout	      "stop_reason": "steps",
+615.077718479	stdout	      "best_step": 1000,
+615.077720656	stdout	      "wall_sec": 102.48599791526794,
+615.077723248	stdout	      "train_elapsed_sec": 68.56464505195618,
+615.077725472	stdout	      "full_eval_elapsed_sec": 29.09559464454651,
+615.077727749	stdout	      "steps_per_sec": 14.584776151648285,
+615.077729991	stdout	      "causal_workspace": true,
+615.077732251	stdout	      "uniform_dots": false,
+615.077734639	stdout	      "joint_mode": "factorized",
+615.07773688	stdout	      "round_bpb": [
+615.077739024	stdout	        3.67203305944166,
+615.07774115	stdout	        3.6634980072993435,
+615.077743341	stdout	        3.662486669984982,
+615.077745467	stdout	        3.6622244580636054
+615.077747673	stdout	      ],
+615.077749791	stdout	      "round_unary_bpb": [
+615.077751958	stdout	        3.67203305944166,
+615.077754088	stdout	        3.6634980072993435,
+615.077756238	stdout	        3.662486669984982,
+615.077758366	stdout	        3.6622244580636054
+615.077760493	stdout	      ],
+615.077762631	stdout	      "final_round_minus_bpb": 0.0,
+615.07776563	stdout	      "uniform_expected_bpb": null,
+615.077767944	stdout	      "config_file": "/kaggle/working/results/e01_screen_causal_n1.config.json",
+615.07777029	stdout	      "metrics_file": "/kaggle/working/results/e01_screen_causal_n1.metrics.json",
+615.077772621	stdout	      "fullval_file": "/kaggle/working/results/e01_screen_causal_n1.fullval.json"
+615.077774963	stdout	    },
+615.077777082	stdout	    "causal_n4": {
+615.077779279	stdout	      "role": "causal_n4",
+615.077783596	stdout	      "stage": "screen",
+615.077785948	stdout	      "bpb": 3.723499813390604,
+615.077788174	stdout	      "unary_bpb": 3.723499813390604,
+615.077790419	stdout	      "accuracy": 0.16289266877078523,
+615.077792686	stdout	      "settle_rate": 0.43627804020419836,
+615.077794937	stdout	      "mean_rounds": 3.5691473024211486,
+615.077797176	stdout	      "blocks": 377672,
+615.077799824	stdout	      "bytes": 499996,
+615.077802104	stdout	      "params": 64300,
+615.077804353	stdout	      "steps_completed": 1000,
+615.077806564	stdout	      "stop_reason": "steps",
+615.077808803	stdout	      "best_step": 1000,
+615.077810999	stdout	      "wall_sec": 99.30242919921875,
+615.077813251	stdout	      "train_elapsed_sec": 72.60267543792725,
+615.077815509	stdout	      "full_eval_elapsed_sec": 30.03485608100891,
+615.077817769	stdout	      "steps_per_sec": 13.773597101872163,
+615.077819999	stdout	      "causal_workspace": true,
+615.077822188	stdout	      "uniform_dots": false,
+615.077824423	stdout	      "joint_mode": "factorized",
+615.077826682	stdout	      "round_bpb": [
+615.077828853	stdout	        3.765755246486666,
+615.077830974	stdout	        3.7418780918689563,
+615.077833113	stdout	        3.7317953762402185,
+615.077835271	stdout	        3.723499813390604
+615.077837413	stdout	      ],
+615.077839525	stdout	      "round_unary_bpb": [
+615.077841745	stdout	        3.765755246486666,
+615.077843892	stdout	        3.7418780918689563,
+615.077846032	stdout	        3.7317953762402185,
+615.077848174	stdout	        3.723499813390604
+615.077850328	stdout	      ],
+615.077852431	stdout	      "final_round_minus_bpb": 0.0,
+615.077854663	stdout	      "uniform_expected_bpb": null,
+615.077856885	stdout	      "config_file": "/kaggle/working/results/e01_screen_causal_n4.config.json",
+615.077859263	stdout	      "metrics_file": "/kaggle/working/results/e01_screen_causal_n4.metrics.json",
+615.077861574	stdout	      "fullval_file": "/kaggle/working/results/e01_screen_causal_n4.fullval.json"
+615.077863883	stdout	    },
+615.077866004	stdout	    "nodots_n1": {
+615.077868262	stdout	      "role": "nodots_n1",
+615.077872524	stdout	      "stage": "screen",
+615.077874844	stdout	      "bpb": 6.862072276721989,
+615.07787705	stdout	      "unary_bpb": 6.862072276721989,
+615.077879248	stdout	      "accuracy": 0.0,
+615.077881414	stdout	      "settle_rate": 0.0,
+615.077883601	stdout	      "mean_rounds": 4.0,
+615.077885774	stdout	      "blocks": 377672,
+615.077887942	stdout	      "bytes": 499996,
+615.077890112	stdout	      "params": 40610,
+615.077892266	stdout	      "steps_completed": 1000,
+615.077894456	stdout	      "stop_reason": "steps",
+615.077896688	stdout	      "best_step": 1000,
+615.077899103	stdout	      "wall_sec": 92.31211400032043,
+615.077901307	stdout	      "train_elapsed_sec": 65.37254405021667,
+615.077903797	stdout	      "full_eval_elapsed_sec": 28.68368649482727,
+615.077906078	stdout	      "steps_per_sec": 15.296941774697316,
+615.077908285	stdout	      "causal_workspace": true,
+615.077910519	stdout	      "uniform_dots": true,
+615.077912724	stdout	      "joint_mode": "factorized",
+615.077914946	stdout	      "round_bpb": [
+615.077917116	stdout	        6.862072276721989,
+615.077919293	stdout	        6.862072276721989,
+615.077921449	stdout	        6.862072276721989,
+615.077923588	stdout	        6.862072276721989
+615.077925738	stdout	      ],
+615.077927845	stdout	      "round_unary_bpb": [
+615.077930048	stdout	        6.862072276721989,
+615.077932182	stdout	        6.862072276721989,
+615.077934304	stdout	        6.862072276721989,
+615.07793937	stdout	        6.862072276721989
+615.077941575	stdout	      ],
+615.077943696	stdout	      "final_round_minus_bpb": 0.0,
+615.077946994	stdout	      "uniform_expected_bpb": 6.862210404560934,
+615.077949305	stdout	      "config_file": "/kaggle/working/results/e01_screen_nodots_n1.config.json",
+615.077951653	stdout	      "metrics_file": "/kaggle/working/results/e01_screen_nodots_n1.metrics.json",
+615.077953976	stdout	      "fullval_file": "/kaggle/working/results/e01_screen_nodots_n1.fullval.json"
+615.077956282	stdout	    },
+615.077958404	stdout	    "nodots_n4": {
+615.077960555	stdout	      "role": "nodots_n4",
+615.077964947	stdout	      "stage": "screen",
+615.077967247	stdout	      "bpb": 6.862072276721989,
+615.077969427	stdout	      "unary_bpb": 6.862072276721989,
+615.077971605	stdout	      "accuracy": 0.0,
+615.077973826	stdout	      "settle_rate": 2.6478002075875362e-06,
+615.077976114	stdout	      "mean_rounds": 3.9999973521997925,
+615.07797829	stdout	      "blocks": 377672,
+615.077980452	stdout	      "bytes": 499996,
+615.077982615	stdout	      "params": 64300,
+615.077984794	stdout	      "steps_completed": 1000,
+615.077986977	stdout	      "stop_reason": "steps",
+615.077989192	stdout	      "best_step": 1000,
+615.07799138	stdout	      "wall_sec": 97.58987379074097,
+615.077993623	stdout	      "train_elapsed_sec": 70.85664463043213,
+615.077996032	stdout	      "full_eval_elapsed_sec": 29.84534502029419,
+615.077998272	stdout	      "steps_per_sec": 14.113002460329758,
+615.078000484	stdout	      "causal_workspace": true,
+615.078002674	stdout	      "uniform_dots": true,
+615.078004889	stdout	      "joint_mode": "factorized",
+615.078007121	stdout	      "round_bpb": [
+615.078009288	stdout	        6.862072276721989,
+615.078011425	stdout	        6.862072276721989,
+615.078013555	stdout	        6.862072276721989,
+615.078015709	stdout	        6.862072276721989
+615.078017852	stdout	      ],
+615.078019945	stdout	      "round_unary_bpb": [
+615.078022147	stdout	        6.862072276721989,
+615.078024272	stdout	        6.862072276721989,
+615.078026394	stdout	        6.862072276721989,
+615.078028525	stdout	        6.862072276721989
+615.078030694	stdout	      ],
+615.078032797	stdout	      "final_round_minus_bpb": 0.0,
+615.078035008	stdout	      "uniform_expected_bpb": 6.862210404560934,
+615.078037273	stdout	      "config_file": "/kaggle/working/results/e01_screen_nodots_n4.config.json",
+615.078039604	stdout	      "metrics_file": "/kaggle/working/results/e01_screen_nodots_n4.metrics.json",
+615.07804228	stdout	      "fullval_file": "/kaggle/working/results/e01_screen_nodots_n4.fullval.json"
+615.07804466	stdout	    },
+615.078046815	stdout	    "baseline": {
+615.078049035	stdout	      "role": "baseline",
+615.078053327	stdout	      "stage": "screen",
+615.07805564	stdout	      "bpb": 3.623691207950501,
+615.078057842	stdout	      "accuracy": 0.18735569488868647,
+615.078060072	stdout	      "blocks": 94418,
+615.078062257	stdout	      "bytes": 499996,
+615.078064422	stdout	      "params": 64316,
+615.078066569	stdout	      "steps_completed": 1000,
+615.078068738	stdout	      "stop_reason": "steps",
+615.078070959	stdout	      "best_step": 1000,
+615.078073149	stdout	      "wall_sec": 45.33112978935242,
+615.078075357	stdout	      "train_elapsed_sec": 18.515795707702637,
+615.078077587	stdout	      "full_eval_elapsed_sec": 0.8701033592224121,
+615.078079837	stdout	      "steps_per_sec": 54.00794088390144,
+615.078082054	stdout	      "per_spot_bpb": [
+615.078084227	stdout	        3.6180777848746795,
+615.078086365	stdout	        3.6276909181511745,
+615.078088569	stdout	        3.6169359175493803,
+615.078090734	stdout	        3.632076339319831
+615.078093021	stdout	      ],
+615.078095143	stdout	      "config_file": "/kaggle/working/results/e01_screen_baseline.config.json",
+615.078097499	stdout	      "metrics_file": "/kaggle/working/results/e01_screen_baseline.metrics.json",
+615.078099845	stdout	      "fullval_file": "/kaggle/working/results/e01_screen_baseline.fullval.json"
+615.078102193	stdout	    }
+615.07810431	stdout	  },
+615.078106414	stdout	  "contrasts": {
+615.07810862	stdout	    "causal_n1_minus_nodots_n1": -3.1998478186583834,
+615.078110885	stdout	    "causal_n4_minus_nodots_n4": -3.1385724633313847,
+615.078113162	stdout	    "causal_n1_minus_baseline": 0.0385332501131046,
+615.078115407	stdout	    "causal_n4_minus_baseline": 0.09980860544010328,
+615.078117639	stdout	    "n4_minus_n1": 0.06127535532699868
+615.07811985	stdout	  },
+615.078121969	stdout	  "total_kernel_sec": 604.6402833461761
+615.078124207	stdout	}
+615.07812636	stdout	E01_SCREEN_DONE
+617.922368475	stderr	/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+617.922393267	stderr	  cells[i][c] = re.sub('\\\\\|', '|', cell)
+618.215709032	stderr	/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+618.215747149	stderr	  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+619.102193419	stderr	[NbConvertApp] Converting notebook __script__.ipynb to html
+620.204250255	stderr	[NbConvertApp] Writing 541939 bytes to __results__.html

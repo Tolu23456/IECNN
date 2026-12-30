@@ -1,0 +1,44 @@
+{
+  "model": {
+    "block_size": 1,
+    "prefix_window": 15,
+    "max_rounds": 4,
+    "writes_per_dot": 1,
+    "focus_dim": 0,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0,
+    "joint_mode": "factorized",
+    "prefix_recurrent": true,
+    "causal_workspace": true,
+    "uniform_dots": true,
+    "num_dots": 4,
+    "embed_dim": 17,
+    "hidden_dim": 33,
+    "prefix_scan_hidden": 17
+  },
+  "loss": {
+    "claim": 0.25,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train": {
+    "prefix_window": 15,
+    "block_size": 1,
+    "batch_size": 32,
+    "steps": 5000,
+    "lr": 0.003,
+    "warmup": 100,
+    "log_every": 500,
+    "eval_every": 5000,
+    "eval_blocks": 377672,
+    "eval_batch_size": 256,
+    "seed": 0
+  }
+}
