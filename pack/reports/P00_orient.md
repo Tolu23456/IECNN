@@ -1,0 +1,15 @@
+# Report: P00 Orient
+**In one sentence:** Verified the frozen G4 tree, created the `g4-stable` tag and `experiments/g4-open` branch, and confirmed local pure-Python mechanics pass.
+**Status:** DONE
+| Run | bpb | params | steps | seeds | wall s | record file |
+|---|---|---|---|---|---|---|
+| local unittest | n/a | n/a | n/a | n/a | 0.534 | command output (61 tests, 40 passed, 21 skipped) |
+| local smoke reference | n/a | n/a | n/a | n/a | n/a | scripts/smoke_reference.py |
+**Predicted vs got:** Expected 40 passed, 21 skipped; got 61 tests run with 40 passed and 21 skipped (21 skipped because torch is not installed locally). Smoke reference produced vocab 303, 8 prefix tokens, 4 rounds, commit statuses `[True, True, True, False]`.
+**What surprised me:** Tag `g4-stable` was absent both locally and on origin, although `summary.md` and the final cleanup commit said it was tagged; with owner approval I created `g4-stable` at `b7d4f02` (the cleanup commit). `pytest` is not installed locally, but the tests use `unittest`, so `python3 -m unittest discover -s tests -v` gave the expected result.
+**What I changed (commit):** Copied the build pack to `pack/`; created tag `g4-stable` at `b7d4f02`; created branch `experiments/g4-open` from it; added this report and updated `summary.md` and `.context/decisions.md`.
+**What I did not check:** Kaggle/GPU tests, training runs, and any architectural changes. Did not modify `main`.
+**Recommended next step:** Run `P01_ci.md` on `experiments/g4-open`.
+
+## Plain explanation of the current model (under 300 words)
+IECNN is a small language model built from independent tiny networks called dots. It sees a known prefix of the text and must predict the next block of `K` tokens together. Each dot reads the last `W` prefix tokens, uses an order-aware summary (folded prefix, last token, previous token, and an optional causal scan), and sees a shared workspace draft of the whole block, status values, position/round tags, and its own short-lived focus state. Each dot has private embeddings and small neural maps. For every unresolved spot it produces a belief over the UBM vocabulary, a bid saying how much it wants to write there, and a confidence. Coverage matching guarantees that every unresolved spot gets at least one write each round; with extra capacity, dots may also volunteer extra writes. Claims are merged by a settlement rule that combines support, conflict and inertia: agreeing confident claims raise support, disagreeing claims lower it, and an existing draft resists change. A spot freezes once it is stable for enough rounds, and every spot commits by the round limit. The default output is the product of per-spot beliefs; an optional chain readout adds causal dependencies between block spots without letting targets enter `forward`. Losses train the final block, per-dot claims, confidence calibration and bidding, with a write cost. All of this is frozen as strict G4 on `main`; the new `experiments/g4-open` branch may relax bans as long as dots and settlement still contribute.
