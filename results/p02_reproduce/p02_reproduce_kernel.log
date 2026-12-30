@@ -1,0 +1,149 @@
+/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+  tf.extractall(ROOT)
+torch 2.11.0+cu130 cuda True Tesla T4
+device: Tesla T4 torch 2.11.0+cu130 cuda 13.0
+raw enwik8: /kaggle/input/datasets/nightfury1103/enwik8/enwik8 100000000
+
++ /usr/bin/python3 scripts/prepare_enwik8.py --input /kaggle/input/datasets/nightfury1103/enwik8/enwik8 --out-dir /tmp/iecnn_work/p02_reproduce --ubm-train-bytes 200000 --max-compounds 32 --max-len 6 --min-occ 3 --mu 2.0
+training UBM on 200000 training bytes ...
+wrote splits + manifest to /tmp/iecnn_work/p02_reproduce
+[exit 0]
+
++ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/p02_reproduce/configs/ref_iecnn.json --ubm /tmp/iecnn_work/p02_reproduce/ubm.json --train /tmp/iecnn_work/p02_reproduce/train_slice.bin --val /tmp/iecnn_work/p02_reproduce/val_slice.bin --out /tmp/iecnn_work/p02_reproduce/runs/ref_iecnn.pt --device cuda --steps 5000 --batch-size 32 --seed 0
+step 1/5000 loss 8.1777 (block 6.3828 claim 6.3846 conf 0.2480 bid 0.1457 cost 12.00) 2.1164s/step 0.5steps/s device cuda params 62834
+step 500/5000 loss 4.4213 (block 3.2045 claim 4.0914 conf 0.0263 bid 0.1559 cost 15.75) 0.0696s/step 14.4steps/s device cuda params 62834
+eval step 500: bpb 3.7241 unary_bpb 4.4670 bits/token 5.0188 acc 0.066 settle 0.923 blocks 256 spot_nll [3.459, 3.53, 3.423, 3.502] unary_nll [4.042, 4.187, 4.159, 4.302]
+step 1000/5000 loss 4.2910 (block 3.1179 claim 3.9373 conf 0.0218 bid 0.1661 cost 15.12) 0.0676s/step 14.8steps/s device cuda params 62834
+eval step 1000: bpb 3.5356 unary_bpb 4.4012 bits/token 4.7647 acc 0.077 settle 0.980 blocks 256 spot_nll [3.325, 3.309, 3.283, 3.294] unary_nll [3.964, 4.11, 4.106, 4.266]
+step 1500/5000 loss 4.1781 (block 3.0175 claim 3.8775 conf 0.0232 bid 0.1735 cost 15.19) 0.0671s/step 14.9steps/s device cuda params 62834
+eval step 1500: bpb 3.4228 unary_bpb 4.3255 bits/token 4.6127 acc 0.090 settle 1.000 blocks 256 spot_nll [3.204, 3.2, 3.205, 3.181] unary_nll [3.849, 4.047, 4.053, 4.213]
+step 2000/5000 loss 4.6154 (block 3.4238 claim 4.0646 conf 0.0307 bid 0.1654 cost 13.62) 0.0664s/step 15.1steps/s device cuda params 62834
+eval step 2000: bpb 3.3789 unary_bpb 4.3164 bits/token 4.5536 acc 0.101 settle 0.998 blocks 256 spot_nll [3.139, 3.162, 3.131, 3.193] unary_nll [3.765, 4.017, 4.076, 4.271]
+step 2500/5000 loss 4.5371 (block 3.3150 claim 4.1437 conf 0.0224 bid 0.1474 cost 15.22) 0.0658s/step 15.2steps/s device cuda params 62834
+eval step 2500: bpb 3.3227 unary_bpb 4.2800 bits/token 4.4778 acc 0.095 settle 0.963 blocks 256 spot_nll [3.081, 3.108, 3.101, 3.125] unary_nll [3.732, 3.991, 4.03, 4.239]
+step 3000/5000 loss 3.9729 (block 2.8219 claim 3.8769 conf 0.0216 bid 0.1730 cost 14.28) 0.0654s/step 15.3steps/s device cuda params 62834
+eval step 3000: bpb 3.3439 unary_bpb 4.3063 bits/token 4.5064 acc 0.083 settle 0.990 blocks 256 spot_nll [3.123, 3.198, 3.046, 3.127] unary_nll [3.774, 4.025, 4.05, 4.24]
+step 3500/5000 loss 4.0875 (block 2.9766 claim 3.7371 conf 0.0286 bid 0.1983 cost 13.12) 0.0651s/step 15.4steps/s device cuda params 62834
+eval step 3500: bpb 3.2901 unary_bpb 4.2893 bits/token 4.4339 acc 0.074 settle 1.000 blocks 256 spot_nll [3.132, 3.12, 2.992, 3.049] unary_nll [3.748, 3.994, 4.051, 4.233]
+step 4000/5000 loss 3.8351 (block 2.7193 claim 3.6778 conf 0.0282 bid 0.2003 cost 15.06) 0.0649s/step 15.4steps/s device cuda params 62834
+eval step 4000: bpb 3.2552 unary_bpb 4.2703 bits/token 4.3869 acc 0.097 settle 0.974 blocks 256 spot_nll [3.034, 3.076, 3.005, 3.048] unary_nll [3.671, 3.969, 4.067, 4.248]
+step 4500/5000 loss 3.8869 (block 2.7667 claim 3.7424 conf 0.0152 bid 0.1827 cost 14.50) 0.0648s/step 15.4steps/s device cuda params 62834
+eval step 4500: bpb 3.2424 unary_bpb 4.2385 bits/token 4.3696 acc 0.104 settle 0.998 blocks 256 spot_nll [3.018, 3.11, 2.956, 3.032] unary_nll [3.655, 3.95, 4.008, 4.225]
+step 5000/5000 loss 4.0451 (block 2.9187 claim 3.7691 conf 0.0257 bid 0.1874 cost 14.16) 0.0648s/step 15.4steps/s device cuda params 62834
+eval step 5000: bpb 3.2123 unary_bpb 4.2285 bits/token 4.3291 acc 0.106 settle 1.000 blocks 256 spot_nll [3.057, 3.081, 2.917, 2.949] unary_nll [3.621, 3.973, 4.024, 4.182]
+saved /tmp/iecnn_work/p02_reproduce/runs/ref_iecnn.pt, /tmp/iecnn_work/p02_reproduce/runs/ref_iecnn.best.pt, /tmp/iecnn_work/p02_reproduce/runs/ref_iecnn.metrics.json (best bpb 3.2123)
+[exit 0]
+
++ /usr/bin/python3 scripts/train_baseline.py --config /tmp/iecnn_work/p02_reproduce/configs/ref_baseline.json --ubm /tmp/iecnn_work/p02_reproduce/ubm.json --train /tmp/iecnn_work/p02_reproduce/train_slice.bin --val /tmp/iecnn_work/p02_reproduce/val_slice.bin --out /tmp/iecnn_work/p02_reproduce/runs/ref_baseline.pt --device cuda --steps 5000 --batch-size 32 --seed 0
+/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.
+  src_key_padding_mask = F._canonical_mask(
+step 1/5000 loss 25.1865 0.7098s/step 1.4steps/s device cuda params 64316
+step 500/5000 loss 3.5007 0.0085s/step 118.2steps/s device cuda params 64316
+eval step 500: bpb 3.9597 bits/token 5.3363 acc 0.123 blocks 256 spot_nll [3.697, 3.76, 3.659, 3.68]
+step 1000/5000 loss 3.0596 0.0079s/step 126.1steps/s device cuda params 64316
+eval step 1000: bpb 3.6183 bits/token 4.8762 acc 0.149 blocks 256 spot_nll [3.468, 3.335, 3.397, 3.321]
+step 1500/5000 loss 3.1864 0.0077s/step 130.7steps/s device cuda params 64316
+eval step 1500: bpb 3.3875 bits/token 4.5652 acc 0.199 blocks 256 spot_nll [3.187, 3.173, 3.118, 3.179]
+step 2000/5000 loss 3.3187 0.0075s/step 133.5steps/s device cuda params 64316
+eval step 2000: bpb 3.2691 bits/token 4.4057 acc 0.207 blocks 256 spot_nll [3.024, 3.095, 3.016, 3.08]
+step 2500/5000 loss 3.0641 0.0074s/step 134.5steps/s device cuda params 64316
+eval step 2500: bpb 3.1899 bits/token 4.2989 acc 0.213 blocks 256 spot_nll [2.921, 3.02, 2.966, 3.013]
+step 3000/5000 loss 2.6360 0.0074s/step 135.8steps/s device cuda params 64316
+eval step 3000: bpb 3.1121 bits/token 4.1940 acc 0.207 blocks 256 spot_nll [2.884, 3.017, 2.817, 2.911]
+step 3500/5000 loss 2.8121 0.0073s/step 136.2steps/s device cuda params 64316
+eval step 3500: bpb 3.0833 bits/token 4.1552 acc 0.238 blocks 256 spot_nll [2.864, 2.945, 2.776, 2.936]
+step 4000/5000 loss 2.5254 0.0073s/step 136.6steps/s device cuda params 64316
+eval step 4000: bpb 3.0091 bits/token 4.0553 acc 0.239 blocks 256 spot_nll [2.81, 2.884, 2.726, 2.824]
+step 4500/5000 loss 2.4287 0.0073s/step 137.1steps/s device cuda params 64316
+eval step 4500: bpb 2.9733 bits/token 4.0070 acc 0.263 blocks 256 spot_nll [2.775, 2.809, 2.72, 2.806]
+step 5000/5000 loss 2.7803 0.0073s/step 137.2steps/s device cuda params 64316
+eval step 5000: bpb 2.9718 bits/token 4.0049 acc 0.261 blocks 256 spot_nll [2.712, 2.875, 2.72, 2.797]
+saved /tmp/iecnn_work/p02_reproduce/runs/ref_baseline.pt, /tmp/iecnn_work/p02_reproduce/runs/ref_baseline.best.pt, /tmp/iecnn_work/p02_reproduce/runs/ref_baseline.metrics.json (best bpb 2.9718)
+[exit 0]
+{
+  "prompt": "P02 reproduce the two anchors",
+  "dataset": "enwik8",
+  "accelerator": "cuda",
+  "device": "cuda",
+  "device_name": "Tesla T4",
+  "environment": {
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "torch_version_cuda": "13.0",
+    "cudnn": 92700,
+    "cuda_available": true,
+    "device_name": "Tesla T4",
+    "device_count": 2,
+    "device_capability": [
+      7,
+      5
+    ],
+    "float32_matmul_precision": "highest"
+  },
+  "seed": 0,
+  "steps_requested": 5000,
+  "batch_size": 32,
+  "eval_blocks": 256,
+  "pilot_train_bytes": 10000000,
+  "pilot_val_bytes": 500000,
+  "ubm_trained_on_bytes": 200000,
+  "ubm_vocab": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "iecnn": {
+    "bpb": 3.212334137916544,
+    "params": 62834,
+    "wall_sec": 363.39039492607117,
+    "train_elapsed_sec": 324.07725167274475,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "per_spot_bpb": [
+      3.2346633535400855,
+      3.232426305717351,
+      3.113479302868164,
+      3.2704083054048083
+    ],
+    "per_spot_unary_bpb": [
+      3.8316889068647355,
+      4.168828687654763,
+      4.295316403314148,
+      4.638079857544231
+    ],
+    "accuracy": 0.1064453125,
+    "settle_rate": 1.0,
+    "check": {
+      "bpb_within_0.03_of_3.2123": true,
+      "params_62834": true,
+      "steps_5000": true
+    }
+  },
+  "baseline": {
+    "bpb": 2.9717785325976886,
+    "params": 64316,
+    "wall_sec": 64.87006306648254,
+    "train_elapsed_sec": 36.47923994064331,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "per_spot_bpb": [
+      2.8698573104806364,
+      3.0167047769305295,
+      2.903373685259926,
+      3.1021841602951685
+    ],
+    "accuracy": 0.2607421875,
+    "check": {
+      "bpb_within_0.03_of_2.9718": true,
+      "params_64316": true,
+      "steps_5000": true
+    }
+  },
+  "total_kernel_sec": 457.938925743103,
+  "passed": true
+}
+P02_REPRODUCE_DONE
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 474138 bytes to __results__.html

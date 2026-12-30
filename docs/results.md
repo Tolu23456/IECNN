@@ -6,7 +6,7 @@ All numbers below come from recorded Kaggle runs of this repository's code. The 
 
 - **Local pure Python (cleaned stable G4):** `python3 -m pytest -q` → 40 passed, 21 skipped (the 21 skips are `tests/test_torch_model.py` on the local host, which has no PyTorch). `python3 -m py_compile src/iecnn/*.py scripts/*.py tests/*.py` clean. Smoke reference (`PYTHONPATH=src python3 scripts/smoke_reference.py`) passes.
 - **Kaggle CPU, torch preinstalled, cleaned frozen stable G4** (`voidmaster000/iecnn-v0-foundation-cpu29`, 2026-12-23, torch 2.11.0+cpu): `pytest -q` → **61 passed, 3 warnings** (all pure-Python tests plus torch forward/backward, retained chain/prefix recurrence and scan, focus allocation, coverage masks, ablations, STE cost gradient, shared-dot parameter count, tiny-batch overfit, baseline causality/padding finiteness, IECNN/baseline generation, and a train time-cap + prompt-samples smoke test). The smoke reference script and 30-step copy stage-1 gate also ran successfully (`STAGE1_DONE`); log and stage-1 records are under `results/foundation_cpu29/`. Earlier kernel `voidmaster000/iecnn-v0-foundation-cpu` (2026-12-22) reported 49 passed, 2 warnings on the initial tree.
-- **Recorded run records:** `results/synthetic_gates/`, `results/enwik8_pilot/`, `results/enwik8_long/`, `results/foundation_cpu29/`.
+- **Recorded run records:** `results/synthetic_gates/`, `results/enwik8_pilot/`, `results/enwik8_long/`, `results/foundation_cpu29/`, `results/p02_reproduce/`.
 
 ## 2. Synthetic gates (G3)
 
@@ -295,3 +295,14 @@ Kernel `voidmaster000/iecnn-v0-gpu-diag-arch7` completed (T4, 5,000 steps, batch
 | `w_step_pair8x8_H47` | 3.2630 | 63,916 | 4500 | 4.2337 | 0.092 | 0.968 |
 
 Observations: no arch7 variant beat the arch6 best 3.2123; the best arch7 result (3.2157) is within noise and slightly worse. Prefix lags, context features, pair features, wider/narrower recurrences, and capacity shifts all clustered at 3.22-3.26. The strict-constraint chain/IECNN architecture appears saturated around ~3.2 bpb at 5k steps, still ~0.24 bpb above the matched baseline 2.9718. Stable G4 was subsequently frozen as pure documented IECNN; unconstrained diagnostics live only on separate experiment branches and are not strict-G4 evidence.
+
+## 14. G4-open P02 anchor reproduction (T4, 5,000 steps)
+
+Kernel `voidmaster000/iecnn-g4open-p02-reproduce` (version 2, T4, 2026-12-30, Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700; total kernel 457.94 s) reproduced both frozen G4-open anchors; records are in `results/p02_reproduce/`. Protocol: mounted `nightfury1103/enwik8`, 200 KB train-only UBM (vocab 543, fingerprint `20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229`), 10 MB train / 500 KB val slices, test never read, batch 32, 5,000 steps, seed 0, lr 0.003, warmup 100, 256 eval blocks. Configs: `configs/g4open/ref_iecnn.json` (`z_base_prefix_step`) and `configs/g4open/ref_baseline.json` (`d=38,h=2,L=2,ff=200`).
+
+| Model | bpb | Params | Steps | Wall (s) | Per-spot bpb |
+|---|---:|---:|---:|---:|---|
+| `z_base_prefix_step` | **3.2123** | 62,834 | 5000 | 363.4 | [3.2347, 3.2324, 3.1135, 3.2704] |
+| Matched baseline | **2.9718** | 64,316 | 5000 | 64.9 | [2.8699, 3.0167, 2.9034, 3.1022] |
+
+Both anchors are within the 0.03-bpb tolerance with exact parameter counts (`passed: true` in `p02_reproduce_summary.json`); both runs completed 5000 steps with `stop_reason="steps"`. IECNN train elapsed 324.08 s; baseline train elapsed 36.48 s. Per-spot IECNN unary bpb was [3.8317, 4.1688, 4.2953, 4.6381].

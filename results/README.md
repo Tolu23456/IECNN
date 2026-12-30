@@ -22,6 +22,31 @@ small JSON records from `/kaggle/working/results`; checkpoints stay on Kaggle.
   removed from stable G4; the documented current surface is `docs/protocol.md`
   §6 and `AGENTS.md`.
 
+## P02 anchor reproduction (G4-open, T4)
+
+- Kernel `voidmaster000/iecnn-g4open-p02-reproduce` (version 2, T4,
+  2026-12-30, Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700;
+  total kernel **457.94 s**).
+- Records: `results/p02_reproduce/` (`p02_reproduce_summary.json`,
+  `p02_reproduce_manifest.json`, `p02_reproduce_ubm.json`,
+  `p02_iecnn.metrics.json`, `p02_baseline.metrics.json`,
+  `p02_reproduce_kernel.log`).
+- Protocol: mounted `nightfury1103/enwik8`; 200 KB train-only UBM (vocab 543,
+  fingerprint `20486802…`, exact hash in manifest); 10 MB train / 500 KB val
+  slices; test never read; batch 32, 5,000 steps, seed 0, lr 0.003, warmup
+  100, 256 eval blocks. Configs: `configs/g4open/ref_iecnn.json` and
+  `configs/g4open/ref_baseline.json`.
+
+| Run | bpb | params | steps | wall s | per-spot bpb |
+|---|---:|---:|---:|---:|---|
+| IECNN `z_base_prefix_step` | 3.2123 | 62,834 | 5000 | 363.4 | [3.2347, 3.2324, 3.1135, 3.2704] |
+| Matched baseline (`d=38,h=2,L=2,ff=200`) | 2.9718 | 64,316 | 5000 | 64.9 | [2.8699, 3.0167, 2.9034, 3.1022] |
+
+Both anchors reproduced within the 0.03-bpb tolerance with exact parameter
+counts and `stop_reason="steps"`; all checks in `p02_reproduce_summary.json`
+are true (`passed: true`). IECNN train elapsed 324.08 s; baseline train
+elapsed 36.48 s.
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,
