@@ -293,6 +293,125 @@ class TestTorchModel(unittest.TestCase):
                 joint_mode="chain", chain_hidden=4, chain_recurrent=False,
             ).validate()
 
+    def test_chain_unary_source_ablations(self) -> None:
+        from iecnn.torch_model import IECNN, IECNNConfig
+        from iecnn.losses import LossWeights, block_logprob, iecnn_loss
+        base = dict(
+            vocab_size=11, num_dots=2, block_size=3, prefix_window=5,
+            max_rounds=2, writes_per_dot=2, embed_dim=4, hidden_dim=8,
+            joint_mode="chain", chain_lags=1, chain_recurrent=True,
+            chain_hidden=5, chain_prefix_step=True, seed=7,
+        )
+        prefix = torch.tensor([[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]])
+        mask = torch.tensor(
+            [[0, 1, 1, 1, 1], [1, 1, 1, 1, 1]], dtype=torch.float
+        )
+        targets = torch.tensor([[10, 1, 2], [3, 4, 5]])
+        dots = IECNN(IECNNConfig(**base))
+        out_dots = dots(prefix, mask)
+        self.assertTrue(torch.allclose(
+            out_dots["joint"]["unary_logp"],
+            torch.log(out_dots["final_beliefs"].clamp_min(1e-12)),
+            atol=1e-6,
+        ))
+        uniform = IECNN(IECNNConfig(**base, unary_source="uniform"))
+        self.assertEqual(
+            sum(p.numel() for p in uniform.parameters()),
+            sum(p.numel() for p in dots.parameters()),
+        )
+        out_u = uniform(prefix, mask)
+        self.assertTrue(torch.allclose(
+            out_u["joint"]["unary_logp"],
+            torch.full_like(out_u["joint"]["unary_logp"], -torch.tensor(11.0).log()),
+            atol=1e-6,
+        ))
+        loss_u, _ = iecnn_loss(out_u, targets, LossWeights())
+        loss_u.backward()
+        self.assertGreater(float(uniform.pair_maps.grad.abs().sum()), 0.0)
+        self.assertGreater(float(uniform.chain_A.grad.abs().sum()), 0.0)
+        self.assertTrue(torch.isfinite(block_logprob(out_u, targets)).all())
+
+        frozen = IECNN(IECNNConfig(**base, unary_source="unigram"))
+        self.assertIn("unigram_logp", dict(frozen.named_buffers()))
+        custom = torch.log_softmax(torch.linspace(0.0, 1.0, 11), dim=-1)
+        frozen.set_frozen_unigram_logp(custom)
+        out_f = frozen(prefix, mask)
+        expected = custom.view(1, 1, 11).expand(2, 3, 11)
+        self.assertTrue(torch.allclose(out_f["joint"]["unary_logp"], expected))
+        loss_f, _ = iecnn_loss(out_f, targets, LossWeights())
+        loss_f.backward()
+        self.assertGreater(float(frozen.pair_maps.grad.abs().sum()), 0.0)
+        self.assertFalse(frozen.unigram_logp.requires_grad)
+        self.assertIn("unigram_logp", frozen.state_dict())
+        clone = IECNN(IECNNConfig(**base, unary_source="unigram"))
+        clone.load_state_dict(frozen.state_dict())
+        self.assertTrue(torch.equal(clone.unigram_logp, frozen.unigram_logp))
+        with self.assertRaises(ValueError):
+            dots.set_frozen_unigram_logp(custom)
+        with self.assertRaises(ValueError):
+            frozen.set_frozen_unigram_logp(torch.zeros(5))
+        with self.assertRaises(ValueError):
+            IECNNConfig(**base, unary_source="other").validate()
+        with self.assertRaises(ValueError):
+            IECNNConfig(
+                vocab_size=11, num_dots=2, block_size=3, prefix_window=5,
+                max_rounds=2, writes_per_dot=2, embed_dim=4, hidden_dim=8,
+                joint_mode="factorized", unary_source="uniform",
+            ).validate()
+
+    def test_round_belief_recording_and_evaluate_round_bpb(self) -> None:
+        from iecnn.torch_model import IECNN, IECNNConfig
+        from iecnn.train import evaluate, frozen_unigram_logp
+        from iecnn.ubm import UBM
+        cfg = IECNNConfig(
+            vocab_size=259, num_dots=2, block_size=2, prefix_window=4,
+            max_rounds=3, writes_per_dot=1, embed_dim=4, hidden_dim=6,
+            joint_mode="chain", chain_lags=1, chain_recurrent=True,
+            chain_hidden=4, prefix_recurrent=True, prefix_scan_hidden=3,
+            chain_prefix_step=True, seed=3,
+        )
+        model = IECNN(cfg)
+        prefix = torch.tensor([[0, 1, 2, 3]])
+        mask = torch.tensor([[0, 1, 1, 1]], dtype=torch.float)
+        with torch.no_grad():
+            plain = model(prefix, mask)
+            self.assertNotIn("p_post", plain["histories"][0])
+            out = model(prefix, mask, record_round_beliefs=True)
+        self.assertEqual(len(out["histories"]), 3)
+        for history in out["histories"]:
+            p_r = history["p_post"]
+            self.assertEqual(tuple(p_r.shape), (1, 2, 259))
+            self.assertTrue(torch.allclose(
+                p_r.sum(-1), torch.ones(1, 2), atol=1e-5
+            ))
+            self.assertFalse(p_r.requires_grad)
+        self.assertTrue(torch.allclose(
+            out["histories"][-1]["p_post"], out["final_beliefs"], atol=1e-6
+        ))
+        raw = b"abcabcabcabcabcabcabcabcabcabcabc"
+        ubm = UBM.train(raw[:20], max_compounds=0)
+        self.assertEqual(ubm.vocab_size, 259)
+        tokens = ubm.encode(raw)
+        metrics = evaluate(
+            model, tokens, ubm, cfg, batch_size=4, max_blocks=None,
+            device="cpu", record_round_bpb=True,
+        )
+        self.assertEqual(metrics["rounds_recorded"], 3)
+        self.assertEqual(len(metrics["round_bpb"]), 3)
+        self.assertEqual(len(metrics["round_unary_bpb"]), 3)
+        self.assertEqual(len(metrics["round_per_spot_bpb"]), 3)
+        self.assertAlmostEqual(metrics["round_bpb"][-1], metrics["bpb"], places=5)
+        self.assertTrue(all(
+            abs(a - b) < 1e-5
+            for a, b in zip(metrics["round_per_spot_bpb"][-1],
+                            metrics["per_spot_bpb"])
+        ))
+        logp = frozen_unigram_logp(torch.tensor([0, 0, 1, 2]), 3, smoothing=1.0)
+        expected = torch.log(torch.tensor([3.0, 2.0, 2.0], dtype=torch.float64) / 7.0)
+        self.assertTrue(torch.allclose(logp, expected))
+        with self.assertRaises(ValueError):
+            frozen_unigram_logp(torch.tensor([0, 3]), 3)
+
     def test_chain_prefix_step_matches_manual_and_decode(self) -> None:
         from iecnn.torch_model import IECNN, IECNNConfig
         from iecnn.losses import (
@@ -722,6 +841,66 @@ class TestTorchModel(unittest.TestCase):
         self.assertEqual(len(sampled), 3)
         stopped = model.generate(prompt, 4, eos_ids=(ids[0],), temperature=0.0)
         self.assertEqual(stopped, [ids[0]])
+
+    def test_train_frozen_unigram_unary_record_and_checkpoint(self) -> None:
+        import argparse
+        import json
+        import tempfile
+        from iecnn.train import train
+        from iecnn.ubm import UBM
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            raw = b"hello world this is a tiny language test " * 20
+            ubm = UBM.train(raw[:160], max_compounds=0)
+            ubm_path = td / "ubm.json"
+            ubm.save(ubm_path)
+            train_b = td / "train.bin"
+            val_b = td / "val.bin"
+            train_b.write_bytes(raw)
+            val_b.write_bytes(raw[:400])
+            cfg = {
+                "model": {
+                    "num_dots": 2, "block_size": 2, "prefix_window": 4,
+                    "max_rounds": 2, "writes_per_dot": 1,
+                    "embed_dim": 4, "hidden_dim": 4,
+                    "support_threshold": 0.5, "conflict_threshold": 0.5,
+                    "change_threshold": 0.2, "stable_rounds": 2,
+                    "joint_mode": "chain", "chain_lags": 1,
+                    "chain_recurrent": True, "chain_hidden": 4,
+                    "unary_source": "unigram",
+                },
+                "loss": {},
+                "train": {
+                    "batch_size": 2, "steps": 2, "lr": 0.01, "warmup": 1,
+                    "log_every": 2, "eval_every": 2, "eval_blocks": 2,
+                    "eval_batch_size": 2,
+                },
+            }
+            cfg_path = td / "cfg.json"
+            cfg_path.write_text(json.dumps(cfg), encoding="utf-8")
+            out = td / "run.pt"
+            args = argparse.Namespace(
+                config=str(cfg_path), ubm=str(ubm_path),
+                train=str(train_b), val=str(val_b), out=str(out),
+                steps=None, batch_size=None, lr=None, seed=0, device="cpu",
+                max_train_bytes=None, max_seconds=None, prompt=None,
+                max_new_tokens=None, temperatures=None,
+            )
+            train(args)
+            rec = json.loads((td / "run.metrics.json").read_text(encoding="utf-8"))
+            self.assertEqual(rec["train_config"]["steps_completed"], 2)
+            self.assertEqual(rec["train_config"]["eval_batch_size"], 2)
+            self.assertEqual(rec["frozen_unigram"]["smoothing"], "add-one")
+            self.assertEqual(rec["frozen_unigram"]["vocab_size"], ubm.vocab_size)
+            ckpt = torch.load(out.with_suffix(".best.pt"), map_location="cpu",
+                              weights_only=False)
+            self.assertIn("unigram_logp", ckpt["state_dict"])
+            logp = ckpt["state_dict"]["unigram_logp"]
+            self.assertEqual(tuple(logp.shape), (ubm.vocab_size,))
+            self.assertTrue(torch.isfinite(logp).all())
+            self.assertFalse(torch.allclose(
+                logp, torch.full_like(logp, -torch.tensor(ubm.vocab_size, dtype=torch.float32).log())
+            ))
 
     def test_train_time_cap_and_prompt_samples(self) -> None:
         import argparse

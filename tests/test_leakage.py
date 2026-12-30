@@ -165,6 +165,33 @@ class TestTargetLeakage(unittest.TestCase):
         )
         self._assert_no_leak(model, prefix, mask)
 
+    def test_chain_unary_ablations_no_target_leakage(self) -> None:
+        from iecnn.torch_model import IECNN
+
+        prefix = torch.tensor([[0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 1]])
+        mask = torch.tensor(
+            [[0, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1]], dtype=torch.float32
+        )
+        for index, source in enumerate(("uniform", "unigram")):
+            torch.manual_seed(2 + index)
+            model = IECNN(self._cfg(
+                joint_mode="chain",
+                chain_lags=2,
+                chain_recurrent=True,
+                chain_hidden=5,
+                chain_prefix_step=True,
+                prefix_recurrent=True,
+                prefix_scan_hidden=4,
+                unary_source=source,
+            ))
+            if source == "unigram":
+                model.set_frozen_unigram_logp(
+                    torch.log_softmax(torch.linspace(0.0, 1.0, 11), dim=-1)
+                )
+            with torch.no_grad():
+                model.pair_maps.normal_(0.0, 0.2)
+            self._assert_no_leak(model, prefix, mask)
+
 
 if __name__ == "__main__":
     unittest.main()

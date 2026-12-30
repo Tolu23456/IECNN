@@ -101,6 +101,24 @@ def make_batch_tensor(
     return prefix, mask, targets
 
 
+def frozen_unigram_logp(
+    tokens: torch.Tensor, vocab_size: int, smoothing: float = 1.0
+) -> torch.Tensor:
+    """Add-smoothing token unigram log-probabilities from training tokens only."""
+    if vocab_size < 1:
+        raise ValueError("vocab_size must be >= 1")
+    if smoothing <= 0.0:
+        raise ValueError("smoothing must be > 0")
+    ids = tokens.to(dtype=torch.long).reshape(-1)
+    counts = torch.bincount(ids, minlength=vocab_size).to(torch.float64)
+    if counts.numel() != vocab_size:
+        raise ValueError("token id outside the vocabulary")
+    probs = (counts + float(smoothing)) / (
+        counts.sum() + float(smoothing) * vocab_size
+    )
+    return torch.log(probs)
+
+
 @torch.no_grad()
 def evaluate(
     model: IECNN,
@@ -111,6 +129,7 @@ def evaluate(
     batch_size: int = 8,
     max_blocks: int | None = None,
     device: torch.device | str = "cpu",
+    record_round_bpb: bool = False,
 ) -> dict[str, float]:
     model.eval()
     device = ensure_device(device)
@@ -140,6 +159,16 @@ def evaluate(
     belief_entropy_sum = torch.zeros((), device=device)
     belief_maxprob_sum = torch.zeros((), device=device)
     belief_entropy_spot = torch.zeros(cfg.block_size, device=device)
+    round_nll: list[torch.Tensor] = []
+    round_unary_nll: list[torch.Tensor] = []
+    round_spot_nll: list[torch.Tensor] = []
+    round_spot_unary_nll: list[torch.Tensor] = []
+    if record_round_bpb:
+        for _ in range(cfg.max_rounds):
+            round_nll.append(torch.zeros((), device=device))
+            round_unary_nll.append(torch.zeros((), device=device))
+            round_spot_nll.append(torch.zeros(cfg.block_size, device=device))
+            round_spot_unary_nll.append(torch.zeros(cfg.block_size, device=device))
     N = cfg.num_dots
     claim_counts = torch.zeros(N, device=device)
     claim_correct = torch.zeros(N, device=device)
@@ -150,7 +179,10 @@ def evaluate(
         prefix, mask, targets_dev = make_batch_tensor(
             tokens, batch_starts, cfg.prefix_window, cfg.block_size
         )
-        out = model(prefix, mask)
+        if record_round_bpb:
+            out = model(prefix, mask, record_round_beliefs=True)
+        else:
+            out = model(prefix, mask)
         final_beliefs = out["final_beliefs"]
         spot_logp = block_spot_logprob(out, targets_dev)  # [B,K]
         unary_logp_true = torch.log(
@@ -190,6 +222,25 @@ def evaluate(
             claim_counts += write.sum(dim=(0, 2))
             claim_correct += (write * correct).sum(dim=(0, 2))
             claim_calib += (write * (conf - quality) ** 2).sum(dim=(0, 2))
+        if record_round_bpb:
+            for r, h in enumerate(out["histories"]):
+                p_r = h["p_post"]  # [B,K,V] workspace beliefs after round r+1
+                unary_true_r = torch.log(
+                    p_r.gather(-1, targets_dev.unsqueeze(-1))
+                    .squeeze(-1).clamp_min(1e-12)
+                )
+                joint = out.get("joint")
+                if joint is not None:
+                    joint_r = dict(joint)
+                    joint_r["unary_logp"] = torch.log(p_r.clamp_min(1e-12))
+                else:
+                    joint_r = None
+                out_r = {"final_beliefs": p_r, "joint": joint_r}
+                spot_logp_r = block_spot_logprob(out_r, targets_dev)
+                round_nll[r] += (-spot_logp_r).sum()
+                round_unary_nll[r] += (-unary_true_r).sum()
+                round_spot_nll[r] += (-spot_logp_r).sum(dim=0)
+                round_spot_unary_nll[r] += (-unary_true_r).sum(dim=0)
         total_bytes += byte_lengths[targets_dev].sum()
         if is_xla(device):
             # Execute each eval batch before extending the XLA graph further.
@@ -216,7 +267,7 @@ def evaluate(
     belief_entropy_spot_f = (
         belief_entropy_spot.to(torch.float64).cpu() / max(1, spot_count)
     ).tolist()
-    return {
+    result = {
         "bpb": bpb,
         "unary_bpb": unary_nll_f / LOG2 / max(1, bytes_f),
         "bits_per_token": nll_f / LOG2 / max(1, total_tokens),
@@ -238,6 +289,31 @@ def evaluate(
         "blocks": n_starts,
         "bytes": bytes_f,
     }
+    if record_round_bpb:
+        result["rounds_recorded"] = cfg.max_rounds
+        result["round_bpb"] = [
+            float(round_nll[r]) / LOG2 / max(1, bytes_f)
+            for r in range(cfg.max_rounds)
+        ]
+        result["round_unary_bpb"] = [
+            float(round_unary_nll[r]) / LOG2 / max(1, bytes_f)
+            for r in range(cfg.max_rounds)
+        ]
+        result["round_per_spot_bpb"] = [
+            (
+                round_spot_nll[r].to(torch.float64).cpu()
+                / LOG2 / spot_bytes_f
+            ).tolist()
+            for r in range(cfg.max_rounds)
+        ]
+        result["round_per_spot_unary_bpb"] = [
+            (
+                round_spot_unary_nll[r].to(torch.float64).cpu()
+                / LOG2 / spot_bytes_f
+            ).tolist()
+            for r in range(cfg.max_rounds)
+        ]
+    return result
 
 
 def _model_config_from_dict(raw: dict[str, Any], vocab_size: int) -> IECNNConfig:
@@ -265,6 +341,7 @@ def train(args: argparse.Namespace) -> None:
     log_every = int(tr.get("log_every", max(1, steps // 10)))
     eval_every = int(tr.get("eval_every", max(1, steps // 2)))
     eval_blocks = int(tr.get("eval_blocks", 64))
+    eval_batch_size = int(tr.get("eval_batch_size", batch_size))
     seed = args.seed if args.seed is not None else int(tr.get("seed", 0))
     max_seconds = (
         args.max_seconds if args.max_seconds is not None
@@ -285,6 +362,16 @@ def train(args: argparse.Namespace) -> None:
     n_train_tokens = int(train_tokens_t.numel())
     max_start = n_train_tokens - cfg.block_size + 1
     model = IECNN(cfg).to(device)
+    frozen_unigram_meta: dict[str, Any] | None = None
+    if cfg.unary_source == "unigram":
+        unigram_logp = frozen_unigram_logp(train_tokens_t, ubm.vocab_size)
+        model.set_frozen_unigram_logp(unigram_logp)
+        frozen_unigram_meta = {
+            "source": "training slice token counts only",
+            "smoothing": "add-one",
+            "train_tokens": int(train_tokens_t.numel()),
+            "vocab_size": int(ubm.vocab_size),
+        }
     opt = AdamW(model.parameters(), lr=lr)
     warm = max(1, warmup)
 
@@ -338,7 +425,7 @@ def train(args: argparse.Namespace) -> None:
         over_budget = max_seconds is not None and (time.time() - t0) >= max_seconds
         is_final = step == steps or over_budget
         if step % eval_every == 0 or is_final:
-            metrics = evaluate(model, val_tokens_t, ubm, cfg, batch_size=batch_size,
+            metrics = evaluate(model, val_tokens_t, ubm, cfg, batch_size=eval_batch_size,
                                max_blocks=eval_blocks, device=device)
             last_metrics = metrics
             print(f"eval step {step}: bpb {metrics['bpb']:.4f} "
@@ -395,7 +482,9 @@ def train(args: argparse.Namespace) -> None:
             "warmup": warmup, "seed": seed, "device": str(device),
             "device_type": device.type,
             "eval_every": eval_every, "eval_blocks": eval_blocks,
+            "eval_batch_size": eval_batch_size,
         },
+        "frozen_unigram": frozen_unigram_meta,
         "vocab_size": ubm.vocab_size,
         "ubm_fingerprint": ubm.training_fingerprint,
         "params": params,

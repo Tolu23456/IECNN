@@ -110,6 +110,7 @@ class IECNNConfig:
     prefix_scan_init_scale: float = 0.5  # init gain for prefix scan recurrence matrix
     chain_rec_init_scale: float = 0.5  # init gain for chain recurrence matrix
     chain_prefix_step: bool = False    # advance chain state with last prefix token before spot 0
+    unary_source: str = "dots"         # chain-readout ablation: "dots", "uniform", "unigram"
 
     @property
     def prefix_dim(self) -> int:
@@ -186,6 +187,10 @@ class IECNNConfig:
             raise ValueError("chain_rec_init_scale must be finite and >= 0")
         if self.chain_prefix_step and not self.chain_recurrent:
             raise ValueError("chain_prefix_step requires chain_recurrent=True")
+        if self.unary_source not in ("dots", "uniform", "unigram"):
+            raise ValueError("unary_source must be 'dots', 'uniform' or 'unigram'")
+        if self.unary_source != "dots" and self.joint_mode != "chain":
+            raise ValueError("unary_source != 'dots' requires joint_mode='chain'")
 
 
 class IECNN(nn.Module):
@@ -274,11 +279,32 @@ class IECNN(nn.Module):
             self.chain_C = None
             self.chain_b = None
             self.chain_ctx = None
+        # Ablation D: a single frozen unigram unary shared by every spot.
+        if cfg.unary_source == "unigram":
+            self.register_buffer(
+                "unigram_logp", torch.full((V,), -math.log(max(1, V)))
+            )
+        else:
+            self.unigram_logp = None
+
+    def set_frozen_unigram_logp(self, logp: torch.Tensor) -> None:
+        """Set the frozen per-token unigram log-probabilities (ablation D)."""
+        if self.cfg.unary_source != "unigram":
+            raise ValueError("set_frozen_unigram_logp requires unary_source='unigram'")
+        if logp.shape != (self.cfg.vocab_size,):
+            raise ValueError(
+                f"unigram logp must have shape ({self.cfg.vocab_size},)"
+            )
+        self.unigram_logp.copy_(
+            logp.detach().to(device=self.unigram_logp.device, dtype=self.unigram_logp.dtype)
+        )
 
     def forward(
         self,
         prefix_ids: torch.Tensor,
         prefix_mask: Optional[torch.Tensor] = None,
+        *,
+        record_round_beliefs: bool = False,
     ) -> dict[str, Any]:
         """Run a block from a known prefix.
 
@@ -527,19 +553,31 @@ class IECNN(nn.Module):
             else:
                 h_new = None
 
-            histories.append({
+            hist: dict[str, torch.Tensor] = {
                 "q": q, "conf": conf, "bid": bid,
                 "write_mask": write_mask,
                 "write_mask_st": write_mask_st,
                 "unresolved": unresolved,
-            })
+            }
+            if record_round_beliefs:
+                hist["p_post"] = p_new.detach()
+            histories.append(hist)
             p, u, c, streak, settled, filled, h = (
                 p_new, u_new, c_new, streak_new, settled_new, filled_new, h_new
             )
 
         joint: Optional[dict[str, torch.Tensor]] = None
         if cfg.joint_mode == "chain":
-            unary_logp = torch.log(p.clamp_min(eps))  # [B,K,V]
+            if cfg.unary_source == "dots":
+                unary_logp = torch.log(p.clamp_min(eps))  # [B,K,V]
+            elif cfg.unary_source == "uniform":
+                unary_logp = torch.full(
+                    (B, K, V), -math.log(max(1, V)), device=device, dtype=dtype
+                )
+            else:  # frozen unigram unary, shared across all spots
+                unary_logp = self.unigram_logp.to(
+                    device=device, dtype=dtype
+                ).view(1, 1, V).expand(B, K, V)
             joint = {
                 "mode": "chain",
                 "unary_logp": unary_logp,
