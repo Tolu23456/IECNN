@@ -29,15 +29,18 @@ jobs:
 
       - name: Run all tests
         run: |
+          set -o pipefail
           mkdir -p ci-logs
           python -m pytest -q 2>&1 | tee ci-logs/pytest.log
 
       - name: Run smoke reference
         run: |
+          set -o pipefail
           python scripts/smoke_reference.py 2>&1 | tee ci-logs/smoke_reference.log
 
       - name: Run 30-step copy gate
         run: |
+          set -o pipefail
           python scripts/run_synthetic_gate.py \
             --task copy --work-dir runs/stage1 --steps 30 --seed 0 \
             --variants full,r1,plain_average,no_cost,no_bid_loss,shared_dots,baseline \
