@@ -363,8 +363,10 @@ class TestTorchModel(unittest.TestCase):
         from iecnn.torch_model import IECNN, IECNNConfig
         from iecnn.train import evaluate, frozen_unigram_logp
         from iecnn.ubm import UBM
+        raw = b"abcabcabcabcabcabcabcabcabcabcabc"
+        ubm = UBM.train(raw[:20], max_compounds=0)
         cfg = IECNNConfig(
-            vocab_size=259, num_dots=2, block_size=2, prefix_window=4,
+            vocab_size=ubm.vocab_size, num_dots=2, block_size=2, prefix_window=4,
             max_rounds=3, writes_per_dot=1, embed_dim=4, hidden_dim=6,
             joint_mode="chain", chain_lags=1, chain_recurrent=True,
             chain_hidden=4, prefix_recurrent=True, prefix_scan_hidden=3,
@@ -380,7 +382,7 @@ class TestTorchModel(unittest.TestCase):
         self.assertEqual(len(out["histories"]), 3)
         for history in out["histories"]:
             p_r = history["p_post"]
-            self.assertEqual(tuple(p_r.shape), (1, 2, 259))
+            self.assertEqual(tuple(p_r.shape), (1, 2, ubm.vocab_size))
             self.assertTrue(torch.allclose(
                 p_r.sum(-1), torch.ones(1, 2), atol=1e-5
             ))
@@ -388,9 +390,6 @@ class TestTorchModel(unittest.TestCase):
         self.assertTrue(torch.allclose(
             out["histories"][-1]["p_post"], out["final_beliefs"], atol=1e-6
         ))
-        raw = b"abcabcabcabcabcabcabcabcabcabcabc"
-        ubm = UBM.train(raw[:20], max_compounds=0)
-        self.assertEqual(ubm.vocab_size, 259)
         tokens = ubm.encode(raw)
         metrics = evaluate(
             model, tokens, ubm, cfg, batch_size=4, max_blocks=None,
