@@ -112,9 +112,10 @@ remain tied to the pre-P03 256-block configs at commit `d146bcf`.
 | D unigram unary + chain | **3.1951** | 62,834 | 5000 | 427.2 | [3.2082, 3.2005, 3.1778, 3.1941] |
 
 A reproduces P03 seed-0 full-val 3.2096 exactly. Contributions
-(`p04_skill_summary.json`): A−B **+0.0174 bpb** (uniform unary beats dot
-beliefs; dots contribute no measurable positive skill, fail the
-pre-registered >=0.30 margin by 0.2826 bpb and are inside 0.08 noise);
+(`p04_skill_summary.json`): A−B **+0.0174 bpb**, so gate margin **B−A =
+−0.0174 bpb** (uniform unary beats dot beliefs; dots contribute no
+measurable positive skill, 0.3174 bpb short of the pre-registered >=0.30
+margin and inside 0.08 noise);
 C−A **+0.8419 bpb** (removing chain readout costs ~0.84 bpb, so the chain
 readout carries the skill); A−D **+0.0145 bpb**; B−D **−0.0030 bpb**. A's
 per-round bpb [3.2250, 3.2087, 3.2095, 3.2096] (round 4 equals final bpb;
