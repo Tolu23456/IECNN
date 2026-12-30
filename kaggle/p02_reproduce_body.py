@@ -22,7 +22,7 @@ DEVICE_ARG = "cuda"
 print("device:", DEVICE_NAME, "torch", torch.__version__,
       "cuda", torch.version.cuda, flush=True)
 
-ENV = {
+ENV_INFO = {
     "python": sys.version,
     "platform": platform.platform(),
     "torch": torch.__version__,
@@ -87,7 +87,7 @@ manifest["p02_reproduce"] = {
     "test_used": False,
     "pilot_train_sha256": hashlib.sha256(open(train_slice, "rb").read()).hexdigest(),
     "pilot_val_sha256": hashlib.sha256(open(val_slice, "rb").read()).hexdigest(),
-    "environment": ENV,
+    "environment": ENV_INFO,
 }
 if manifest.get("ubm", {}).get("training_fingerprint") != EXPECTED_UBM_FP:
     raise SystemExit(
@@ -156,7 +156,7 @@ summary = {
     "accelerator": "cuda",
     "device": DEVICE_ARG,
     "device_name": DEVICE_NAME,
-    "environment": ENV,
+    "environment": ENV_INFO,
     "seed": SEED,
     "steps_requested": STEPS,
     "batch_size": BATCH,
