@@ -47,6 +47,41 @@ counts and `stop_reason="steps"`; all checks in `p02_reproduce_summary.json`
 are true (`passed: true`). IECNN train elapsed 324.08 s; baseline train
 elapsed 36.48 s.
 
+## P03 seed noise and full-val comparison (G4-open, T4)
+
+- Kernel `voidmaster000/iecnn-g4open-p03-noise` (version 1, T4, 2026-12-30,
+  Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700; total kernel
+  **1213.56 s**). Records: `results/p03_noise/` (`p03_noise_summary.json`,
+  `p03_noise_manifest.json`, `p03_noise_ubm.json`, per-seed
+  `p03_{iecnn,baseline}_s{0,1,2}.{metrics,fullval}.json`,
+  `p03_noise_kernel.log`).
+- Protocol: same UBM/10 MB train/500 KB val slices, test never read, 5,000
+  steps, batch 32, lr 0.003, warmup 100, seeds 0/1/2; 256-block checkpoint
+  selection, then best checkpoints scored on the full 500 KB val slice
+  (`bpb` over all **94,418** non-overlapping blocks; encoded val tokens
+  377,675). All runs completed 5,000 steps with `stop_reason="steps"`.
+
+| Model | Seed | 256-block bpb | Full-val bpb | Full − 256 | Params | Best step | Wall s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| IECNN | 0 | 3.2123 | 3.2096 | −0.0027 | 62,834 | 5000 | 325.9 |
+| IECNN | 1 | 3.2517 | 3.2197 | −0.0320 | 62,834 | 5000 | 319.8 |
+| IECNN | 2 | 3.2198 | 3.2863 | +0.0665 | 62,834 | 3500 | 316.4 |
+| Baseline | 0 | 2.9718 | 2.9807 | +0.0090 | 64,316 | 5000 | 61.6 |
+| Baseline | 1 | 2.9311 | 3.0060 | +0.0749 | 64,316 | 4500 | 61.6 |
+| Baseline | 2 | 3.0605 | 3.0544 | −0.0061 | 64,316 | 5000 | 61.3 |
+
+Mean ± stdev over seeds 0,1,2 (`p03_noise_summary.json`): IECNN 256-block
+**3.2280 ± 0.0209**, full-val **3.2385 ± 0.0417**; baseline 256-block
+**2.9878 ± 0.0661**, full-val **3.0137 ± 0.0374**. Full-eval wall time:
+~12 s per IECNN checkpoint, <1 s per baseline checkpoint.
+
+Decision recorded in `pack/specs/TARGET.md`: all later work uses the fixed
+full-val evaluation (**94,418 blocks**, `eval_blocks=94418`, now set in
+`configs/g4open/ref_iecnn.json` and `configs/g4open/ref_baseline.json`) and
+noise threshold **0.08 bpb** (2 × pooled full-val seed sd 0.0396). Number
+source: the JSON records in `results/p03_noise/`. P02's historical anchors
+remain tied to the pre-P03 256-block configs at commit `d146bcf`.
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,

@@ -5,7 +5,7 @@
 |---|---:|---:|---:|
 | 5,000 steps, best strict | 3.2123 | 2.9718 | 0.24 |
 | 20,000 steps | 3.0753 | 2.5935 | 0.48 |
-Three-seed baseline means: 2.9878 (5k), 2.6062 (20k). Units: bits per byte, lower is better.
+Three-seed baseline means: 2.9878 (5k, 256-block historical), 2.6062 (20k). Fixed full-val 5k baseline mean is 3.0137 (P03). Units: bits per byte, lower is better.
 
 ## Four warnings
 1. Best configs use N=1. One dot cannot compete, specialise or disagree.
@@ -25,3 +25,9 @@ Three-seed baseline means: 2.9878 (5k), 2.6062 (20k). Units: bits per byte, lowe
 - [ ] Leakage test passes.
 
 The 0.03 and 0.30 margins were chosen for this pack. Change them only BEFORE seeing results.
+
+## P03 fixed evaluation and noise threshold (2026-12-30)
+- **Fixed evaluation for all later work:** score **all non-overlapping blocks of the 500 KB val slice = 94,418 blocks** (tokenized val 377,675 tokens, K=4; `eval_blocks=94418`). `configs/g4open/ref_iecnn.json` and `ref_baseline.json` now set `eval_blocks=94418`; do not use the 256-block subset for later comparisons (P02 historical records used the pre-P03 256-block configs at commit `d146bcf`).
+- P03 5,000-step full-val anchors (seeds 0,1,2; `results/p03_noise/`): IECNN **3.2385 ± 0.0417** bpb (seeds [3.2096, 3.2197, 3.2863]); matched baseline **3.0137 ± 0.0374** bpb (seeds [2.9807, 3.0060, 3.0544]). Seed 0 full-val: IECNN 3.2096 vs baseline 2.9807.
+- Why fixed: the 256-block estimate differed from full-val by up to 0.0749 bpb per run and understated baseline seed spread (256-block sd 0.0661 vs full-val sd 0.0374). Original P02 256-block anchors (3.2123 / 2.9718) remain historical records.
+- **Noise threshold: 0.08 bpb** (2 × pooled full-val seed sd 0.0396; IECNN sd 0.0417, baseline sd 0.0374). Treat improvements below 0.08 bpb as seed noise for screening, mechanism keep/drop, and claimed wins; confirm any claimed win on seeds 0,1,2. The existing 0.03 and 0.30 pass margins above are unchanged.

@@ -1,0 +1,735 @@
+/kaggle/src/script.py:7: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+  tf.extractall(ROOT)
+torch 2.11.0+cu130 cuda True Tesla T4
+device: Tesla T4 torch 2.11.0+cu130 cuda 13.0
+raw enwik8: /kaggle/input/datasets/nightfury1103/enwik8/enwik8 100000000
+
++ /usr/bin/python3 scripts/prepare_enwik8.py --input /kaggle/input/datasets/nightfury1103/enwik8/enwik8 --out-dir /tmp/iecnn_work/p03_noise --ubm-train-bytes 200000 --max-compounds 32 --max-len 6 --min-occ 3 --mu 2.0
+training UBM on 200000 training bytes ...
+wrote splits + manifest to /tmp/iecnn_work/p03_noise
+[exit 0]
+encoded val tokens: 377675 full non-overlapping blocks: 94418
+
++ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/p03_noise/configs/ref_iecnn_s0.json --ubm /tmp/iecnn_work/p03_noise/ubm.json --train /tmp/iecnn_work/p03_noise/train_slice.bin --val /tmp/iecnn_work/p03_noise/val_slice.bin --out /tmp/iecnn_work/p03_noise/runs/iecnn_s0.pt --device cuda --steps 5000 --batch-size 32 --seed 0
+step 1/5000 loss 8.1777 (block 6.3828 claim 6.3846 conf 0.2480 bid 0.1457 cost 12.00) 1.6820s/step 0.6steps/s device cuda params 62834
+step 500/5000 loss 4.4213 (block 3.2045 claim 4.0914 conf 0.0263 bid 0.1559 cost 15.75) 0.0606s/step 16.5steps/s device cuda params 62834
+eval step 500: bpb 3.7241 unary_bpb 4.4670 bits/token 5.0188 acc 0.066 settle 0.923 blocks 256 spot_nll [3.459, 3.53, 3.423, 3.502] unary_nll [4.042, 4.187, 4.159, 4.302]
+step 1000/5000 loss 4.2910 (block 3.1179 claim 3.9373 conf 0.0218 bid 0.1661 cost 15.12) 0.0594s/step 16.8steps/s device cuda params 62834
+eval step 1000: bpb 3.5356 unary_bpb 4.4012 bits/token 4.7647 acc 0.077 settle 0.980 blocks 256 spot_nll [3.325, 3.309, 3.283, 3.294] unary_nll [3.964, 4.11, 4.106, 4.266]
+step 1500/5000 loss 4.1781 (block 3.0175 claim 3.8775 conf 0.0232 bid 0.1735 cost 15.19) 0.0588s/step 17.0steps/s device cuda params 62834
+eval step 1500: bpb 3.4228 unary_bpb 4.3255 bits/token 4.6127 acc 0.090 settle 1.000 blocks 256 spot_nll [3.204, 3.2, 3.205, 3.181] unary_nll [3.849, 4.047, 4.053, 4.213]
+step 2000/5000 loss 4.6154 (block 3.4238 claim 4.0646 conf 0.0307 bid 0.1654 cost 13.62) 0.0586s/step 17.1steps/s device cuda params 62834
+eval step 2000: bpb 3.3789 unary_bpb 4.3164 bits/token 4.5536 acc 0.101 settle 0.998 blocks 256 spot_nll [3.139, 3.162, 3.131, 3.193] unary_nll [3.765, 4.017, 4.076, 4.271]
+step 2500/5000 loss 4.5371 (block 3.3150 claim 4.1437 conf 0.0224 bid 0.1474 cost 15.22) 0.0585s/step 17.1steps/s device cuda params 62834
+eval step 2500: bpb 3.3227 unary_bpb 4.2800 bits/token 4.4778 acc 0.095 settle 0.963 blocks 256 spot_nll [3.081, 3.108, 3.101, 3.125] unary_nll [3.732, 3.991, 4.03, 4.239]
+step 3000/5000 loss 3.9729 (block 2.8219 claim 3.8769 conf 0.0216 bid 0.1730 cost 14.28) 0.0584s/step 17.1steps/s device cuda params 62834
+eval step 3000: bpb 3.3439 unary_bpb 4.3063 bits/token 4.5064 acc 0.083 settle 0.990 blocks 256 spot_nll [3.123, 3.198, 3.046, 3.127] unary_nll [3.774, 4.025, 4.05, 4.24]
+step 3500/5000 loss 4.0875 (block 2.9766 claim 3.7371 conf 0.0286 bid 0.1983 cost 13.12) 0.0583s/step 17.2steps/s device cuda params 62834
+eval step 3500: bpb 3.2901 unary_bpb 4.2893 bits/token 4.4339 acc 0.074 settle 1.000 blocks 256 spot_nll [3.132, 3.12, 2.992, 3.049] unary_nll [3.748, 3.994, 4.051, 4.233]
+step 4000/5000 loss 3.8351 (block 2.7193 claim 3.6778 conf 0.0282 bid 0.2003 cost 15.06) 0.0582s/step 17.2steps/s device cuda params 62834
+eval step 4000: bpb 3.2552 unary_bpb 4.2703 bits/token 4.3869 acc 0.097 settle 0.974 blocks 256 spot_nll [3.034, 3.076, 3.005, 3.048] unary_nll [3.671, 3.969, 4.067, 4.248]
+step 4500/5000 loss 3.8869 (block 2.7667 claim 3.7424 conf 0.0152 bid 0.1827 cost 14.50) 0.0582s/step 17.2steps/s device cuda params 62834
+eval step 4500: bpb 3.2424 unary_bpb 4.2385 bits/token 4.3696 acc 0.104 settle 0.998 blocks 256 spot_nll [3.018, 3.11, 2.956, 3.032] unary_nll [3.655, 3.95, 4.008, 4.225]
+step 5000/5000 loss 4.0451 (block 2.9187 claim 3.7691 conf 0.0257 bid 0.1874 cost 14.16) 0.0581s/step 17.2steps/s device cuda params 62834
+eval step 5000: bpb 3.2123 unary_bpb 4.2285 bits/token 4.3291 acc 0.106 settle 1.000 blocks 256 spot_nll [3.057, 3.081, 2.917, 2.949] unary_nll [3.621, 3.973, 4.024, 4.182]
+saved /tmp/iecnn_work/p03_noise/runs/iecnn_s0.pt, /tmp/iecnn_work/p03_noise/runs/iecnn_s0.best.pt, /tmp/iecnn_work/p03_noise/runs/iecnn_s0.metrics.json (best bpb 3.2123)
+[exit 0]
+P03 run done: {
+  "model": "iecnn",
+  "seed": 0,
+  "bpb_256": 3.212334137916544,
+  "bpb_256_first_at_full_batch": 3.212334393148768,
+  "full_val_bpb": 3.2095936623000982,
+  "full_minus_256": -0.00274047561644597,
+  "first256_batch_minus_training_256": 2.5523222380030575e-07,
+  "params": 62834,
+  "best_step": 5000,
+  "steps_completed": 5000,
+  "stop_reason": "steps",
+  "wall_sec": 325.8917417526245,
+  "train_elapsed_sec": 290.8716251850128,
+  "full_eval_elapsed_sec": 12.511021852493286,
+  "first256_eval_elapsed_sec": 0.039670705795288086,
+  "bpb_256_per_spot": [
+    3.2346633535400855,
+    3.232426305717351,
+    3.113479302868164,
+    3.2704083054048083
+  ],
+  "full_val_per_spot": [
+    3.2156729466477985,
+    3.2126701150089603,
+    3.1918704226566885,
+    3.218209818828649
+  ],
+  "accuracy_256": 0.1064453125,
+  "accuracy_full": 0.11226937660191913
+}
+
++ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/p03_noise/configs/ref_iecnn_s1.json --ubm /tmp/iecnn_work/p03_noise/ubm.json --train /tmp/iecnn_work/p03_noise/train_slice.bin --val /tmp/iecnn_work/p03_noise/val_slice.bin --out /tmp/iecnn_work/p03_noise/runs/iecnn_s1.pt --device cuda --steps 5000 --batch-size 32 --seed 1
+step 1/5000 loss 8.1316 (block 6.3474 claim 6.3506 conf 0.2482 bid 0.1348 cost 12.00) 0.7743s/step 1.3steps/s device cuda params 62834
+step 500/5000 loss 4.6523 (block 3.4212 claim 4.1515 conf 0.0194 bid 0.1465 cost 16.00) 0.0592s/step 16.9steps/s device cuda params 62834
+eval step 500: bpb 3.7039 unary_bpb 4.3944 bits/token 4.9916 acc 0.061 settle 0.619 blocks 256 spot_nll [3.52, 3.533, 3.408, 3.379] unary_nll [3.972, 4.114, 4.106, 4.227]
+step 1000/5000 loss 4.3448 (block 3.1675 claim 3.9688 conf 0.0244 bid 0.1653 cost 14.72) 0.0587s/step 17.0steps/s device cuda params 62834
+eval step 1000: bpb 3.5820 unary_bpb 4.4013 bits/token 4.8272 acc 0.065 settle 0.982 blocks 256 spot_nll [3.413, 3.369, 3.355, 3.246] unary_nll [3.93, 4.096, 4.156, 4.263]
+step 1500/5000 loss 4.6053 (block 3.4371 claim 3.9098 conf 0.0264 bid 0.1741 cost 15.06) 0.0588s/step 17.0steps/s device cuda params 62834
+eval step 1500: bpb 3.5409 unary_bpb 4.3533 bits/token 4.7719 acc 0.072 settle 0.968 blocks 256 spot_nll [3.364, 3.312, 3.303, 3.251] unary_nll [3.85, 4.057, 4.106, 4.253]
+step 2000/5000 loss 4.3783 (block 3.1692 claim 4.0753 conf 0.0273 bid 0.1630 cost 15.22) 0.0587s/step 17.0steps/s device cuda params 62834
+eval step 2000: bpb 3.4474 unary_bpb 4.3155 bits/token 4.6460 acc 0.084 settle 0.985 blocks 256 spot_nll [3.279, 3.192, 3.205, 3.206] unary_nll [3.799, 4.004, 4.086, 4.236]
+step 2500/5000 loss 4.5496 (block 3.3408 claim 4.0757 conf 0.0284 bid 0.1600 cost 15.22) 0.0585s/step 17.1steps/s device cuda params 62834
+eval step 2500: bpb 3.3579 unary_bpb 4.2827 bits/token 4.5254 acc 0.099 settle 0.976 blocks 256 spot_nll [3.164, 3.162, 3.122, 3.099] unary_nll [3.735, 4.0, 4.048, 4.22]
+step 3000/5000 loss 4.1011 (block 2.9182 claim 3.9685 conf 0.0245 bid 0.1700 cost 15.19) 0.0585s/step 17.1steps/s device cuda params 62834
+eval step 3000: bpb 3.3342 unary_bpb 4.2641 bits/token 4.4933 acc 0.092 settle 0.983 blocks 256 spot_nll [3.137, 3.133, 3.084, 3.103] unary_nll [3.69, 3.982, 4.047, 4.214]
+step 3500/5000 loss 4.4973 (block 3.2759 claim 4.1553 conf 0.0282 bid 0.1506 cost 14.69) 0.0585s/step 17.1steps/s device cuda params 62834
+eval step 3500: bpb 3.3016 unary_bpb 4.2630 bits/token 4.4494 acc 0.093 settle 0.987 blocks 256 spot_nll [3.08, 3.118, 3.06, 3.078] unary_nll [3.67, 3.977, 4.059, 4.222]
+step 4000/5000 loss 3.7913 (block 2.6408 claim 3.8726 conf 0.0272 bid 0.1828 cost 14.03) 0.0584s/step 17.1steps/s device cuda params 62834
+eval step 4000: bpb 3.3309 unary_bpb 4.2718 bits/token 4.4890 acc 0.087 settle 0.998 blocks 256 spot_nll [3.132, 3.129, 3.101, 3.085] unary_nll [3.673, 3.984, 4.08, 4.224]
+step 4500/5000 loss 4.0318 (block 2.9102 claim 3.7894 conf 0.0267 bid 0.1928 cost 13.03) 0.0584s/step 17.1steps/s device cuda params 62834
+eval step 4500: bpb 3.2916 unary_bpb 4.2741 bits/token 4.4360 acc 0.093 settle 1.000 blocks 256 spot_nll [3.098, 3.112, 3.032, 3.057] unary_nll [3.647, 3.983, 4.099, 4.241]
+step 5000/5000 loss 4.2057 (block 3.0266 claim 3.9533 conf 0.0261 bid 0.1702 cost 15.16) 0.0584s/step 17.1steps/s device cuda params 62834
+eval step 5000: bpb 3.2517 unary_bpb 4.2563 bits/token 4.3822 acc 0.089 settle 0.985 blocks 256 spot_nll [3.065, 3.089, 3.012, 2.984] unary_nll [3.624, 3.978, 4.094, 4.208]
+saved /tmp/iecnn_work/p03_noise/runs/iecnn_s1.pt, /tmp/iecnn_work/p03_noise/runs/iecnn_s1.best.pt, /tmp/iecnn_work/p03_noise/runs/iecnn_s1.metrics.json (best bpb 3.2517)
+[exit 0]
+P03 run done: {
+  "model": "iecnn",
+  "seed": 1,
+  "bpb_256": 3.251689160214685,
+  "bpb_256_first_at_full_batch": 3.251689160214685,
+  "full_val_bpb": 3.219694772437763,
+  "full_minus_256": -0.03199438777692176,
+  "first256_batch_minus_training_256": 0.0,
+  "params": 62834,
+  "best_step": 5000,
+  "steps_completed": 5000,
+  "stop_reason": "steps",
+  "wall_sec": 319.80196833610535,
+  "train_elapsed_sec": 292.3596112728119,
+  "full_eval_elapsed_sec": 11.922084093093872,
+  "first256_eval_elapsed_sec": 0.032909393310546875,
+  "bpb_256_per_spot": [
+    3.2437746612588088,
+    3.2410677147230302,
+    3.2148681535135277,
+    3.3094693438694267
+  ],
+  "full_val_per_spot": [
+    3.2212273439252295,
+    3.2230090955301915,
+    3.2041030022585164,
+    3.2304859596290854
+  ],
+  "accuracy_256": 0.0888671875,
+  "accuracy_full": 0.11203107458323625
+}
+
++ /usr/bin/python3 scripts/train_iecnn.py --config /tmp/iecnn_work/p03_noise/configs/ref_iecnn_s2.json --ubm /tmp/iecnn_work/p03_noise/ubm.json --train /tmp/iecnn_work/p03_noise/train_slice.bin --val /tmp/iecnn_work/p03_noise/val_slice.bin --out /tmp/iecnn_work/p03_noise/runs/iecnn_s2.pt --device cuda --steps 5000 --batch-size 32 --seed 2
+step 1/5000 loss 8.1997 (block 6.4120 claim 6.3717 conf 0.2207 bid 0.1533 cost 12.00) 0.8091s/step 1.2steps/s device cuda params 62834
+step 500/5000 loss 4.7118 (block 3.4662 claim 4.2309 conf 0.0252 bid 0.1392 cost 15.50) 0.0588s/step 17.0steps/s device cuda params 62834
+eval step 500: bpb 3.7383 unary_bpb 4.4537 bits/token 5.0380 acc 0.076 settle 0.890 blocks 256 spot_nll [3.533, 3.556, 3.441, 3.438] unary_nll [4.058, 4.17, 4.14, 4.273]
+step 1000/5000 loss 4.4566 (block 3.2604 claim 4.0241 conf 0.0260 bid 0.1621 cost 15.25) 0.0583s/step 17.2steps/s device cuda params 62834
+eval step 1000: bpb 3.5603 unary_bpb 4.3877 bits/token 4.7981 acc 0.077 settle 0.980 blocks 256 spot_nll [3.351, 3.378, 3.272, 3.302] unary_nll [3.889, 4.111, 4.131, 4.263]
+step 1500/5000 loss 4.5516 (block 3.3423 claim 4.1002 conf 0.0361 bid 0.1649 cost 14.41) 0.0581s/step 17.2steps/s device cuda params 62834
+eval step 1500: bpb 3.5138 unary_bpb 4.3560 bits/token 4.7355 acc 0.085 settle 0.985 blocks 256 spot_nll [3.266, 3.358, 3.228, 3.277] unary_nll [3.833, 4.052, 4.132, 4.259]
+step 2000/5000 loss 4.7432 (block 3.5373 claim 4.0998 conf 0.0232 bid 0.1519 cost 14.59) 0.0580s/step 17.2steps/s device cuda params 62834
+eval step 2000: bpb 3.4325 unary_bpb 4.3010 bits/token 4.6258 acc 0.083 settle 0.995 blocks 256 spot_nll [3.199, 3.233, 3.161, 3.233] unary_nll [3.763, 3.991, 4.08, 4.237]
+step 2500/5000 loss 4.0958 (block 2.9428 claim 3.8713 conf 0.0242 bid 0.1765 cost 14.50) 0.0579s/step 17.3steps/s device cuda params 62834
+eval step 2500: bpb 3.3654 unary_bpb 4.3085 bits/token 4.5354 acc 0.089 settle 0.996 blocks 256 spot_nll [3.164, 3.123, 3.118, 3.17] unary_nll [3.741, 3.997, 4.114, 4.247]
+step 3000/5000 loss 3.9067 (block 2.7744 claim 3.7521 conf 0.0240 bid 0.1892 cost 15.16) 0.0578s/step 17.3steps/s device cuda params 62834
+eval step 3000: bpb 3.3292 unary_bpb 4.2632 bits/token 4.4866 acc 0.090 settle 0.978 blocks 256 spot_nll [3.111, 3.116, 3.054, 3.16] unary_nll [3.689, 3.956, 4.041, 4.243]
+step 3500/5000 loss 4.1225 (block 2.9742 claim 3.8469 conf 0.0217 bid 0.1766 cost 14.69) 0.0579s/step 17.3steps/s device cuda params 62834
+eval step 3500: bpb 3.2198 unary_bpb 4.2087 bits/token 4.3392 acc 0.095 settle 0.951 blocks 256 spot_nll [2.982, 3.029, 2.986, 3.035] unary_nll [3.619, 3.891, 4.03, 4.187]
+step 4000/5000 loss 4.1367 (block 2.9809 claim 3.8838 conf 0.0277 bid 0.1776 cost 14.38) 0.0578s/step 17.3steps/s device cuda params 62834
+eval step 4000: bpb 3.2972 unary_bpb 4.2444 bits/token 4.4434 acc 0.100 settle 0.985 blocks 256 spot_nll [3.152, 3.089, 2.99, 3.088] unary_nll [3.687, 3.928, 4.025, 4.219]
+step 4500/5000 loss 3.7184 (block 2.5822 claim 3.7971 conf 0.0270 bid 0.1887 cost 14.38) 0.0578s/step 17.3steps/s device cuda params 62834
+eval step 4500: bpb 3.3129 unary_bpb 4.2500 bits/token 4.4647 acc 0.085 settle 0.907 blocks 256 spot_nll [3.11, 3.147, 3.021, 3.101] unary_nll [3.631, 3.971, 4.052, 4.226]
+step 5000/5000 loss 3.9401 (block 2.8051 claim 3.8014 conf 0.0294 bid 0.1926 cost 14.03) 0.0578s/step 17.3steps/s device cuda params 62834
+eval step 5000: bpb 3.2812 unary_bpb 4.2318 bits/token 4.4219 acc 0.105 settle 0.988 blocks 256 spot_nll [3.098, 3.063, 3.052, 3.048] unary_nll [3.626, 3.947, 4.038, 4.202]
+saved /tmp/iecnn_work/p03_noise/runs/iecnn_s2.pt, /tmp/iecnn_work/p03_noise/runs/iecnn_s2.best.pt, /tmp/iecnn_work/p03_noise/runs/iecnn_s2.metrics.json (best bpb 3.2198)
+[exit 0]
+P03 run done: {
+  "model": "iecnn",
+  "seed": 2,
+  "bpb_256": 3.2198466431944976,
+  "bpb_256_first_at_full_batch": 3.2198466431944976,
+  "full_val_bpb": 3.286328700688968,
+  "full_minus_256": 0.06648205749447023,
+  "first256_batch_minus_training_256": 0.0,
+  "params": 62834,
+  "best_step": 3500,
+  "steps_completed": 5000,
+  "stop_reason": "steps",
+  "wall_sec": 316.382132768631,
+  "train_elapsed_sec": 289.03453254699707,
+  "full_eval_elapsed_sec": 11.952036619186401,
+  "first256_eval_elapsed_sec": 0.03636312484741211,
+  "bpb_256_per_spot": [
+    3.1552298162733075,
+    3.1778604007213476,
+    3.1871277376476717,
+    3.365945992173863
+  ],
+  "full_val_per_spot": [
+    3.300993427033774,
+    3.2775593164331123,
+    3.2706308583853136,
+    3.2961844089755643
+  ],
+  "accuracy_256": 0.0947265625,
+  "accuracy_full": 0.10420417716960749
+}
+
++ /usr/bin/python3 scripts/train_baseline.py --config /tmp/iecnn_work/p03_noise/configs/ref_baseline_s0.json --ubm /tmp/iecnn_work/p03_noise/ubm.json --train /tmp/iecnn_work/p03_noise/train_slice.bin --val /tmp/iecnn_work/p03_noise/val_slice.bin --out /tmp/iecnn_work/p03_noise/runs/baseline_s0.pt --device cuda --steps 5000 --batch-size 32 --seed 0
+/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.
+  src_key_padding_mask = F._canonical_mask(
+step 1/5000 loss 25.1865 0.6409s/step 1.6steps/s device cuda params 64316
+step 500/5000 loss 3.5007 0.0080s/step 125.7steps/s device cuda params 64316
+eval step 500: bpb 3.9597 bits/token 5.3363 acc 0.123 blocks 256 spot_nll [3.697, 3.76, 3.659, 3.68]
+step 1000/5000 loss 3.0596 0.0074s/step 135.3steps/s device cuda params 64316
+eval step 1000: bpb 3.6183 bits/token 4.8762 acc 0.149 blocks 256 spot_nll [3.468, 3.335, 3.397, 3.321]
+step 1500/5000 loss 3.1864 0.0072s/step 139.5steps/s device cuda params 64316
+eval step 1500: bpb 3.3875 bits/token 4.5652 acc 0.199 blocks 256 spot_nll [3.187, 3.173, 3.118, 3.179]
+step 2000/5000 loss 3.3187 0.0070s/step 142.0steps/s device cuda params 64316
+eval step 2000: bpb 3.2691 bits/token 4.4057 acc 0.207 blocks 256 spot_nll [3.024, 3.095, 3.016, 3.08]
+step 2500/5000 loss 3.0641 0.0070s/step 143.2steps/s device cuda params 64316
+eval step 2500: bpb 3.1899 bits/token 4.2989 acc 0.213 blocks 256 spot_nll [2.921, 3.02, 2.966, 3.013]
+step 3000/5000 loss 2.6360 0.0069s/step 144.1steps/s device cuda params 64316
+eval step 3000: bpb 3.1121 bits/token 4.1940 acc 0.207 blocks 256 spot_nll [2.884, 3.017, 2.817, 2.911]
+step 3500/5000 loss 2.8121 0.0069s/step 144.9steps/s device cuda params 64316
+eval step 3500: bpb 3.0833 bits/token 4.1552 acc 0.238 blocks 256 spot_nll [2.864, 2.945, 2.776, 2.936]
+step 4000/5000 loss 2.5254 0.0069s/step 145.3steps/s device cuda params 64316
+eval step 4000: bpb 3.0091 bits/token 4.0553 acc 0.239 blocks 256 spot_nll [2.81, 2.884, 2.726, 2.824]
+step 4500/5000 loss 2.4287 0.0069s/step 145.8steps/s device cuda params 64316
+eval step 4500: bpb 2.9733 bits/token 4.0070 acc 0.263 blocks 256 spot_nll [2.775, 2.809, 2.72, 2.806]
+step 5000/5000 loss 2.7803 0.0068s/step 146.2steps/s device cuda params 64316
+eval step 5000: bpb 2.9718 bits/token 4.0049 acc 0.261 blocks 256 spot_nll [2.712, 2.875, 2.72, 2.797]
+saved /tmp/iecnn_work/p03_noise/runs/baseline_s0.pt, /tmp/iecnn_work/p03_noise/runs/baseline_s0.best.pt, /tmp/iecnn_work/p03_noise/runs/baseline_s0.metrics.json (best bpb 2.9718)
+[exit 0]
+/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.
+  src_key_padding_mask = F._canonical_mask(
+P03 run done: {
+  "model": "baseline",
+  "seed": 0,
+  "bpb_256": 2.9717785325976886,
+  "bpb_256_first_at_full_batch": 2.9717787878299124,
+  "full_val_bpb": 2.9807369367731975,
+  "full_minus_256": 0.00895840417550886,
+  "first256_batch_minus_training_256": 2.5523222380030575e-07,
+  "params": 64316,
+  "best_step": 5000,
+  "steps_completed": 5000,
+  "stop_reason": "steps",
+  "wall_sec": 61.56262922286987,
+  "train_elapsed_sec": 34.23178434371948,
+  "full_eval_elapsed_sec": 0.86800217628479,
+  "first256_eval_elapsed_sec": 0.004052400588989258,
+  "bpb_256_per_spot": [
+    2.8698573104806364,
+    3.0167047769305295,
+    2.903373685259926,
+    3.1021841602951685
+  ],
+  "full_val_per_spot": [
+    2.9750874431016325,
+    2.9911851822945796,
+    2.97389605426704,
+    2.982799578923681
+  ],
+  "accuracy_256": 0.2607421875,
+  "accuracy_full": 0.28705861170539515
+}
+
++ /usr/bin/python3 scripts/train_baseline.py --config /tmp/iecnn_work/p03_noise/configs/ref_baseline_s1.json --ubm /tmp/iecnn_work/p03_noise/ubm.json --train /tmp/iecnn_work/p03_noise/train_slice.bin --val /tmp/iecnn_work/p03_noise/val_slice.bin --out /tmp/iecnn_work/p03_noise/runs/baseline_s1.pt --device cuda --steps 5000 --batch-size 32 --seed 1
+/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.
+  src_key_padding_mask = F._canonical_mask(
+step 1/5000 loss 26.4994 0.4972s/step 2.0steps/s device cuda params 64316
+step 500/5000 loss 3.7109 0.0076s/step 131.4steps/s device cuda params 64316
+eval step 500: bpb 3.8961 bits/token 5.2505 acc 0.126 blocks 256 spot_nll [3.632, 3.654, 3.681, 3.591]
+step 1000/5000 loss 3.1392 0.0072s/step 139.5steps/s device cuda params 64316
+eval step 1000: bpb 3.5366 bits/token 4.7661 acc 0.164 blocks 256 spot_nll [3.307, 3.33, 3.305, 3.272]
+step 1500/5000 loss 3.1593 0.0070s/step 142.6steps/s device cuda params 64316
+eval step 1500: bpb 3.3871 bits/token 4.5647 acc 0.200 blocks 256 spot_nll [3.173, 3.191, 3.13, 3.162]
+step 2000/5000 loss 3.0883 0.0069s/step 144.7steps/s device cuda params 64316
+eval step 2000: bpb 3.2047 bits/token 4.3189 acc 0.235 blocks 256 spot_nll [3.022, 3.017, 2.943, 2.993]
+step 2500/5000 loss 3.2069 0.0069s/step 145.2steps/s device cuda params 64316
+eval step 2500: bpb 3.1623 bits/token 4.2617 acc 0.239 blocks 256 spot_nll [2.938, 3.018, 2.897, 2.963]
+step 3000/5000 loss 2.9645 0.0068s/step 146.1steps/s device cuda params 64316
+eval step 3000: bpb 3.0827 bits/token 4.1545 acc 0.240 blocks 256 spot_nll [2.882, 2.92, 2.795, 2.921]
+step 3500/5000 loss 3.0560 0.0068s/step 146.4steps/s device cuda params 64316
+eval step 3500: bpb 3.0396 bits/token 4.0964 acc 0.247 blocks 256 spot_nll [2.842, 2.865, 2.782, 2.868]
+step 4000/5000 loss 2.5429 0.0068s/step 146.6steps/s device cuda params 64316
+eval step 4000: bpb 3.0199 bits/token 4.0698 acc 0.244 blocks 256 spot_nll [2.843, 2.799, 2.81, 2.831]
+step 4500/5000 loss 2.6307 0.0068s/step 147.0steps/s device cuda params 64316
+eval step 4500: bpb 2.9311 bits/token 3.9502 acc 0.275 blocks 256 spot_nll [2.784, 2.774, 2.679, 2.715]
+step 5000/5000 loss 2.9184 0.0068s/step 147.2steps/s device cuda params 64316
+eval step 5000: bpb 2.9675 bits/token 3.9992 acc 0.247 blocks 256 spot_nll [2.762, 2.816, 2.726, 2.784]
+saved /tmp/iecnn_work/p03_noise/runs/baseline_s1.pt, /tmp/iecnn_work/p03_noise/runs/baseline_s1.best.pt, /tmp/iecnn_work/p03_noise/runs/baseline_s1.metrics.json (best bpb 2.9311)
+[exit 0]
+P03 run done: {
+  "model": "baseline",
+  "seed": 1,
+  "bpb_256": 2.9311330561755646,
+  "bpb_256_first_at_full_batch": 2.931133311407789,
+  "full_val_bpb": 3.0060494041022134,
+  "full_minus_256": 0.07491634792664881,
+  "first256_batch_minus_training_256": 2.5523222424439496e-07,
+  "params": 64316,
+  "best_step": 4500,
+  "steps_completed": 5000,
+  "stop_reason": "steps",
+  "wall_sec": 61.62409424781799,
+  "train_elapsed_sec": 33.97696375846863,
+  "full_eval_elapsed_sec": 0.8195667266845703,
+  "first256_eval_elapsed_sec": 0.0035560131072998047,
+  "bpb_256_per_spot": [
+    2.9462805738109914,
+    2.910082787936497,
+    2.8599744737039883,
+    3.011446138490243
+  ],
+  "full_val_per_spot": [
+    3.0121728906544694,
+    3.0085159394439076,
+    2.993149940923696,
+    3.010392111958783
+  ],
+  "accuracy_256": 0.275390625,
+  "accuracy_full": 0.28266061556059224
+}
+
++ /usr/bin/python3 scripts/train_baseline.py --config /tmp/iecnn_work/p03_noise/configs/ref_baseline_s2.json --ubm /tmp/iecnn_work/p03_noise/ubm.json --train /tmp/iecnn_work/p03_noise/train_slice.bin --val /tmp/iecnn_work/p03_noise/val_slice.bin --out /tmp/iecnn_work/p03_noise/runs/baseline_s2.pt --device cuda --steps 5000 --batch-size 32 --seed 2
+/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:823: UserWarning: Support for mismatched src_key_padding_mask and src_mask is deprecated. Use same type for both instead.
+  src_key_padding_mask = F._canonical_mask(
+step 1/5000 loss 26.2888 0.4986s/step 2.0steps/s device cuda params 64316
+step 500/5000 loss 3.7313 0.0077s/step 129.3steps/s device cuda params 64316
+eval step 500: bpb 3.9418 bits/token 5.3122 acc 0.132 blocks 256 spot_nll [3.724, 3.682, 3.704, 3.619]
+step 1000/5000 loss 3.3683 0.0072s/step 138.2steps/s device cuda params 64316
+eval step 1000: bpb 3.6745 bits/token 4.9520 acc 0.138 blocks 256 spot_nll [3.463, 3.436, 3.453, 3.378]
+step 1500/5000 loss 3.3916 0.0071s/step 141.7steps/s device cuda params 64316
+eval step 1500: bpb 3.5186 bits/token 4.7419 acc 0.158 blocks 256 spot_nll [3.295, 3.29, 3.307, 3.255]
+step 2000/5000 loss 3.5215 0.0070s/step 143.1steps/s device cuda params 64316
+eval step 2000: bpb 3.4080 bits/token 4.5928 acc 0.196 blocks 256 spot_nll [3.193, 3.202, 3.186, 3.153]
+step 2500/5000 loss 2.8279 0.0069s/step 144.4steps/s device cuda params 64316
+eval step 2500: bpb 3.2803 bits/token 4.4207 acc 0.189 blocks 256 spot_nll [3.087, 3.047, 3.085, 3.038]
+step 3000/5000 loss 2.7369 0.0069s/step 145.4steps/s device cuda params 64316
+eval step 3000: bpb 3.2256 bits/token 4.3470 acc 0.213 blocks 256 spot_nll [3.09, 3.026, 2.967, 2.969]
+step 3500/5000 loss 2.9277 0.0069s/step 145.7steps/s device cuda params 64316
+eval step 3500: bpb 3.1556 bits/token 4.2526 acc 0.222 blocks 256 spot_nll [2.948, 2.95, 2.922, 2.971]
+step 4000/5000 loss 2.9571 0.0068s/step 146.2steps/s device cuda params 64316
+eval step 4000: bpb 3.1352 bits/token 4.2251 acc 0.220 blocks 256 spot_nll [2.977, 2.925, 2.842, 2.97]
+step 4500/5000 loss 2.5342 0.0068s/step 146.7steps/s device cuda params 64316
+eval step 4500: bpb 3.1374 bits/token 4.2282 acc 0.234 blocks 256 spot_nll [2.986, 2.936, 2.878, 2.924]
+step 5000/5000 loss 2.5786 0.0068s/step 146.8steps/s device cuda params 64316
+eval step 5000: bpb 3.0605 bits/token 4.1245 acc 0.231 blocks 256 spot_nll [2.914, 2.845, 2.795, 2.881]
+saved /tmp/iecnn_work/p03_noise/runs/baseline_s2.pt, /tmp/iecnn_work/p03_noise/runs/baseline_s2.best.pt, /tmp/iecnn_work/p03_noise/runs/baseline_s2.metrics.json (best bpb 3.0605)
+[exit 0]
+P03 run done: {
+  "model": "baseline",
+  "seed": 2,
+  "bpb_256": 3.060482450152573,
+  "bpb_256_first_at_full_batch": 3.060482450152573,
+  "full_val_bpb": 3.0544305693477463,
+  "full_minus_256": -0.006051880804826659,
+  "first256_batch_minus_training_256": 0.0,
+  "params": 64316,
+  "best_step": 5000,
+  "steps_completed": 5000,
+  "stop_reason": "steps",
+  "wall_sec": 61.34259510040283,
+  "train_elapsed_sec": 34.08217144012451,
+  "full_eval_elapsed_sec": 0.8377108573913574,
+  "first256_eval_elapsed_sec": 0.003508329391479492,
+  "bpb_256_per_spot": [
+    3.083800716240039,
+    2.984947148552806,
+    2.983748920209763,
+    3.1956180437225563
+  ],
+  "full_val_per_spot": [
+    3.051112691805419,
+    3.0572660243931393,
+    3.042842568555025,
+    3.066537238433221
+  ],
+  "accuracy_256": 0.2314453125,
+  "accuracy_full": 0.27348863564150905
+}
+{
+  "prompt": "P03 Measure seed noise",
+  "dataset": "enwik8",
+  "accelerator": "cuda",
+  "device": "cuda",
+  "device_name": "Tesla T4",
+  "environment": {
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "torch_version_cuda": "13.0",
+    "cudnn": 92700,
+    "cuda_available": true,
+    "device_name": "Tesla T4",
+    "device_count": 2,
+    "device_capability": [
+      7,
+      5
+    ],
+    "float32_matmul_precision": "highest"
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "steps_requested": 5000,
+  "batch_size": 32,
+  "eval_blocks_requested": 256,
+  "full_eval_batch_size": 256,
+  "pilot_train_bytes": 10000000,
+  "pilot_val_bytes": 500000,
+  "ubm_trained_on_bytes": 200000,
+  "ubm_vocab": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "val_tokens": 377675,
+  "full_val_blocks": 94418,
+  "runs": {
+    "iecnn_s0": {
+      "model": "iecnn",
+      "seed": 0,
+      "bpb_256": 3.212334137916544,
+      "bpb_256_first_at_full_batch": 3.212334393148768,
+      "full_val_bpb": 3.2095936623000982,
+      "full_minus_256": -0.00274047561644597,
+      "first256_batch_minus_training_256": 2.5523222380030575e-07,
+      "params": 62834,
+      "best_step": 5000,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 325.8917417526245,
+      "train_elapsed_sec": 290.8716251850128,
+      "full_eval_elapsed_sec": 12.511021852493286,
+      "first256_eval_elapsed_sec": 0.039670705795288086,
+      "bpb_256_per_spot": [
+        3.2346633535400855,
+        3.232426305717351,
+        3.113479302868164,
+        3.2704083054048083
+      ],
+      "full_val_per_spot": [
+        3.2156729466477985,
+        3.2126701150089603,
+        3.1918704226566885,
+        3.218209818828649
+      ],
+      "accuracy_256": 0.1064453125,
+      "accuracy_full": 0.11226937660191913
+    },
+    "iecnn_s1": {
+      "model": "iecnn",
+      "seed": 1,
+      "bpb_256": 3.251689160214685,
+      "bpb_256_first_at_full_batch": 3.251689160214685,
+      "full_val_bpb": 3.219694772437763,
+      "full_minus_256": -0.03199438777692176,
+      "first256_batch_minus_training_256": 0.0,
+      "params": 62834,
+      "best_step": 5000,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 319.80196833610535,
+      "train_elapsed_sec": 292.3596112728119,
+      "full_eval_elapsed_sec": 11.922084093093872,
+      "first256_eval_elapsed_sec": 0.032909393310546875,
+      "bpb_256_per_spot": [
+        3.2437746612588088,
+        3.2410677147230302,
+        3.2148681535135277,
+        3.3094693438694267
+      ],
+      "full_val_per_spot": [
+        3.2212273439252295,
+        3.2230090955301915,
+        3.2041030022585164,
+        3.2304859596290854
+      ],
+      "accuracy_256": 0.0888671875,
+      "accuracy_full": 0.11203107458323625
+    },
+    "iecnn_s2": {
+      "model": "iecnn",
+      "seed": 2,
+      "bpb_256": 3.2198466431944976,
+      "bpb_256_first_at_full_batch": 3.2198466431944976,
+      "full_val_bpb": 3.286328700688968,
+      "full_minus_256": 0.06648205749447023,
+      "first256_batch_minus_training_256": 0.0,
+      "params": 62834,
+      "best_step": 3500,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 316.382132768631,
+      "train_elapsed_sec": 289.03453254699707,
+      "full_eval_elapsed_sec": 11.952036619186401,
+      "first256_eval_elapsed_sec": 0.03636312484741211,
+      "bpb_256_per_spot": [
+        3.1552298162733075,
+        3.1778604007213476,
+        3.1871277376476717,
+        3.365945992173863
+      ],
+      "full_val_per_spot": [
+        3.300993427033774,
+        3.2775593164331123,
+        3.2706308583853136,
+        3.2961844089755643
+      ],
+      "accuracy_256": 0.0947265625,
+      "accuracy_full": 0.10420417716960749
+    },
+    "baseline_s0": {
+      "model": "baseline",
+      "seed": 0,
+      "bpb_256": 2.9717785325976886,
+      "bpb_256_first_at_full_batch": 2.9717787878299124,
+      "full_val_bpb": 2.9807369367731975,
+      "full_minus_256": 0.00895840417550886,
+      "first256_batch_minus_training_256": 2.5523222380030575e-07,
+      "params": 64316,
+      "best_step": 5000,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 61.56262922286987,
+      "train_elapsed_sec": 34.23178434371948,
+      "full_eval_elapsed_sec": 0.86800217628479,
+      "first256_eval_elapsed_sec": 0.004052400588989258,
+      "bpb_256_per_spot": [
+        2.8698573104806364,
+        3.0167047769305295,
+        2.903373685259926,
+        3.1021841602951685
+      ],
+      "full_val_per_spot": [
+        2.9750874431016325,
+        2.9911851822945796,
+        2.97389605426704,
+        2.982799578923681
+      ],
+      "accuracy_256": 0.2607421875,
+      "accuracy_full": 0.28705861170539515
+    },
+    "baseline_s1": {
+      "model": "baseline",
+      "seed": 1,
+      "bpb_256": 2.9311330561755646,
+      "bpb_256_first_at_full_batch": 2.931133311407789,
+      "full_val_bpb": 3.0060494041022134,
+      "full_minus_256": 0.07491634792664881,
+      "first256_batch_minus_training_256": 2.5523222424439496e-07,
+      "params": 64316,
+      "best_step": 4500,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 61.62409424781799,
+      "train_elapsed_sec": 33.97696375846863,
+      "full_eval_elapsed_sec": 0.8195667266845703,
+      "first256_eval_elapsed_sec": 0.0035560131072998047,
+      "bpb_256_per_spot": [
+        2.9462805738109914,
+        2.910082787936497,
+        2.8599744737039883,
+        3.011446138490243
+      ],
+      "full_val_per_spot": [
+        3.0121728906544694,
+        3.0085159394439076,
+        2.993149940923696,
+        3.010392111958783
+      ],
+      "accuracy_256": 0.275390625,
+      "accuracy_full": 0.28266061556059224
+    },
+    "baseline_s2": {
+      "model": "baseline",
+      "seed": 2,
+      "bpb_256": 3.060482450152573,
+      "bpb_256_first_at_full_batch": 3.060482450152573,
+      "full_val_bpb": 3.0544305693477463,
+      "full_minus_256": -0.006051880804826659,
+      "first256_batch_minus_training_256": 0.0,
+      "params": 64316,
+      "best_step": 5000,
+      "steps_completed": 5000,
+      "stop_reason": "steps",
+      "wall_sec": 61.34259510040283,
+      "train_elapsed_sec": 34.08217144012451,
+      "full_eval_elapsed_sec": 0.8377108573913574,
+      "first256_eval_elapsed_sec": 0.003508329391479492,
+      "bpb_256_per_spot": [
+        3.083800716240039,
+        2.984947148552806,
+        2.983748920209763,
+        3.1956180437225563
+      ],
+      "full_val_per_spot": [
+        3.051112691805419,
+        3.0572660243931393,
+        3.042842568555025,
+        3.066537238433221
+      ],
+      "accuracy_256": 0.2314453125,
+      "accuracy_full": 0.27348863564150905
+    }
+  },
+  "aggregates": {
+    "iecnn": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "bpb_256": {
+        "values": [
+          3.212334137916544,
+          3.251689160214685,
+          3.2198466431944976
+        ],
+        "mean": 3.2279566471085754,
+        "stdev": 0.020893385738949957
+      },
+      "full_val_bpb": {
+        "values": [
+          3.2095936623000982,
+          3.219694772437763,
+          3.286328700688968
+        ],
+        "mean": 3.2385390451422764,
+        "stdev": 0.041694082187486416
+      },
+      "full_minus_256": {
+        "values": [
+          -0.00274047561644597,
+          -0.03199438777692176,
+          0.06648205749447023
+        ],
+        "mean": 0.010582398033700832,
+        "stdev": 0.05057199610501544
+      },
+      "full_val_per_spot": [
+        {
+          "values": [
+            3.2156729466477985,
+            3.2212273439252295,
+            3.300993427033774
+          ],
+          "mean": 3.2459645725356006,
+          "stdev": 0.047737238638349666
+        },
+        {
+          "values": [
+            3.2126701150089603,
+            3.2230090955301915,
+            3.2775593164331123
+          ],
+          "mean": 3.237746175657421,
+          "stdev": 0.034864570316774826
+        },
+        {
+          "values": [
+            3.1918704226566885,
+            3.2041030022585164,
+            3.2706308583853136
+          ],
+          "mean": 3.2222014277668394,
+          "stdev": 0.042384741516859135
+        },
+        {
+          "values": [
+            3.218209818828649,
+            3.2304859596290854,
+            3.2961844089755643
+          ],
+          "mean": 3.2482933958110998,
+          "stdev": 0.04192657587589559
+        }
+      ]
+    },
+    "baseline": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "bpb_256": {
+        "values": [
+          2.9717785325976886,
+          2.9311330561755646,
+          3.060482450152573
+        ],
+        "mean": 2.9877980129752757,
+        "stdev": 0.0661459314261334
+      },
+      "full_val_bpb": {
+        "values": [
+          2.9807369367731975,
+          3.0060494041022134,
+          3.0544305693477463
+        ],
+        "mean": 3.0137389700743857,
+        "stdev": 0.03744375701152918
+      },
+      "full_minus_256": {
+        "values": [
+          0.00895840417550886,
+          0.07491634792664881,
+          -0.006051880804826659
+        ],
+        "mean": 0.025940957099110335,
+        "stdev": 0.043072831852924716
+      },
+      "full_val_per_spot": [
+        {
+          "values": [
+            2.9750874431016325,
+            3.0121728906544694,
+            3.051112691805419
+          ],
+          "mean": 3.012791008520507,
+          "stdev": 0.03801639333748511
+        },
+        {
+          "values": [
+            2.9911851822945796,
+            3.0085159394439076,
+            3.0572660243931393
+          ],
+          "mean": 3.018989048710542,
+          "stdev": 0.034262719337449635
+        },
+        {
+          "values": [
+            2.97389605426704,
+            2.993149940923696,
+            3.042842568555025
+          ],
+          "mean": 3.0032961879152538,
+          "stdev": 0.03557548599985812
+        },
+        {
+          "values": [
+            2.982799578923681,
+            3.010392111958783,
+            3.066537238433221
+          ],
+          "mean": 3.0199096431052284,
+          "stdev": 0.04267243201853607
+        }
+      ]
+    }
+  },
+  "total_kernel_sec": 1213.555809020996
+}
+P03_NOISE_DONE
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 494847 bytes to __results__.html

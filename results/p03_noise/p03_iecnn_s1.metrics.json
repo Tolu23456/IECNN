@@ -1,0 +1,165 @@
+{
+  "config_path": "/tmp/iecnn_work/p03_noise/configs/ref_iecnn_s1.json",
+  "model_config": {
+    "num_dots": 1,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 4,
+    "embed_dim": 36,
+    "hidden_dim": 48,
+    "focus_dim": 0,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 1,
+    "joint_mode": "chain",
+    "chain_lags": 1,
+    "chain_recurrent": true,
+    "chain_hidden": 48,
+    "prefix_recurrent": true,
+    "prefix_scan_hidden": 36,
+    "chain_prefix_step": true
+  },
+  "loss_config": {
+    "claim": 0.25,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "train_config": {
+    "steps": 5000,
+    "steps_completed": 5000,
+    "stop_reason": "steps",
+    "max_seconds": null,
+    "batch_size": 32,
+    "lr": 0.003,
+    "warmup": 100,
+    "seed": 1,
+    "device": "cuda",
+    "device_type": "cuda",
+    "eval_every": 500,
+    "eval_blocks": 256
+  },
+  "vocab_size": 543,
+  "ubm_fingerprint": "20486802c948015c70e06b26ccd97cb8ae3f69b8c6731cf4c0a4d42481f54229",
+  "params": 62834,
+  "best_bpb": 3.251689160214685,
+  "best_step": 5000,
+  "best_metrics": {
+    "bpb": 3.251689160214685,
+    "unary_bpb": 4.25626787950896,
+    "bits_per_token": 4.382159219820571,
+    "unary_bits_per_token": 5.735986009494497,
+    "accuracy": 0.0888671875,
+    "settle_rate": 0.9853515625,
+    "mean_rounds": 3.91796875,
+    "claims_per_block_per_dot": [
+      14.71484375
+    ],
+    "claim_accuracy_by_dot": [
+      0.0809662863612175
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.024342119693756104
+    ],
+    "per_spot_nll": [
+      3.0652196407318115,
+      3.0889883041381836,
+      3.0117905139923096,
+      2.983926296234131
+    ],
+    "per_spot_unary_nll": [
+      3.623556613922119,
+      3.977989912033081,
+      4.093942642211914,
+      4.2080397605896
+    ],
+    "per_spot_bpb": [
+      3.2437746612588088,
+      3.2410677147230302,
+      3.2148681535135277,
+      3.3094693438694267
+    ],
+    "per_spot_unary_bpb": [
+      3.834635851762683,
+      4.173837322761054,
+      4.36998714273516,
+      4.667132228778818
+    ],
+    "mean_belief_entropy": 3.8997561931610107,
+    "mean_belief_maxprob": 0.10274634510278702,
+    "per_spot_belief_entropy": [
+      3.790060043334961,
+      3.880843162536621,
+      3.9402835369110107,
+      3.9878385066986084
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "last_metrics": {
+    "bpb": 3.251689160214685,
+    "unary_bpb": 4.25626787950896,
+    "bits_per_token": 4.382159219820571,
+    "unary_bits_per_token": 5.735986009494497,
+    "accuracy": 0.0888671875,
+    "settle_rate": 0.9853515625,
+    "mean_rounds": 3.91796875,
+    "claims_per_block_per_dot": [
+      14.71484375
+    ],
+    "claim_accuracy_by_dot": [
+      0.0809662863612175
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.024342119693756104
+    ],
+    "per_spot_nll": [
+      3.0652196407318115,
+      3.0889883041381836,
+      3.0117905139923096,
+      2.983926296234131
+    ],
+    "per_spot_unary_nll": [
+      3.623556613922119,
+      3.977989912033081,
+      4.093942642211914,
+      4.2080397605896
+    ],
+    "per_spot_bpb": [
+      3.2437746612588088,
+      3.2410677147230302,
+      3.2148681535135277,
+      3.3094693438694267
+    ],
+    "per_spot_unary_bpb": [
+      3.834635851762683,
+      4.173837322761054,
+      4.36998714273516,
+      4.667132228778818
+    ],
+    "mean_belief_entropy": 3.8997561931610107,
+    "mean_belief_maxprob": 0.10274634510278702,
+    "per_spot_belief_entropy": [
+      3.790060043334961,
+      3.880843162536621,
+      3.9402835369110107,
+      3.9878385066986084
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 256,
+    "bytes": 1380
+  },
+  "train_elapsed_sec": 292.3596112728119,
+  "steps_per_sec": 17.102225503146908,
+  "elapsed_sec": 292.3603866100311,
+  "checkpoint": "/tmp/iecnn_work/p03_noise/runs/iecnn_s1.pt",
+  "best_checkpoint": "/tmp/iecnn_work/p03_noise/runs/iecnn_s1.best.pt",
+  "samples_path": null
+}
