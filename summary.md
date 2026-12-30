@@ -3,7 +3,8 @@ Last updated: 2026-12-30   |   Session #: 3 (G4-open pack P00)
 
 ## 0. G4-OPEN PACK STATUS
 - Build pack imported at `pack/`; tag `g4-stable` recreated at `b7d4f02` with owner approval; branch `experiments/g4-open` created from it. `main` untouched.
-- P00 Orient complete (`pack/reports/P00_orient.md`): local unittest 61 run / 40 passed / 21 skipped (torch absent), smoke reference pass. Next: P01 CI. Working rules: `pack/AGENT_RULES.md`, target `pack/specs/TARGET.md`.
+- P00 Orient complete (`pack/reports/P00_orient.md`): local unittest 61 run / 40 passed / 21 skipped (torch absent), smoke reference pass.
+- P01 CI complete (`pack/reports/P01_ci.md`): GitHub Actions workflow on `experiments/**` installs CPU torch, runs pytest (63 passed, 4 warnings), smoke reference, 30-step copy gate, uploads logs artifact. Leakage test in `tests/test_leakage.py` proven to fail on injected future-target leak (run 52740830303 red) and pass after removal (run 52741045826 green). Next: P02 Reproduce. Working rules: `pack/AGENT_RULES.md`, target `pack/specs/TARGET.md`.
 
 ## 1. GOAL
 Build pure **G4 IECNN** strong enough to beat the matched Transformer on enwik8 under the documented protocol (G4 **not yet passed**). Strict bans (no attention, softmax token-mixing, GRU/LSTM, MLP blocks or transformer blocks in the IECNN core; vocabulary belief normalization `Bel`/softmax allowed) define G4. Stable G4 is frozen on protected `main`; experimental work runs on separate branches/worktrees cloned from frozen G4, with unconstrained dot-based IECNN used to discover mechanisms. "Works" means beating the matched baseline at the tested matched budget **and** proving dots/spots/writes/settlement/blocks/ablations genuinely contribute. Port a mechanism only after two fresh-clone confirmations, documentation and explicit user approval. Local host is pure Python (no PyTorch); all PyTorch execution is on Kaggle (CPU validation kernels, T4 GPU runs).
