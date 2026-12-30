@@ -82,6 +82,46 @@ noise threshold **0.08 bpb** (2 × pooled full-val seed sd 0.0396). Number
 source: the JSON records in `results/p03_noise/`. P02's historical anchors
 remain tied to the pre-P03 256-block configs at commit `d146bcf`.
 
+## P04 skill decomposition (G4-open, T4)
+
+- Kernel `voidmaster000/iecnn-g4open-p04-skill` (version 1, T4, 2026-12-30,
+  Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700; total kernel
+  **1800.37 s**). Records: `results/p04_where_is_skill/`
+  (`p04_skill_summary.json`, `p04_skill_manifest.json`, `p04_skill_ubm.json`,
+  per-variant `p04_{A_full,B_readout_only,C_dots_only,D_unigram_unary}`
+  `.config.json`/`.metrics.json`/`.fullval.json`, and
+  `p04_where_is_skill_kernel.log`).
+- Protocol: same 200 KB train-only UBM (vocab 543, fingerprint `20486802…`),
+  10 MB train / 500 KB val slices, test never read, batch 32, 5,000 steps,
+  seed 0, lr 0.003, warmup 100. Every best checkpoint was scored on all
+  **94,418** non-overlapping blocks of the 500 KB val slice
+  (`eval_batch_size=256`). All runs used the reference `z_base_prefix_step`
+  shape and completed 5,000 steps with `stop_reason="steps"`.
+- Variants: A full chain with dot beliefs (`unary_source="dots"`); B chain
+  readout with uniform unary (`unary_source="uniform"`); C dots-only
+  factorized (`joint_mode="factorized"`, 46,226 params); D chain with a
+  frozen add-1 smoothed unigram unary from the 10 MB train slice
+  (`unary_source="unigram"`, 7,704,816 train tokens, buffer verification
+  `frozen_unigram_verified=true`).
+
+| Variant | Full-val bpb | Params | Best step | Wall (s) | Per-spot bpb |
+|---|---:|---:|---:|---:|---|
+| A full | **3.2096** | 62,834 | 5000 | 444.3 | [3.2157, 3.2127, 3.1919, 3.2182] |
+| B readout-only (uniform unary) | **3.1922** | 62,834 | 5000 | 442.5 | [3.2007, 3.1945, 3.1752, 3.1984] |
+| C dots-only (factorized) | **4.0515** | 46,226 | 4500 | 382.7 | [3.4519, 4.0946, 4.2774, 4.3814] |
+| D unigram unary + chain | **3.1951** | 62,834 | 5000 | 427.2 | [3.2082, 3.2005, 3.1778, 3.1941] |
+
+A reproduces P03 seed-0 full-val 3.2096 exactly. Contributions
+(`p04_skill_summary.json`): A−B **+0.0174 bpb** (uniform unary beats dot
+beliefs; dots contribute no measurable positive skill, fail the
+pre-registered >=0.30 margin by 0.2826 bpb and are inside 0.08 noise);
+C−A **+0.8419 bpb** (removing chain readout costs ~0.84 bpb, so the chain
+readout carries the skill); A−D **+0.0145 bpb**; B−D **−0.0030 bpb**. A's
+per-round bpb [3.2250, 3.2087, 3.2095, 3.2096] (round 4 equals final bpb;
+flat after round 2). A's dot-belief unary bpb is 4.2283 vs C's factorized
+product 4.0515 (C's beliefs are 0.1768 lower despite factorized-only
+training).
+
 ## Synthetic gates (G3)
 
 - Kernel: `voidmaster000/iecnn-v0-synthetic-gates-cpu` (CPU, 300 steps, seed 0,

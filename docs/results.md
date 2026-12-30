@@ -6,7 +6,7 @@ All numbers below come from recorded Kaggle runs of this repository's code. The 
 
 - **Local pure Python (cleaned stable G4):** `python3 -m pytest -q` → 40 passed, 21 skipped (the 21 skips are `tests/test_torch_model.py` on the local host, which has no PyTorch). `python3 -m py_compile src/iecnn/*.py scripts/*.py tests/*.py` clean. Smoke reference (`PYTHONPATH=src python3 scripts/smoke_reference.py`) passes.
 - **Kaggle CPU, torch preinstalled, cleaned frozen stable G4** (`voidmaster000/iecnn-v0-foundation-cpu29`, 2026-12-23, torch 2.11.0+cpu): `pytest -q` → **61 passed, 3 warnings** (all pure-Python tests plus torch forward/backward, retained chain/prefix recurrence and scan, focus allocation, coverage masks, ablations, STE cost gradient, shared-dot parameter count, tiny-batch overfit, baseline causality/padding finiteness, IECNN/baseline generation, and a train time-cap + prompt-samples smoke test). The smoke reference script and 30-step copy stage-1 gate also ran successfully (`STAGE1_DONE`); log and stage-1 records are under `results/foundation_cpu29/`. Earlier kernel `voidmaster000/iecnn-v0-foundation-cpu` (2026-12-22) reported 49 passed, 2 warnings on the initial tree.
-- **Recorded run records:** `results/synthetic_gates/`, `results/enwik8_pilot/`, `results/enwik8_long/`, `results/foundation_cpu29/`, `results/p02_reproduce/`, `results/p03_noise/`.
+- **Recorded run records:** `results/synthetic_gates/`, `results/enwik8_pilot/`, `results/enwik8_long/`, `results/foundation_cpu29/`, `results/p02_reproduce/`, `results/p03_noise/`, `results/p04_where_is_skill/`.
 
 ## 2. Synthetic gates (G3)
 
@@ -320,4 +320,19 @@ Kernel `voidmaster000/iecnn-g4open-p03-noise` (T4, 2026-12-30, Python 3.13.16, t
 | Baseline | 1 | 2.9311 | 3.0060 | +0.0749 | 64,316 | 4500 | 61.6 |
 | Baseline | 2 | 3.0605 | 3.0544 | −0.0061 | 64,316 | 5000 | 61.3 |
 
-Mean ± stdev (seeds 0,1,2): IECNN 256-block **3.2280 ± 0.0209**, full-val **3.2385 ± 0.0417**; baseline 256-block **2.9878 ± 0.0661**, full-val **3.0137 ± 0.0374**. Full-val evaluation takes ~12 s per IECNN checkpoint and <1 s per baseline checkpoint. The 256-block subset can misstate a checkpoint by up to 0.075 bpb and understates baseline seed spread. Fixed for all later work in `pack/specs/TARGET.md`: full-val **94,418 blocks** (`eval_blocks=94418`, now set in `configs/g4open/ref_iecnn.json` and `ref_baseline.json`) and noise threshold **0.08 bpb** (2 × pooled full-val seed sd 0.0396; recorded decisions in `.context/decisions.md`). Original P02 256-block anchors (3.2123 / 2.9718) remain historical records tied to the pre-P03 configs at commit `d146bcf`.
+Mean ± stdev (seeds 0,1,2): IECNN 256-block **3.2280 ± 0.0209**, full-val **3.2385 ± 0.0417**; baseline 256-block **2.9878 ± 0.0661**, full-val **3.0137 ± 0.0374**. Full-val evaluation takes ~12 s per IECNN checkpoint and <1 s per baseline checkpoint. The 256-block subset can misstate a checkpoint by up to 0.075 bpb and understates baseline seed spread. Fixed for all later work in `pack/specs/TARGET.md`: full-val **94,418 blocks** (`eval_blocks=94418`, now set in `configs/g4open/ref_iecnn.json` and `ref_baseline.json`) and noise threshold **0.08 bpb** (2 × pooled full-val seed sd 0.0396; recorded decisions in `.context/decisions.md`). Original P02 256-block anchors (3.2123 / 2.9718) remain historical records tied to the pre-P03 256-block configs at commit `d146bcf`.
+
+## 16. G4-open P04 skill decomposition (T4)
+
+Kernel `voidmaster000/iecnn-g4open-p04-skill` (T4, 2026-12-30, Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700; total kernel **1800.37 s**) trained four 5,000-step, seed-0 variants on the same protocol as P03 (200 KB train-only UBM, vocab 543, fingerprint `20486802…`; 10 MB train / 500 KB val slices; test never read; batch 32, lr 0.003, warmup 100) and scored each best checkpoint on all **94,418** full-val blocks (`eval_batch_size=256`). Records: `results/p04_where_is_skill/` (summary, manifest, UBM, per-variant config/metrics/fullval JSON, kernel log). All four completed 5,000 steps with `stop_reason="steps"` and params <= 64,316.
+
+| Variant | Full-val bpb | Params | Best step | Wall (s) | Per-spot bpb |
+|---|---:|---:|---:|---:|---|
+| A full chain + dot beliefs | **3.2096** | 62,834 | 5000 | 444.3 | [3.2157, 3.2127, 3.1919, 3.2182] |
+| B readout-only chain, uniform unary | **3.1922** | 62,834 | 5000 | 442.5 | [3.2007, 3.1945, 3.1752, 3.1984] |
+| C dots-only factorized | **4.0515** | 46,226 | 4500 | 382.7 | [3.4519, 4.0946, 4.2774, 4.3814] |
+| D frozen train-unigram unary + chain | **3.1951** | 62,834 | 5000 | 427.2 | [3.2082, 3.2005, 3.1778, 3.1941] |
+
+A reproduces P03 seed-0 full-val 3.2096 exactly. D's add-1 smoothed unigram buffer was built from the 10 MB train slice only (7,704,816 tokens) and verified (`frozen_unigram_verified=true`). A per-round full-val bpb (round-r workspace beliefs substituted into the trained chain law): [3.2250, 3.2087, 3.2095, 3.2096] with round-4 equal to final bpb; movement after round 2 is negligible.
+
+**Blunt decomposition:** A−B = **+0.0174 bpb** — replacing dot log-beliefs with a uniform unary *improves* the model, so at N=1 dots contribute no measurable positive skill; this is far inside the 0.08 bpb noise threshold and fails the pre-registered A−B >= 0.30 bpb pass criterion by 0.2826 bpb. C−A = **+0.8419 bpb** — removing the chain readout costs 0.84 bpb, so the chain readout carries essentially all of the skill. D also beats full A (A−D = +0.0145 bpb; B−D = −0.0030 bpb). A's dot-belief unary bpb is 4.2283, while C's factorized product final beliefs reach 4.0515, so the dot beliefs are actually better when trained factorized alone than when co-trained with the chain. **G4 not passed; dots at the current N=1 config do not contribute, and P05 must test whether multiple dots/specialization change that.**

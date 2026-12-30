@@ -1,0 +1,162 @@
+{
+  "run": "p04_D_unigram_unary",
+  "variant": "D_unigram_unary",
+  "seed": 0,
+  "params": 62834,
+  "model_config": {
+    "num_dots": 1,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 4,
+    "embed_dim": 36,
+    "hidden_dim": 48,
+    "focus_dim": 0,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0,
+    "joint_mode": "chain",
+    "chain_lags": 1,
+    "chain_recurrent": true,
+    "chain_hidden": 48,
+    "prefix_recurrent": true,
+    "prefix_scan_hidden": 36,
+    "chain_prefix_step": true,
+    "unary_source": "unigram"
+  },
+  "loss_config": {
+    "claim": 0.25,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "steps_completed": 5000,
+  "stop_reason": "steps",
+  "best_step": 5000,
+  "training_best_bpb_fullval": 3.195142431139424,
+  "training_best_metrics": {
+    "bpb": 3.195142431139424,
+    "unary_bpb": 4.056948257693702,
+    "bits_per_token": 4.230015555826187,
+    "unary_bits_per_token": 5.370951251492883,
+    "accuracy": 0.11095077209854053,
+    "settle_rate": 0.9972833569870152,
+    "mean_rounds": 3.8681289584613103,
+    "claims_per_block_per_dot": [
+      13.725708961486816
+    ],
+    "claim_accuracy_by_dot": [
+      0.12345577031373978
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.031742364168167114
+    ],
+    "per_spot_nll": [
+      2.9415534511427905,
+      2.9352298422970198,
+      2.9222715080810864,
+      2.9290425951619397
+    ],
+    "per_spot_unary_nll": [
+      3.0832402190260333,
+      3.782169117647059,
+      3.9741108024952867,
+      4.051926671821051
+    ],
+    "per_spot_bpb": [
+      3.208222683087072,
+      3.2004801578011643,
+      3.1778292482245085,
+      3.1940917299594656
+    ],
+    "per_spot_unary_bpb": [
+      3.36275419514908,
+      4.1239554872489785,
+      4.32165372345822,
+      4.418585613689328
+    ],
+    "mean_belief_entropy": 3.670724861784829,
+    "mean_belief_maxprob": 0.14482660383878074,
+    "per_spot_belief_entropy": [
+      3.123679740621492,
+      3.6820591015484334,
+      3.884435767014764,
+      3.9927264928297572
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 94418,
+    "bytes": 499996
+  },
+  "frozen_unigram": {
+    "source": "training slice token counts only",
+    "smoothing": "add-one",
+    "train_tokens": 7704816,
+    "vocab_size": 543
+  },
+  "frozen_unigram_verified": true,
+  "full_eval_batch_size": 256,
+  "full_val": {
+    "bpb": 3.195142431139424,
+    "unary_bpb": 4.056948257693702,
+    "bits_per_token": 4.230015555826187,
+    "unary_bits_per_token": 5.370951251492883,
+    "accuracy": 0.11095077209854053,
+    "settle_rate": 0.9972833569870152,
+    "mean_rounds": 3.8681289584613103,
+    "claims_per_block_per_dot": [
+      13.725708961486816
+    ],
+    "claim_accuracy_by_dot": [
+      0.12345577031373978
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.031742364168167114
+    ],
+    "per_spot_nll": [
+      2.9415534511427905,
+      2.9352298422970198,
+      2.9222715080810864,
+      2.9290425951619397
+    ],
+    "per_spot_unary_nll": [
+      3.0832402190260333,
+      3.782169117647059,
+      3.9741108024952867,
+      4.051926671821051
+    ],
+    "per_spot_bpb": [
+      3.208222683087072,
+      3.2004801578011643,
+      3.1778292482245085,
+      3.1940917299594656
+    ],
+    "per_spot_unary_bpb": [
+      3.36275419514908,
+      4.1239554872489785,
+      4.32165372345822,
+      4.418585613689328
+    ],
+    "mean_belief_entropy": 3.670724861784829,
+    "mean_belief_maxprob": 0.14482660383878074,
+    "per_spot_belief_entropy": [
+      3.123679740621492,
+      3.6820591015484334,
+      3.884435767014764,
+      3.9927264928297572
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 94418,
+    "bytes": 499996
+  },
+  "full_eval_elapsed_sec": 11.576286792755127,
+  "train_wall_sec": 427.17759370803833,
+  "train_elapsed_sec": 399.56605195999146,
+  "final_round_minus_bpb": null,
+  "config_record_file": "p04_D_unigram_unary.config.json",
+  "metrics_record_file": "p04_D_unigram_unary.metrics.json"
+}

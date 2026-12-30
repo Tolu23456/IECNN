@@ -1,0 +1,157 @@
+{
+  "run": "p04_C_dots_only",
+  "variant": "C_dots_only",
+  "seed": 0,
+  "params": 46226,
+  "model_config": {
+    "num_dots": 1,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 4,
+    "embed_dim": 36,
+    "hidden_dim": 48,
+    "focus_dim": 0,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0,
+    "joint_mode": "factorized",
+    "chain_lags": 1,
+    "chain_recurrent": false,
+    "chain_hidden": 0,
+    "prefix_recurrent": true,
+    "prefix_scan_hidden": 36,
+    "chain_prefix_step": false,
+    "unary_source": "dots"
+  },
+  "loss_config": {
+    "claim": 0.25,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "steps_completed": 5000,
+  "stop_reason": "steps",
+  "best_step": 4500,
+  "training_best_bpb_fullval": 4.051503122374545,
+  "training_best_metrics": {
+    "bpb": 4.051503122374545,
+    "unary_bpb": 4.051503122374545,
+    "bits_per_token": 5.363742493949201,
+    "unary_bits_per_token": 5.363742493949201,
+    "accuracy": 0.12801319663623462,
+    "settle_rate": 0.9859428286979177,
+    "mean_rounds": 3.9042131796903132,
+    "claims_per_block_per_dot": [
+      14.384830474853516
+    ],
+    "claim_accuracy_by_dot": [
+      0.12224531918764114
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.03070015460252762
+    ],
+    "per_spot_nll": [
+      3.1649380944311467,
+      3.75526415778771,
+      3.9334356266813533,
+      4.017815392721727
+    ],
+    "per_spot_unary_nll": [
+      3.1649380944311467,
+      3.75526415778771,
+      3.9334356266813533,
+      4.017815392721727
+    ],
+    "per_spot_bpb": [
+      3.451858466544481,
+      4.094619184879929,
+      4.277421432577394,
+      4.381387604124886
+    ],
+    "per_spot_unary_bpb": [
+      3.451858466544481,
+      4.094619184879929,
+      4.277421432577394,
+      4.381387604124886
+    ],
+    "mean_belief_entropy": 3.738774320044907,
+    "mean_belief_maxprob": 0.12643039131839268,
+    "per_spot_belief_entropy": [
+      3.2523072269058866,
+      3.776185089177911,
+      3.937590025207058,
+      3.9890126220635898
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 94418,
+    "bytes": 499996
+  },
+  "frozen_unigram": null,
+  "frozen_unigram_verified": null,
+  "full_eval_batch_size": 256,
+  "full_val": {
+    "bpb": 4.051503122374545,
+    "unary_bpb": 4.051503122374545,
+    "bits_per_token": 5.363742493949201,
+    "unary_bits_per_token": 5.363742493949201,
+    "accuracy": 0.12801319663623462,
+    "settle_rate": 0.9859428286979177,
+    "mean_rounds": 3.9042131796903132,
+    "claims_per_block_per_dot": [
+      14.384830474853516
+    ],
+    "claim_accuracy_by_dot": [
+      0.12224531918764114
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.03070015460252762
+    ],
+    "per_spot_nll": [
+      3.1649380944311467,
+      3.75526415778771,
+      3.9334356266813533,
+      4.017815392721727
+    ],
+    "per_spot_unary_nll": [
+      3.1649380944311467,
+      3.75526415778771,
+      3.9334356266813533,
+      4.017815392721727
+    ],
+    "per_spot_bpb": [
+      3.451858466544481,
+      4.094619184879929,
+      4.277421432577394,
+      4.381387604124886
+    ],
+    "per_spot_unary_bpb": [
+      3.451858466544481,
+      4.094619184879929,
+      4.277421432577394,
+      4.381387604124886
+    ],
+    "mean_belief_entropy": 3.738774320044907,
+    "mean_belief_maxprob": 0.12643039131839268,
+    "per_spot_belief_entropy": [
+      3.2523072269058866,
+      3.776185089177911,
+      3.937590025207058,
+      3.9890126220635898
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 94418,
+    "bytes": 499996
+  },
+  "full_eval_elapsed_sec": 10.018110513687134,
+  "train_wall_sec": 382.6706142425537,
+  "train_elapsed_sec": 355.37098002433777,
+  "final_round_minus_bpb": null,
+  "config_record_file": "p04_C_dots_only.config.json",
+  "metrics_record_file": "p04_C_dots_only.metrics.json"
+}
