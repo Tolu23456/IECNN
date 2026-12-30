@@ -169,8 +169,43 @@ loses to the matched baseline at 1,000 steps and N=4 is worse than N=1,
 while dots clearly beat their uniform controls by >3.1 bpb (so dot+settlement
 can use the causal context; uniform controls equal exact uniform CE up to
 float32 accumulation). The screen does not satisfy the original "wins beyond
-noise" condition; the user-modified E01 plan proceeds to the 5,000-step
-full-val stage for the full record (including the flag-off reference).
+noise" condition; the user-modified E01 plan proceeded to the 5,000-step
+full-val stage for the full record (below).
+
+## E01 causal-workspace full stage (G4-open, T4)
+
+- Kernel `voidmaster000/iecnn-g4open-e01-causal-full` (version 1, T4,
+  2026-12-30, Python 3.13.16, torch 2.11.0+cu130, CUDA 13.0, cuDNN 92700;
+  total kernel **1675.21 s**). Records: `results/e01_full/`
+  (`e01_full_summary.json`, `e01_full_manifest.json`, `e01_full_ubm.json`,
+  per-variant `e01_full_*.config.json`/`.metrics.json`/`.fullval.json`,
+  `e01_full_kernel.log`).
+- Protocol: same 200 KB train-only UBM (vocab 543, fingerprint `20486802…`),
+  10 MB train / 500 KB val, test never read, batch 32, seed 0, 5,000 steps.
+  All runs completed 5,000 steps with `stop_reason="steps"`; params <= 64,316.
+  E01 scored exact **377,672** target positions (94,418 K=4 blocks, 499,996
+  bytes, `eval_batch_size=256`).
+
+| Run (seed 0, 5,000 steps) | Full-val bpb | Params | Wall (s) | Best step | Notes |
+|---|---:|---:|---:|---:|---|
+| causal_n1 | **3.3402** | 40,610 | 266.3 | 5000 | rounds [3.3687, 3.3409, 3.3405, 3.3402]; settle 0.9993 |
+| causal_n4 | **3.2900** | 64,300 | 268.2 | 5000 | rounds [3.3778, 3.3170, 3.2945, 3.2900]; settle 0.6347 |
+| nodots_n1 (uniform control) | **6.8621** | 40,610 | 249.8 | 5000 | all rounds 6.862072 |
+| nodots_n4 (uniform control) | **6.8621** | 64,300 | 256.6 | 5000 | all rounds 6.862072 |
+| flagoff_ref (previous best) | **3.2096** | 62,834 | 330.8 | 5000 | reproduces P04 A exactly (diff 0.0) |
+| baseline anchor | **2.9807** | 64,316 | 119.0 | 5000 | per-spot [2.9751, 2.9912, 2.9739, 2.9828] |
+
+Contrasts (`e01_full_summary.json`): causal_n1 − nodots_n1 = **−3.5219**;
+causal_n4 − nodots_n4 = **−3.5720**; causal_n1 − baseline = **+0.3594**
+(worse); causal_n4 − baseline = **+0.3093** (worse); n4 − n1 = **−0.0502**
+(N=4 better at 5k; single seed); causal_n1 − flag-off best = **+0.1306**;
+causal_n4 − flag-off best = **+0.0804**; flagoff_ref − P04 A = **0.0**. Speed:
+causal_n4 wall 2.25× baseline (train 240.8 s vs 91.6 s); causal_n1 2.24×.
+**Verdict: DROP** for advancing causal workspace — dots clearly use the
+causal context (>3.1 bpb better than uniform controls), but both variants
+lose badly to the previous best and matched baseline; flag-off reproduces
+the previous best exactly. Full report: `pack/reports/E01_causal_workspace.md`.
+Next prompt: `pack/prompts/P05_n_sweep.md`.
 
 ## Synthetic gates (G3)
 

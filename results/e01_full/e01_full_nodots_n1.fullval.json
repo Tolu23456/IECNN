@@ -1,0 +1,172 @@
+{
+  "run": "e01_full_nodots_n1",
+  "stage": "full",
+  "variant": "nodots_n1",
+  "seed": 0,
+  "params": 40610,
+  "model_config": {
+    "block_size": 1,
+    "prefix_window": 15,
+    "max_rounds": 4,
+    "writes_per_dot": 1,
+    "focus_dim": 0,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0,
+    "joint_mode": "factorized",
+    "prefix_recurrent": true,
+    "causal_workspace": true,
+    "uniform_dots": true,
+    "num_dots": 1,
+    "embed_dim": 36,
+    "hidden_dim": 48,
+    "prefix_scan_hidden": 36
+  },
+  "loss_config": {
+    "claim": 0.25,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "steps_completed": 5000,
+  "stop_reason": "steps",
+  "best_step": 5000,
+  "training_best_bpb_fullval": 6.862072276721989,
+  "training_best_metrics": {
+    "bpb": 6.862072276721989,
+    "unary_bpb": 6.862072276721989,
+    "bits_per_token": 9.084625521806984,
+    "unary_bits_per_token": 9.084625521806984,
+    "accuracy": 0.0,
+    "settle_rate": 0.0,
+    "mean_rounds": 4.0,
+    "claims_per_block_per_dot": [
+      3.999999761581421
+    ],
+    "claim_accuracy_by_dot": [
+      0.0
+    ],
+    "claim_calibration_mse_by_dot": [
+      7.742505658825394e-07
+    ],
+    "per_spot_nll": [
+      6.296982566883433
+    ],
+    "per_spot_unary_nll": [
+      6.296982566883433
+    ],
+    "per_spot_bpb": [
+      6.862072276721989
+    ],
+    "per_spot_unary_bpb": [
+      6.862072276721989
+    ],
+    "mean_belief_entropy": 6.296982566883433,
+    "mean_belief_maxprob": 0.0018416148594216674,
+    "per_spot_belief_entropy": [
+      6.296982566883433
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 377672,
+    "bytes": 499996
+  },
+  "causal_workspace": true,
+  "uniform_dots": true,
+  "joint_mode": "factorized",
+  "block_size": 1,
+  "prefix_window": 15,
+  "eval_batch_size": 256,
+  "expected_target_positions": 377672,
+  "full_val": {
+    "bpb": 6.862072276721989,
+    "unary_bpb": 6.862072276721989,
+    "bits_per_token": 9.084625521806984,
+    "unary_bits_per_token": 9.084625521806984,
+    "accuracy": 0.0,
+    "settle_rate": 0.0,
+    "mean_rounds": 4.0,
+    "claims_per_block_per_dot": [
+      3.999999761581421
+    ],
+    "claim_accuracy_by_dot": [
+      0.0
+    ],
+    "claim_calibration_mse_by_dot": [
+      7.742505658825394e-07
+    ],
+    "per_spot_nll": [
+      6.296982566883433
+    ],
+    "per_spot_unary_nll": [
+      6.296982566883433
+    ],
+    "per_spot_bpb": [
+      6.862072276721989
+    ],
+    "per_spot_unary_bpb": [
+      6.862072276721989
+    ],
+    "mean_belief_entropy": 6.296982566883433,
+    "mean_belief_maxprob": 0.0018416148594216674,
+    "per_spot_belief_entropy": [
+      6.296982566883433
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 377672,
+    "bytes": 499996,
+    "rounds_recorded": 4,
+    "round_bpb": [
+      6.862072276721989,
+      6.862072276721989,
+      6.862072276721989,
+      6.862072276721989
+    ],
+    "round_unary_bpb": [
+      6.862072276721989,
+      6.862072276721989,
+      6.862072276721989,
+      6.862072276721989
+    ],
+    "round_per_spot_bpb": [
+      [
+        6.862072276721989
+      ],
+      [
+        6.862072276721989
+      ],
+      [
+        6.862072276721989
+      ],
+      [
+        6.862072276721989
+      ]
+    ],
+    "round_per_spot_unary_bpb": [
+      [
+        6.862072276721989
+      ],
+      [
+        6.862072276721989
+      ],
+      [
+        6.862072276721989
+      ],
+      [
+        6.862072276721989
+      ]
+    ]
+  },
+  "full_eval_elapsed_sec": 28.627899169921875,
+  "train_wall_sec": 249.7679464817047,
+  "train_elapsed_sec": 222.45058059692383,
+  "steps_per_sec": 22.47690244989697,
+  "final_round_minus_bpb": 0.0,
+  "uniform_expected_bpb": 6.862210404560934,
+  "config_record_file": "e01_full_nodots_n1.config.json",
+  "metrics_record_file": "e01_full_nodots_n1.metrics.json"
+}

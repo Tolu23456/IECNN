@@ -1,0 +1,230 @@
+{
+  "run": "e01_full_flagoff_ref",
+  "stage": "full",
+  "variant": "flagoff_ref",
+  "seed": 0,
+  "params": 62834,
+  "model_config": {
+    "num_dots": 1,
+    "block_size": 4,
+    "prefix_window": 12,
+    "max_rounds": 4,
+    "writes_per_dot": 4,
+    "embed_dim": 36,
+    "hidden_dim": 48,
+    "focus_dim": 0,
+    "support_threshold": 0.4,
+    "conflict_threshold": 0.35,
+    "change_threshold": 0.15,
+    "stable_rounds": 2,
+    "prefix_mode": "tagged",
+    "extra_write_threshold": 0.0,
+    "seed": 0,
+    "joint_mode": "chain",
+    "chain_lags": 1,
+    "chain_recurrent": true,
+    "chain_hidden": 48,
+    "prefix_recurrent": true,
+    "prefix_scan_hidden": 36,
+    "chain_prefix_step": true,
+    "causal_workspace": false,
+    "uniform_dots": false
+  },
+  "loss_config": {
+    "claim": 0.25,
+    "conf": 0.2,
+    "bid": 0.2,
+    "cost": 0.01,
+    "bid_tau": 0.25
+  },
+  "steps_completed": 5000,
+  "stop_reason": "steps",
+  "best_step": 5000,
+  "training_best_bpb_fullval": 3.2095936623000982,
+  "training_best_metrics": {
+    "bpb": 3.2095936623000982,
+    "unary_bpb": 4.228300682562044,
+    "bits_per_token": 4.249147389203859,
+    "unary_bits_per_token": 5.597802929733451,
+    "accuracy": 0.11226937660191913,
+    "settle_rate": 0.9955702302527061,
+    "mean_rounds": 3.714185854392171,
+    "claims_per_block_per_dot": [
+      13.840083122253418
+    ],
+    "claim_accuracy_by_dot": [
+      0.10149049013853073
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.026319066062569618
+    ],
+    "per_spot_nll": [
+      2.9483844447033403,
+      2.9464095167235063,
+      2.935183505793387,
+      2.9511593393208924
+    ],
+    "per_spot_unary_nll": [
+      3.584781569721875,
+      3.9029465382660087,
+      3.9890387690906395,
+      4.043637402296173
+    ],
+    "per_spot_bpb": [
+      3.2156729466477985,
+      3.2126701150089603,
+      3.1918704226566885,
+      3.218209818828649
+    ],
+    "per_spot_unary_bpb": [
+      3.90976323800139,
+      4.255647299805251,
+      4.337887166768347,
+      4.409546247966019
+    ],
+    "mean_belief_entropy": 3.912263485246457,
+    "mean_belief_maxprob": 0.11156129690578068,
+    "per_spot_belief_entropy": [
+      3.8105012418182973,
+      3.885809975322502,
+      3.9458667176809508,
+      4.0068680627634565
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 94418,
+    "bytes": 499996
+  },
+  "causal_workspace": false,
+  "uniform_dots": false,
+  "joint_mode": "chain",
+  "block_size": 4,
+  "prefix_window": 12,
+  "eval_batch_size": 256,
+  "expected_target_positions": 94418,
+  "full_val": {
+    "bpb": 3.2095936623000982,
+    "unary_bpb": 4.228300682562044,
+    "bits_per_token": 4.249147389203859,
+    "unary_bits_per_token": 5.597802929733451,
+    "accuracy": 0.11226937660191913,
+    "settle_rate": 0.9955702302527061,
+    "mean_rounds": 3.714185854392171,
+    "claims_per_block_per_dot": [
+      13.840083122253418
+    ],
+    "claim_accuracy_by_dot": [
+      0.10149049013853073
+    ],
+    "claim_calibration_mse_by_dot": [
+      0.026319066062569618
+    ],
+    "per_spot_nll": [
+      2.9483844447033403,
+      2.9464095167235063,
+      2.935183505793387,
+      2.9511593393208924
+    ],
+    "per_spot_unary_nll": [
+      3.584781569721875,
+      3.9029465382660087,
+      3.9890387690906395,
+      4.043637402296173
+    ],
+    "per_spot_bpb": [
+      3.2156729466477985,
+      3.2126701150089603,
+      3.1918704226566885,
+      3.218209818828649
+    ],
+    "per_spot_unary_bpb": [
+      3.90976323800139,
+      4.255647299805251,
+      4.337887166768347,
+      4.409546247966019
+    ],
+    "mean_belief_entropy": 3.912263485246457,
+    "mean_belief_maxprob": 0.11156129690578068,
+    "per_spot_belief_entropy": [
+      3.8105012418182973,
+      3.885809975322502,
+      3.9458667176809508,
+      4.0068680627634565
+    ],
+    "uniform_entropy": 6.297109319933935,
+    "blocks": 94418,
+    "bytes": 499996,
+    "rounds_recorded": 4,
+    "round_bpb": [
+      3.2249732751466373,
+      3.2087377766200054,
+      3.2094836559231794,
+      3.2095936623000982
+    ],
+    "round_unary_bpb": [
+      4.2616942904748445,
+      4.230813516752186,
+      4.228436657657449,
+      4.228300682562044
+    ],
+    "round_per_spot_bpb": [
+      [
+        3.2327216649824826,
+        3.2282978581236033,
+        3.2053533621472017,
+        3.2335776428706855
+      ],
+      [
+        3.2151838189223865,
+        3.2100230270783787,
+        3.191617399340124,
+        3.2181715607824652
+      ],
+      [
+        3.2157418938031888,
+        3.2119970653851655,
+        3.1919294494332418,
+        3.2183166526179923
+      ],
+      [
+        3.2156729466477985,
+        3.2126701150089603,
+        3.1918704226566885,
+        3.218209818828649
+      ]
+    ],
+    "round_per_spot_unary_bpb": [
+      [
+        3.9583518506183233,
+        4.27496941771817,
+        4.362560719286782,
+        4.450567896599046
+      ],
+      [
+        3.9185408245483457,
+        4.253893040169182,
+        4.338285237590709,
+        4.4121824439030535
+      ],
+      [
+        3.9108335433193586,
+        4.254865263057388,
+        4.337779550876949,
+        4.409906451080088
+      ],
+      [
+        3.90976323800139,
+        4.255647299805251,
+        4.337887166768347,
+        4.409546247966019
+      ]
+    ]
+  },
+  "full_eval_elapsed_sec": 16.04060959815979,
+  "train_wall_sec": 330.8448190689087,
+  "train_elapsed_sec": 303.32580399513245,
+  "steps_per_sec": 16.483925647421135,
+  "final_round_minus_bpb": 0.0,
+  "uniform_expected_bpb": null,
+  "config_record_file": "e01_full_flagoff_ref.config.json",
+  "metrics_record_file": "e01_full_flagoff_ref.metrics.json"
+}
