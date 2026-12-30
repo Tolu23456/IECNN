@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "experiments/**"
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CPU PyTorch and pytest
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install pytest
+
+      - name: Run all tests
+        run: |
+          mkdir -p ci-logs
+          python -m pytest -q 2>&1 | tee ci-logs/pytest.log
+
+      - name: Run smoke reference
+        run: |
+          python scripts/smoke_reference.py 2>&1 | tee ci-logs/smoke_reference.log
+
+      - name: Run 30-step copy gate
+        run: |
+          python scripts/run_synthetic_gate.py \
+            --task copy --work-dir runs/stage1 --steps 30 --seed 0 \
+            --variants full,r1,plain_average,no_cost,no_bid_loss,shared_dots,baseline \
+            2>&1 | tee ci-logs/stage1_copy_gate.log
+
+      - name: Upload logs and gate records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs-${{ github.run_id }}
+          if-no-files-found: warn
+          path: |
+            ci-logs/
+            runs/stage1/copy/gate_summary.json
+            runs/stage1/copy/runs/*.metrics.json
+            runs/stage1/copy/runs/*.summary.json
